@@ -89,6 +89,7 @@ Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () 
     Route::put('/seances/{seanceId}', [SuiviDossierController::class, 'updateSeance'])->name('updateSeance');
     Route::delete('/seances/{seanceId}', [SuiviDossierController::class, 'deleteSeance'])->name('deleteSeance');
     Route::post('/stades/{stadeId}/complete', [SuiviDossierController::class, 'completeStade'])->name('completeStade');
+    Route::put('/dossier/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])->name('dossier.cloturer');
 });
 
 

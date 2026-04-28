@@ -198,4 +198,36 @@ class SuiviDossierController extends Controller
         
         return $order[$currentStade] ?? null;
     }
+
+
+    public function cloturer(Request $request, $id)
+    {
+        $dossier = Dossier::findOrFail($id);
+        
+        $request->validate([
+            'date_cloture' => 'required|date',
+            'motif_cloture' => 'nullable|string',
+            'decision_finale' => 'nullable|string'
+        ]);
+        
+        // Mettre à jour le dossier
+        $dossier->update([
+            'statut' => 'cloture',
+            'date_cloture' => $request->date_cloture,
+            'motif_cloture' => $request->motif_cloture,
+            'decision_finale' => $request->decision_finale
+        ]);
+        
+        // Terminer le stade actuel s'il n'est pas déjà terminé
+        $stadeActuel = $dossier->stades()->where('type', $dossier->stade)->first();
+        if ($stadeActuel && $stadeActuel->statut !== 'termine') {
+            $stadeActuel->update([
+                'statut' => 'termine',
+                'date_fin' => now()
+            ]);
+        }
+        
+        return redirect()->route('suivi.show', $dossier->id)
+            ->with('success', 'Dossier clôturé avec succès');
+    }
 }

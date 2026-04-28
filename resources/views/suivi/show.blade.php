@@ -52,6 +52,27 @@
         margin: 4px 0;
     }
 
+    .btn-cloturer-dossier {
+        background: #ef4444;
+        color: white;
+        padding: 10px 24px;
+        border-radius: 10px;
+        border: none;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        transition: all 0.3s;
+        margin-right: 10px;
+    }
+
+    .btn-cloturer-dossier:hover {
+        background: #dc2626;
+        transform: translateY(-2px);
+    }
+
     .back-link {
         background: var(--gray-100);
         color: var(--gray-600);
@@ -75,6 +96,7 @@
         justify-content: space-between;
         margin-bottom: 40px;
         gap: 20px;
+        flex-wrap: wrap;
     }
 
     .timeline-step {
@@ -82,9 +104,10 @@
         text-align: center;
         background: white;
         border-radius: 16px;
-        padding: 24px 20px;
+        padding: 20px 16px;
         border: 1px solid var(--gray-200);
         transition: all 0.3s;
+        min-width: 150px;
     }
 
     .timeline-step.active {
@@ -98,8 +121,13 @@
         background: #f0fdf4;
     }
 
+    .timeline-step.cloture {
+        border-color: #ef4444;
+        background: #fef2f2;
+    }
+
     .step-icon {
-        font-size: 2.2rem;
+        font-size: 2rem;
         margin-bottom: 12px;
     }
 
@@ -107,6 +135,7 @@
         font-weight: 600;
         color: var(--gray-800);
         margin-bottom: 8px;
+        font-size: 0.9rem;
     }
 
     .step-status {
@@ -119,6 +148,7 @@
     .status-pending { background: #fef3c7; color: #92400e; }
     .status-current { background: #dbeafe; color: #1e40af; }
     .status-completed { background: #d1fae5; color: #065f46; }
+    .status-cloture { background: #fee2e2; color: #991b1b; }
 
     /* Stade Cards */
     .stade-card {
@@ -145,6 +175,7 @@
         display: flex;
         align-items: center;
         gap: 12px;
+        flex-wrap: wrap;
     }
 
     .stade-title h3 {
@@ -431,6 +462,11 @@
         .seances-table td {
             padding: 12px;
         }
+        
+        .timeline-header {
+            flex-direction: column;
+            text-align: center;
+        }
     }
 </style>
 
@@ -441,10 +477,27 @@
             <h2><i class="fas fa-folder-open" style="margin-right: 10px;"></i> {{ $dossier->numero_dossier }} - {{ $dossier->affaire }}</h2>
             <p><i class="fas fa-user"></i> Avocat: {{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecté' }}</p>
             <p><i class="fas fa-calendar-alt"></i> Créé le {{ $dossier->date_creation->format('d/m/Y') }}</p>
+            @if($dossier->statut === 'cloture')
+                <p style="color: #10b981; margin-top: 8px;">
+                    <i class="fas fa-check-circle"></i> <strong>Dossier clôturé</strong> le {{ \Carbon\Carbon::parse($dossier->date_cloture)->format('d/m/Y') }}
+                </p>
+                @if($dossier->motif_cloture)
+                    <p style="color: #64748b; font-size: 0.8rem; margin-top: 4px;">
+                        <strong>Motif:</strong> {{ $dossier->motif_cloture }}
+                    </p>
+                @endif
+            @endif
         </div>
-        <a href="{{ route('suivi.index') }}" class="back-link">
-            <i class="fas fa-arrow-left"></i> Retour à la liste
-        </a>
+        <div>
+            @if($dossier->statut !== 'cloture')
+                <button class="btn-cloturer-dossier" onclick="cloturerDossier()">
+                    <i class="fas fa-ban"></i> Clôturer le dossier
+                </button>
+            @endif
+            <a href="{{ route('suivi.index') }}" class="back-link">
+                <i class="fas fa-arrow-left"></i> Retour à la liste
+            </a>
+        </div>
     </div>
 
     <!-- Timeline -->
@@ -459,11 +512,12 @@
         @foreach($stadesInfo as $key => $info)
             @php
                 $stadeObj = $stades[$key] ?? null;
-                $isActive = ($dossier->stade === $key);
+                $isActive = ($dossier->stade === $key && $dossier->statut !== 'cloture');
                 $isCompleted = $stadeObj && $stadeObj->statut === 'termine';
-                $statusClass = $isCompleted ? 'completed' : ($isActive ? 'active' : '');
-                $statusText = $isCompleted ? 'Terminé' : ($isActive ? 'En cours' : 'En attente');
-                $statusBadgeClass = $isCompleted ? 'status-completed' : ($isActive ? 'status-current' : 'status-pending');
+                $isCloture = ($dossier->statut === 'cloture');
+                $statusClass = $isCloture ? 'cloture' : ($isCompleted ? 'completed' : ($isActive ? 'active' : ''));
+                $statusText = $isCloture ? 'Dossier clôturé' : ($isCompleted ? 'Terminé' : ($isActive ? 'En cours' : 'En attente'));
+                $statusBadgeClass = $isCloture ? 'status-cloture' : ($isCompleted ? 'status-completed' : ($isActive ? 'status-current' : 'status-pending'));
             @endphp
             <div class="timeline-step {{ $statusClass }}">
                 <div class="step-icon"><i class="fas {{ $info['icon'] }}"></i></div>
@@ -479,7 +533,7 @@
             $stade = $stades[$key] ?? null;
             $stadeLabels = ['premiere_instance' => 'Première instance', 'appel' => 'Appel', 'cassation' => 'Cassation'];
             $stadeIcons = ['premiere_instance' => 'fa-gavel', 'appel' => 'fa-balance-scale', 'cassation' => 'fa-landmark'];
-            $isActive = ($dossier->stade === $key);
+            $isActive = ($dossier->stade === $key && $dossier->statut !== 'cloture');
             $isCompleted = $stade && $stade->statut === 'termine';
         @endphp
         <div class="stade-card">
@@ -494,7 +548,7 @@
                     @endif
                 </div>
                 <div>
-                    @if($isActive && !$isCompleted && $stade)
+                    @if($isActive && !$isCompleted && $stade && $dossier->statut !== 'cloture')
                         <button class="btn-add-seance" onclick="openAddSeanceModal({{ $stade->id }})">
                             <i class="fas fa-plus"></i> Nouvelle séance
                         </button>
@@ -574,7 +628,7 @@
                 <div class="empty-seances">
                     <i class="fas fa-calendar-week" style="font-size: 2rem; margin-bottom: 12px; display: block; color: var(--gray-600);"></i>
                     <p>Aucune séance pour ce stade</p>
-                    @if($isActive && !$isCompleted && $stade)
+                    @if($isActive && !$isCompleted && $stade && $dossier->statut !== 'cloture')
                         <button class="btn-add-seance" onclick="openAddSeanceModal({{ $stade->id }})" style="margin-top: 12px;">
                             <i class="fas fa-plus"></i> Ajouter une séance
                         </button>
@@ -680,6 +734,36 @@
     </div>
 </div>
 
+<!-- Modal Clôture du dossier -->
+<div id="clotureModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-ban"></i> Clôturer le dossier</h3>
+            <button class="modal-close" onclick="closeModal('clotureModal')">&times;</button>
+        </div>
+        <form id="clotureForm" method="POST">
+            @csrf
+            @method('PUT')
+            <div class="form-group">
+                <label>Date de clôture <span class="required">*</span></label>
+                <input type="date" name="date_cloture" class="form-control" value="{{ date('Y-m-d') }}" required>
+            </div>
+            <div class="form-group">
+                <label>Motif de clôture</label>
+                <textarea name="motif_cloture" rows="3" class="form-control" placeholder="Raison de la clôture du dossier..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Décision finale</label>
+                <textarea name="decision_finale" rows="3" class="form-control" placeholder="Décision finale du dossier..."></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-cancel" onclick="closeModal('clotureModal')">Annuler</button>
+                <button type="submit" class="btn-save" style="background: #ef4444;">Confirmer la clôture</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
     function openAddSeanceModal(stadeId) {
         document.getElementById('addSeanceForm').action = `/suivi/stades/${stadeId}/seances`;
@@ -726,7 +810,7 @@
     }
     
     function completeStade(stadeId) {
-        if (confirm('Clôturer ce stade ? Vous ne pourrez plus ajouter de séances.')) {
+        if (confirm('Clôturer ce stade ? Vous ne pourrez plus ajouter de séances à ce stade.')) {
             fetch(`/suivi/stades/${stadeId}/complete`, {
                 method: 'POST',
                 headers: {
@@ -743,6 +827,11 @@
                 }
             });
         }
+    }
+    
+    function cloturerDossier() {
+        document.getElementById('clotureForm').action = `/suivi/dossier/{{ $dossier->id }}/cloturer`;
+        document.getElementById('clotureModal').style.display = 'flex';
     }
     
     function closeModal(modalId) {

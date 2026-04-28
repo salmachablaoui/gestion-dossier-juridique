@@ -70,6 +70,7 @@
         color: #334155;
         font-size: 0.85rem;
         border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
     }
     
     .dossiers-table tr:hover {
@@ -99,6 +100,11 @@
         color: #065f46;
     }
     
+    .stade-cloture {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
     .progress-bar {
         width: 150px;
         background: #e2e8f0;
@@ -112,6 +118,10 @@
         border-radius: 10px;
         height: 100%;
         transition: width 0.3s ease;
+    }
+    
+    .progress-fill.cloture {
+        background: #ef4444;
     }
     
     .btn-suivi {
@@ -132,6 +142,16 @@
         transform: translateY(-2px);
         box-shadow: 0 4px 12px rgba(30,58,110,0.3);
         color: white;
+    }
+    
+    .badge-cloture {
+        background: #ef4444;
+        color: white;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
     }
     
     .empty-row {
@@ -156,6 +176,11 @@
         .progress-bar {
             width: 100px;
         }
+        
+        .section-header {
+            flex-direction: column;
+            align-items: flex-start;
+        }
     }
 </style>
 
@@ -178,6 +203,7 @@
                 <th>N° Dossier</th>
                 <th>Affaire</th>
                 <th>Avocat</th>
+                <th>Statut</th>
                 <th>Stade actuel</th>
                 <th>Avancement</th>
                 <th>Actions</th>
@@ -191,38 +217,72 @@
                     'appel' => 'Appel', 
                     'cassation' => 'Cassation'
                 ];
-                $stadeClass = $dossier->stade === $dossier->stade ? 'stade-current' : 'stade-pending';
+                
+                $isCloture = ($dossier->statut === 'cloture');
+                $stadeClass = 'stade-current';
                 $progress = 0;
-                if ($dossier->stade === 'premiere_instance') $progress = 33;
-                elseif ($dossier->stade === 'appel') $progress = 66;
-                elseif ($dossier->stade === 'cassation') $progress = 100;
+                
+                if ($isCloture) {
+                    $stadeClass = 'stade-cloture';
+                    $progress = 100;
+                } elseif ($dossier->stade === 'premiere_instance') {
+                    $progress = 33;
+                } elseif ($dossier->stade === 'appel') {
+                    $progress = 66;
+                } elseif ($dossier->stade === 'cassation') {
+                    $progress = 100;
+                }
+                
+                $progressClass = $isCloture ? 'cloture' : '';
             @endphp
             <tr>
                 <td><strong>{{ $dossier->numero_dossier }}</strong></td>
                 <td>{{ $dossier->affaire }}</td>
                 <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecté' }}</td>
                 <td>
-                    <span class="stade-badge {{ $stadeClass }}">
-                        {{ $stadeLabels[$dossier->stade] ?? $dossier->stade }}
-                    </span>
+                    @if($isCloture)
+                        <span class="badge-cloture">
+                            <i class="fas fa-ban"></i> Clôturé
+                        </span>
+                    @else
+                        <span class="stade-badge {{ $stadeClass }}">
+                            {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Actif') }}
+                        </span>
+                    @endif
+                </td>
+                <td>
+                    @if(!$isCloture)
+                        <span class="stade-badge {{ $stadeClass }}">
+                            {{ $stadeLabels[$dossier->stade] ?? $dossier->stade }}
+                        </span>
+                    @else
+                        <span class="stade-badge stade-cloture">
+                            Dossier terminé
+                        </span>
+                    @endif
                 </td>
                 <td>
                     <div style="display: flex; align-items: center; gap: 8px;">
                         <div class="progress-bar">
-                            <div class="progress-fill" style="width: {{ $progress }}%;"></div>
+                            <div class="progress-fill {{ $progressClass }}" style="width: {{ $progress }}%;"></div>
                         </div>
                         <span style="font-size: 0.7rem; color: #64748b;">{{ $progress }}%</span>
                     </div>
                 </td>
                 <td>
                     <a href="{{ route('suivi.show', $dossier->id) }}" class="btn-suivi">
-                        <i class="fas fa-eye"></i> Suivre
+                        <i class="fas fa-eye"></i> 
+                        @if($isCloture)
+                            Consulter
+                        @else
+                            Suivre
+                        @endif
                     </a>
                 </td>
             </tr>
             @empty
                 <tr>
-                    <td colspan="6" class="empty-row">
+                    <td colspan="7" class="empty-row">
                         <i class="fas fa-folder-open"></i> Aucun dossier trouvé
                     </td>
                 </tr>
