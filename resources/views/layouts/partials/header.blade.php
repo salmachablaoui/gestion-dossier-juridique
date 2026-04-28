@@ -189,4 +189,77 @@
             display: none;
         }
     }
+    /* Ajoutez dans le header pour éviter les débordements */
+.topbar {
+    background: #fff;
+    min-height: 70px;
+    height: auto;
+    padding: 0 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    position: sticky;
+    top: 0;
+    z-index: 999;
+}
+
+.page-title {
+    font-size: 1.2rem;
+    font-weight: 600;
+    color: #1e293b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+    flex-wrap: wrap;
+}
+
+.profile-trigger {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 15px;
+    background: #f8fafc;
+    border-radius: 30px;
+    transition: all 0.3s ease;
+    white-space: nowrap;
+}
+
+.profile-name {
+    font-size: 0.85rem;
+    font-weight: 500;
+    color: #334155;
+    max-width: 150px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+@media (max-width: 768px) {
+    .topbar {
+        padding: 10px 20px;
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    .topbar-left {
+        width: 100%;
+        justify-content: space-between;
+    }
+    
+    .topbar-right {
+        width: 100%;
+        justify-content: flex-end;
+    }
+    
+    .profile-name {
+        display: none;
+    }
+}
 </style>

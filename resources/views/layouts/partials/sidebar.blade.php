@@ -296,51 +296,50 @@
                 <span>MON ESPACE</span>
             </div>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Mes dossiers</span>
-                <span class="badge">0</span>
-            </a>
+            <a href="{{ route('dossiers.index') }}" class="nav-item {{ request()->routeIs('dossiers.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+        </svg>
+    </div>
+    <span class="nav-text">Dossiers juridiques</span>
+    <span class="badge">{{ \App\Models\Dossier::count() }}</span>
+    @if(request()->routeIs('dossiers.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Séances</span>
-                <span class="badge">0</span>
-            </a>
+            <a href="{{ route('suivi.index') }}" class="nav-item {{ request()->routeIs('suivi.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="3" y1="10" x2="21" y2="10"/>
+        </svg>
+    </div>
+    <span class="nav-text">Suivi dossiers</span>
+    <span class="badge">{{ \App\Models\Dossier::count() }}</span>
+    @if(request()->routeIs('suivi.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2z"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Litiges</span>
-                <span class="badge">0</span>
-            </a>
+<a href="{{ route('honoraires.index') }}" class="nav-item {{ request()->routeIs('honoraires.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2z"/>
+        </svg>
+    </div>
+    <span class="nav-text">Honoraires</span>
+    <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+    @if(request()->routeIs('honoraires.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="3" y1="10" x2="21" y2="10"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Calendrier</span>
-            </a>
+
 
             <div class="nav-section">
                 <span class="section-icon"></span>

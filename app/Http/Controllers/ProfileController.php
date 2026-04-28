@@ -9,12 +9,18 @@ use Illuminate\Validation\Rules\Password;
 
 class ProfileController extends Controller
 {
+    /**
+     * Afficher le formulaire de profil
+     */
     public function edit()
     {
         $user = Auth::user();
         return view('profile.edit', compact('user'));
     }
 
+    /**
+     * Mettre à jour les informations du profil
+     */
     public function update(Request $request)
     {
         $user = Auth::user();
@@ -29,6 +35,9 @@ class ProfileController extends Controller
         return back()->with('status', 'Profil mis à jour avec succès.');
     }
 
+    /**
+     * Mettre à jour le mot de passe
+     */
     public function updatePassword(Request $request)
     {
         $request->validate([

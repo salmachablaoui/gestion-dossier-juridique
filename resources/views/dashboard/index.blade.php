@@ -88,7 +88,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <h3>Total dossiers</h3>
-            <div class="stat-number">156</div>
+            <div class="stat-number">0</div>
         </div>
         <div class="stat-icon">
             <i class="fas fa-folder-open"></i>
@@ -98,7 +98,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <h3>Dossiers en cours</h3>
-            <div class="stat-number">42</div>
+            <div class="stat-number">0</div>
         </div>
         <div class="stat-icon">
             <i class="fas fa-clock"></i>
@@ -108,7 +108,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <h3>Dossiers terminés</h3>
-            <div class="stat-number">89</div>
+            <div class="stat-number">0</div>
         </div>
         <div class="stat-icon">
             <i class="fas fa-check-circle"></i>
@@ -118,7 +118,7 @@
     <div class="stat-card">
         <div class="stat-info">
             <h3>Documents scannés</h3>
-            <div class="stat-number">1,234</div>
+            <div class="stat-number">0</div>
         </div>
         <div class="stat-icon">
             <i class="fas fa-file-pdf"></i>
