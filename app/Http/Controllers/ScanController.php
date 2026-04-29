@@ -1,0 +1,153 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Dossier;
+use App\Models\Document;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
+
+class ScanController extends Controller
+{
+    public function index()
+{
+    $dossiers = Dossier::with(['documents', 'avocat', 'createur'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(10);
+    
+    $stats = [
+        'total_attente' => Document::where('statut_document', 'brouillon')->count(),
+        'total_soumis' => Document::where('statut_document', 'soumis')->count(),
+        'total_valides' => Document::where('statut_document', 'valide')->count(),
+        'total_documents' => Document::count(),
+    ];
+    
+    return view('scan.index', compact('dossiers', 'stats'));
+}
+    
+    public function dossierDocuments($dossierId)
+    {
+        $dossier = Dossier::with(['documents' => function($q) {
+            $q->orderBy('created_at', 'desc');
+        }, 'avocat', 'createur'])->findOrFail($dossierId);
+        
+        $typesDocument = [
+            'lettre_designation' => 'Lettre de désignation',
+            'mise_en_demeure' => 'Mise en demeure',
+            'requete' => 'Requête',
+            'jugement' => 'Jugement',
+            'detention_pv' => 'Détention PV',
+            'devis' => 'Devis',
+            'facture' => 'Facture',
+            'acte_service' => 'Acte de service'
+        ];
+        
+        return view('scan.documents', compact('dossier', 'typesDocument'));
+    }
+    
+    public function addDocument(Request $request, $dossierId)
+    {
+        $request->validate([
+            'type_document' => 'required|string',
+            'description' => 'nullable|string',
+            'nombre_pages' => 'nullable|integer|min:1'
+        ]);
+        
+        Document::create([
+            'dossier_id' => $dossierId,
+            'nom_fichier' => '',
+            'chemin_fichier' => '',
+            'type_document' => $request->type_document,
+            'statut' => 'en_attente',
+            'statut_document' => 'brouillon',
+            'statut_validation' => 'en_attente',
+            'description' => $request->description,
+            'nombre_pages' => $request->nombre_pages,
+            'scanne_par' => Auth::id(),
+            'date_scan' => now()
+        ]);
+        
+        return redirect()->back()->with('success', 'Document ajouté');
+    }
+    
+    public function scanDocument(Request $request, $documentId)
+    {
+        $request->validate([
+            'fichier' => 'required|file|mimes:pdf,jpeg,png,jpg|max:10240'
+        ]);
+        
+        $document = Document::findOrFail($documentId);
+        
+        // Supprimer l'ancien fichier s'il existe
+        if ($document->chemin_fichier && Storage::disk('public')->exists($document->chemin_fichier)) {
+            Storage::disk('public')->delete($document->chemin_fichier);
+        }
+        
+        $file = $request->file('fichier');
+        $filename = time() . '_' . $document->id . '_' . $file->getClientOriginalName();
+        $path = $file->storeAs('documents/' . $document->dossier_id, $filename, 'public');
+        
+        $document->update([
+            'nom_fichier' => $filename,
+            'chemin_fichier' => $path,
+            'statut' => 'scanne',
+            'statut_document' => 'soumis', // Soumis à validation
+            'statut_validation' => 'en_attente',
+            'date_scan' => now()
+        ]);
+        
+        return redirect()->back()->with('success', 'Document scanné et soumis à validation');
+    }
+    
+    public function deleteDocument($documentId)
+    {
+        $document = Document::findOrFail($documentId);
+        
+        if ($document->chemin_fichier && Storage::disk('public')->exists($document->chemin_fichier)) {
+            Storage::disk('public')->delete($document->chemin_fichier);
+        }
+        
+        $document->delete();
+        
+        return redirect()->back()->with('success', 'Document supprimé');
+    }
+    
+    public function historique()
+{
+    // Récupérer TOUS les documents (sauf ceux supprimés)
+    $documents = Document::with(['dossier', 'scanneur', 'valideur'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(15);
+    
+    $stats = [
+        'total' => Document::count(),
+        'soumis' => Document::where('statut_document', 'soumis')->count(),
+        'valides' => Document::where('statut_document', 'valide')->count(),
+        'rejetes' => Document::where('statut_validation', 'rejete')->count(),
+    ];
+    
+    return view('scan.historique', compact('documents', 'stats'));
+}
+
+/**
+ * Rediriger vers la page du dossier pour rescanner un document rejeté
+ */
+public function rescanner($documentId)
+{
+    $document = Document::findOrFail($documentId);
+    
+    // Remettre le document en statut brouillon pour le rescanner
+    $document->update([
+        'statut_document' => 'brouillon',
+        'statut_validation' => 'en_attente',
+        'commentaire_validation' => null,
+        'valide_par' => null,
+        'date_validation' => null
+    ]);
+    
+    return redirect()->route('scan.documents', $document->dossier_id)
+        ->with('success', 'Document remis en attente de scan. Veuillez le rescanner.');
+}
+
+}

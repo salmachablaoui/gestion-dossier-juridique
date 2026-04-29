@@ -7,6 +7,7 @@ use Illuminate\Support\Facades\Auth;
 use App\Models\Dossier;
 use App\Models\Honoraire;
 use App\Models\Seance;
+use App\Models\Document;
 
 class DashboardController extends Controller
 {
@@ -14,13 +15,33 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
-        // Si c'est un juriste, afficher le dashboard juriste
+        // Dashboard pour le juriste
         if ($user->role === 'juriste') {
             return $this->juristeDashboard();
         }
         
-        // Dashboard par défaut pour admin et responsable_scan
-        return view('dashboard.index');
+        // Dashboard pour le responsable scan
+        if ($user->role === 'responsable_scan') {
+            return $this->scanDashboard();
+        }
+        
+        // Dashboard pour l'admin
+        return $this->adminDashboard();
+    }
+    
+    /**
+     * Dashboard spécifique pour les administrateurs
+     */
+    private function adminDashboard()
+    {
+        $stats = [
+            'total_dossiers' => Dossier::count(),
+            'dossiers_encours' => Dossier::where('statut', 'en_cours')->count(),
+            'dossiers_termines' => Dossier::where('statut', 'cloture')->count(),
+            'documents_traites' => Document::where('statut_document', 'valide')->count(),
+        ];
+        
+        return view('dashboard.index', compact('stats'));
     }
     
     /**
@@ -30,23 +51,23 @@ class DashboardController extends Controller
     {
         $user = Auth::user();
         
-        // Statistiques des dossiers
         $stats = [
             'total_dossiers' => Dossier::where('created_by', $user->id)->count(),
             'dossiers_encours' => Dossier::where('created_by', $user->id)->where('statut', 'en_cours')->count(),
-            'dossiers_clotures' => Dossier::where('created_by', $user->id)->where('statut', 'cloture')->count(),
+            'dossiers_termines' => Dossier::where('created_by', $user->id)->where('statut', 'cloture')->count(),
+            'documents_traites' => Document::whereHas('dossier', function($q) use ($user) {
+                $q->where('created_by', $user->id);
+            })->where('statut_document', 'valide')->count(),
             'honoraires_restants' => Honoraire::whereHas('dossier', function($q) use ($user) {
                 $q->where('created_by', $user->id);
             })->sum('reste_a_payer')
         ];
         
-        // Derniers dossiers
         $derniersDossiers = Dossier::where('created_by', $user->id)
             ->orderBy('updated_at', 'desc')
             ->limit(5)
             ->get();
         
-        // Échéances (séances à venir)
         $echeances = Seance::whereHas('dossier', function($q) use ($user) {
                 $q->where('created_by', $user->id);
             })
@@ -63,7 +84,6 @@ class DashboardController extends Controller
                 ];
             });
         
-        // Honoraires en attente
         $honorairesEnAttente = Honoraire::whereHas('dossier', function($q) use ($user) {
                 $q->where('created_by', $user->id);
             })
@@ -72,8 +92,6 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
         
-        // Données pour les graphiques
-        // Évolution mensuelle (6 derniers mois)
         $evolutionLabels = [];
         $evolutionData = [];
         for ($i = 5; $i >= 0; $i--) {
@@ -85,7 +103,6 @@ class DashboardController extends Controller
                 ->count();
         }
         
-        // Répartition par stade
         $stadesRepartition = [
             Dossier::where('created_by', $user->id)->where('stade', 'premiere_instance')->count(),
             Dossier::where('created_by', $user->id)->where('stade', 'appel')->count(),
@@ -101,6 +118,88 @@ class DashboardController extends Controller
             'evolutionLabels',
             'evolutionData',
             'stadesRepartition'
+        ));
+    }
+    
+    /**
+     * Dashboard spécifique pour le responsable scan
+     */
+    private function scanDashboard()
+    {
+        $stats = [
+            'total_dossiers' => Dossier::count(),
+            'dossiers_encours' => Dossier::where('statut', 'en_cours')->count(),
+            'dossiers_termines' => Dossier::where('statut', 'cloture')->count(),
+            'documents_traites' => Document::where('statut_document', 'valide')->count(),
+            'documents_brouillon' => Document::where('statut_document', 'brouillon')->count(),
+            'documents_soumis' => Document::where('statut_document', 'soumis')->count(),
+            'documents_rejetes' => Document::where('statut_validation', 'rejete')->count(),
+        ];
+        
+        $derniersDocuments = Document::with(['dossier', 'scanneur'])
+            ->where('statut_document', '!=', 'brouillon')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+        
+        $dossiersAttente = Dossier::whereHas('documents', function($q) {
+            $q->where('statut_document', 'brouillon');
+        })->withCount(['documents as en_attente_count' => function($q) {
+            $q->where('statut_document', 'brouillon');
+        }])->limit(5)->get();
+        
+        $documentsRejetes = Document::with(['dossier'])
+            ->where('statut_validation', 'rejete')
+            ->orderBy('updated_at', 'desc')
+            ->limit(5)
+            ->get();
+        
+        $evolutionLabels = [];
+        $evolutionDataBrouillon = [];
+        $evolutionDataSoumis = [];
+        $evolutionDataValides = [];
+        
+        for ($i = 5; $i >= 0; $i--) {
+            $mois = now()->subMonths($i);
+            $evolutionLabels[] = $mois->format('M Y');
+            
+            $evolutionDataBrouillon[] = Document::where('statut_document', 'brouillon')
+                ->whereYear('created_at', $mois->year)
+                ->whereMonth('created_at', $mois->month)
+                ->count();
+                
+            $evolutionDataSoumis[] = Document::where('statut_document', 'soumis')
+                ->whereYear('created_at', $mois->year)
+                ->whereMonth('created_at', $mois->month)
+                ->count();
+                
+            $evolutionDataValides[] = Document::where('statut_document', 'valide')
+                ->whereYear('created_at', $mois->year)
+                ->whereMonth('created_at', $mois->month)
+                ->count();
+        }
+        
+        $typesRepartition = [
+            'Lettre désignation' => Document::where('type_document', 'lettre_designation')->count(),
+            'Mise en demeure' => Document::where('type_document', 'mise_en_demeure')->count(),
+            'Requête' => Document::where('type_document', 'requete')->count(),
+            'Jugement' => Document::where('type_document', 'jugement')->count(),
+            'Détention PV' => Document::where('type_document', 'detention_pv')->count(),
+            'Devis' => Document::where('type_document', 'devis')->count(),
+            'Facture' => Document::where('type_document', 'facture')->count(),
+            'Acte service' => Document::where('type_document', 'acte_service')->count(),
+        ];
+        
+        return view('dashboard.scan', compact(
+            'stats',
+            'derniersDocuments',
+            'dossiersAttente',
+            'documentsRejetes',
+            'evolutionLabels',
+            'evolutionDataBrouillon',
+            'evolutionDataSoumis',
+            'evolutionDataValides',
+            'typesRepartition'
         ));
     }
 }

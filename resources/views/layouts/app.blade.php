@@ -136,6 +136,9 @@
         </main>
     </div>
     
+    <!-- Chatbot Assistant -->
+    @include('layouts.partials.chatbot')
+    
     <script>
         // Toggle sidebar on mobile
         function toggleSidebar() {

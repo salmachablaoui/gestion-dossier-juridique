@@ -20,6 +20,8 @@ class Dossier extends Model
         'created_by',
         'date_creation',
         'date_cloture',
+        'motif_cloture',
+        'decision_finale',
         'notes'
     ];
 
@@ -29,7 +31,6 @@ class Dossier extends Model
         'date_cloture' => 'date'
     ];
 
-    // Relations
     public function avocat()
     {
         return $this->belongsTo(Avocat::class);
@@ -49,8 +50,18 @@ class Dossier extends Model
     {
         return $this->hasMany(Seance::class);
     }
+    
+    public function honoraires()
+    {
+        return $this->hasMany(Honoraire::class);
+    }
+    
+    // RELATION POUR LES DOCUMENTS - AJOUTER CETTE MÉTHODE
+    public function documents()
+    {
+        return $this->hasMany(Document::class);
+    }
 
-    // Accesseurs
     public function getEnjeuFormateAttribute()
     {
         return number_format($this->enjeu_financier, 2) . ' DH';

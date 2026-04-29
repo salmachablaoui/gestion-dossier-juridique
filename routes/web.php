@@ -11,8 +11,9 @@ use App\Http\Controllers\Admin\AvocatController;
 use App\Http\Controllers\DossierController;
 use App\Http\Controllers\SuiviDossierController;
 use App\Http\Controllers\HonoraireController;
-
-
+use App\Http\Controllers\ScanController;
+use App\Http\Controllers\Admin\DossierController as AdminDossierController;
+use App\Http\Controllers\DocumentController;
 
 // Routes publiques
 Route::get('/', function () {
@@ -33,18 +34,18 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Routes protégées avec gestion des rôles
+// Routes protégées (Authentification requise)
 Route::middleware(['auth'])->group(function () {
+    
     // Dashboard
-Route::middleware(['auth'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
     // Profil
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-});
-    // Routes séparées par rôle (redirection)
+    
+    // Redirections par rôle
     Route::get('/admin/dashboard', function () {
         return redirect()->route('dashboard');
     })->middleware('role:admin');
@@ -57,30 +58,18 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('dashboard');
     })->middleware('role:responsable_scan');
     
-    // Profil utilisateur
-    Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-});
-
-
-// Routes Admin
-Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
-    // Gestion des utilisateurs
-    Route::resource('users', UserController::class);
-    
-    // Gestion des avocats
-    Route::resource('avocats', AvocatController::class);
-});
-
-
-// Routes protégées
-Route::middleware(['auth'])->group(function () {
     // Dossiers
     Route::resource('dossiers', DossierController::class);
 });
 
-// Routes de suivi
+// Routes Admin (Rôle admin requis)
+Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    Route::resource('users', UserController::class);
+    Route::resource('avocats', AvocatController::class);
+   // Route::resource('dossiers', AdminDossierController::class);//
+});
+
+// Routes Suivi des dossiers
 Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () {
     Route::get('/', [SuiviDossierController::class, 'index'])->name('index');
     Route::get('/{id}', [SuiviDossierController::class, 'show'])->name('show');
@@ -92,8 +81,7 @@ Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () 
     Route::put('/dossier/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])->name('dossier.cloturer');
 });
 
-
-// Routes des honoraires
+// Routes Honoraires
 Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(function () {
     Route::get('/', [HonoraireController::class, 'index'])->name('index');
     Route::get('/suivi', [HonoraireController::class, 'suivi'])->name('suivi');
@@ -104,7 +92,34 @@ Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(fu
     Route::put('/{id}', [HonoraireController::class, 'update'])->name('update');
     Route::delete('/{id}', [HonoraireController::class, 'destroy'])->name('destroy');
     Route::post('/tranches/{trancheId}/payer', [HonoraireController::class, 'payerTranche'])->name('payer.tranche');
-    Route::post('/{id}/recalculer', [HonoraireController::class, 'recalculer'])->name('recalculer');
     Route::get('/tranches/{trancheId}/data', [HonoraireController::class, 'getTrancheData'])->name('tranche.data');
     Route::put('/tranches/{trancheId}/update', [HonoraireController::class, 'updateTranchePaiement'])->name('tranche.update');
+});
+
+// Routes Scan (Responsable scan)
+Route::middleware(['auth'])->prefix('scan')->name('scan.')->group(function () {
+    Route::get('/', [ScanController::class, 'index'])->name('index');
+    Route::get('/historique', [ScanController::class, 'historique'])->name('historique');
+    Route::get('/documents/{dossierId}', [ScanController::class, 'dossierDocuments'])->name('documents');
+    Route::post('/documents/{dossierId}/add', [ScanController::class, 'addDocument'])->name('addDocument');
+    Route::post('/document/{documentId}/scan', [ScanController::class, 'scanDocument'])->name('scanDocument');
+    Route::post('/document/{documentId}/valider', [ScanController::class, 'validerDocument'])->name('validerDocument');
+    Route::delete('/document/{documentId}', [ScanController::class, 'deleteDocument'])->name('deleteDocument');
+    Route::get('/document/{documentId}/rescanner', [ScanController::class, 'rescanner'])->name('rescanner');
+});
+
+
+// Routes pour les documents (Validation par le juriste)
+Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [DocumentController::class, 'index'])->name('index');
+    Route::post('/{id}/valider', [DocumentController::class, 'valider'])->name('valider');
+    Route::post('/{id}/rejeter', [DocumentController::class, 'rejeter'])->name('rejeter');
+});
+
+
+// Routes pour les documents (Validation par le juriste)
+Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [App\Http\Controllers\DocumentController::class, 'index'])->name('index');
+    Route::post('/{id}/valider', [App\Http\Controllers\DocumentController::class, 'valider'])->name('valider');
+    Route::post('/{id}/rejeter', [App\Http\Controllers\DocumentController::class, 'rejeter'])->name('rejeter');
 });

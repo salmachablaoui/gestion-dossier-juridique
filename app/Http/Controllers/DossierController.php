@@ -16,11 +16,14 @@ class DossierController extends Controller
         if ($user->role === 'admin') {
             $dossiers = Dossier::with(['avocat', 'createur'])->orderBy('created_at', 'desc')->paginate(10);
         } elseif ($user->role === 'juriste') {
+            // Le juriste voit uniquement ses dossiers
             $dossiers = Dossier::where('created_by', $user->id)
-                ->orWhereHas('avocat')
                 ->with(['avocat', 'createur'])
                 ->orderBy('created_at', 'desc')
                 ->paginate(10);
+        } elseif ($user->role === 'responsable_scan') {
+            // Le responsable scan voit tous les dossiers pour y ajouter des documents
+            $dossiers = Dossier::with(['avocat', 'createur'])->orderBy('created_at', 'desc')->paginate(10);
         } else {
             $dossiers = Dossier::with(['avocat', 'createur'])->orderBy('created_at', 'desc')->paginate(10);
         }
@@ -37,12 +40,21 @@ class DossierController extends Controller
 
     public function create()
     {
+        // Seul le juriste peut créer des dossiers
+        if (Auth::user()->role !== 'juriste' && Auth::user()->role !== 'admin') {
+            abort(403, 'Seul le juriste peut créer des dossiers');
+        }
+        
         $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
         return view('dossiers.create', compact('avocats'));
     }
 
     public function store(Request $request)
     {
+        if (Auth::user()->role !== 'juriste' && Auth::user()->role !== 'admin') {
+            abort(403, 'Seul le juriste peut créer des dossiers');
+        }
+        
         $validated = $request->validate([
             'numero_dossier' => 'required|string|unique:dossiers',
             'affaire' => 'required|string|max:255',
@@ -65,13 +77,26 @@ class DossierController extends Controller
 
     public function show($id)
     {
-        $dossier = Dossier::with(['avocat', 'createur', 'stades.seances'])->findOrFail($id);
+        $dossier = Dossier::with(['avocat', 'createur', 'stades.seances', 'documents'])->findOrFail($id);
+        
+        // Vérifier l'accès
+        $user = Auth::user();
+        if ($user->role === 'juriste' && $dossier->created_by !== $user->id) {
+            abort(403, 'Vous n\'avez pas accès à ce dossier');
+        }
+        
         return view('dossiers.show', compact('dossier'));
     }
 
     public function edit($id)
     {
         $dossier = Dossier::findOrFail($id);
+        
+        // Seul le juriste propriétaire ou l'admin peut modifier
+        if (Auth::user()->role !== 'admin' && (Auth::user()->role !== 'juriste' || $dossier->created_by !== Auth::id())) {
+            abort(403, 'Vous n\'avez pas accès à ce dossier');
+        }
+        
         $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
         return view('dossiers.edit', compact('dossier', 'avocats'));
     }
@@ -79,6 +104,10 @@ class DossierController extends Controller
     public function update(Request $request, $id)
     {
         $dossier = Dossier::findOrFail($id);
+        
+        if (Auth::user()->role !== 'admin' && (Auth::user()->role !== 'juriste' || $dossier->created_by !== Auth::id())) {
+            abort(403, 'Vous n\'avez pas accès à ce dossier');
+        }
         
         $validated = $request->validate([
             'numero_dossier' => 'required|string|unique:dossiers,numero_dossier,' . $id,
@@ -102,6 +131,11 @@ class DossierController extends Controller
     public function destroy($id)
     {
         $dossier = Dossier::findOrFail($id);
+        
+        if (Auth::user()->role !== 'admin') {
+            abort(403, 'Seul l\'administrateur peut supprimer des dossiers');
+        }
+        
         $dossier->delete();
         
         return redirect()->route('dossiers.index')

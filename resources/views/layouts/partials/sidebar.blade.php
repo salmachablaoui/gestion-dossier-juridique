@@ -249,43 +249,35 @@
         <!-- =================================================== -->
         <!-- MENU RESPONSABLE SCAN -->
         <!-- =================================================== -->
-        @if($userRole === 'responsable_scan')
-            <div class="nav-section">
-                <span class="section-icon"></span>
-                <span>SCAN & DOCUMENTS</span>
-            </div>
+       <!-- Menu RESPONSABLE SCAN -->
+@if($userRole === 'responsable_scan')
+<div class="nav-section">
+    <span class="section-icon">📄</span>
+    <span>SCAN & DOCUMENTS</span>
+</div>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-                        <polyline points="14 2 14 8 20 8"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Dossiers à scanner</span>
-                <span class="badge">0</span>
-            </a>
+<a href="{{ route('scan.index') }}" class="nav-item {{ request()->routeIs('scan.index') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+            <polyline points="14 2 14 8 20 8"/>
+        </svg>
+    </div>
+    <span class="nav-text">Dossiers à scanner</span>
+    <span class="badge">{{ \App\Models\Document::where('statut', 'en_attente')->count() }}</span>
+</a>
 
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <rect x="3" y="4" width="18" height="18" rx="2"/>
-                        <line x1="16" y1="2" x2="16" y2="6"/>
-                        <line x1="8" y1="2" x2="8" y2="6"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Historique scans</span>
-            </a>
-
-            <a href="#" class="nav-item" onclick="alert('Module en cours de développement')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Scanner nouveau</span>
-            </a>
-        @endif
+<a href="{{ route('scan.historique') }}" class="nav-item {{ request()->routeIs('scan.historique') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="4" width="18" height="18" rx="2"/>
+            <line x1="8" y1="2" x2="8" y2="6"/>
+            <line x1="16" y1="2" x2="16" y2="6"/>
+        </svg>
+    </div>
+    <span class="nav-text">Historique scans</span>
+</a>
+@endif
 
         <!-- =================================================== -->
         <!-- MENU JURISTE -->
@@ -310,6 +302,22 @@
     @endif
 </a>
 
+
+
+<a href="{{ route('documents.index') }}" class="nav-item {{ request()->routeIs('documents.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2z"/>
+        </svg>
+    </div>
+    <span class="nav-text">Documents à valider</span>
+    <span class="badge">{{ \App\Models\Document::where('statut_document', 'soumis')->count() }}</span>
+    @if(request()->routeIs('documents.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
+
+
             <a href="{{ route('suivi.index') }}" class="nav-item {{ request()->routeIs('suivi.*') ? 'active' : '' }}">
     <div class="nav-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -326,6 +334,8 @@
     @endif
 </a>
 
+
+
 <a href="{{ route('honoraires.index') }}" class="nav-item {{ request()->routeIs('honoraires.*') ? 'active' : '' }}">
     <div class="nav-icon">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -338,6 +348,8 @@
         <span class="nav-indicator"></span>
     @endif
 </a>
+
+
 
 
 

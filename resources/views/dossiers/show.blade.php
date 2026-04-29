@@ -95,6 +95,29 @@
         border-left: 3px solid #2952a3;
     }
     
+    .documents-table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-top: 15px;
+    }
+    
+    .documents-table th {
+        text-align: left;
+        padding: 12px 16px;
+        background: #f8fafc;
+        color: #475569;
+        font-size: 0.7rem;
+        font-weight: 600;
+        text-transform: uppercase;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .documents-table td {
+        padding: 12px 16px;
+        font-size: 0.8rem;
+        border-bottom: 1px solid #f1f5f9;
+    }
+    
     .btn-back {
         background: #f1f5f9;
         color: #475569;
@@ -106,6 +129,126 @@
         gap: 8px;
     }
     
+    .btn-view {
+        background: #1e3a6e;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.7rem;
+        display: inline-flex;
+        align-items: center;
+        gap: 5px;
+    }
+    
+    .btn-edit {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 6px 12px;
+        border-radius: 6px;
+        text-decoration: none;
+        font-size: 0.7rem;
+    }
+    
+    .btn-validate {
+        background: #10b981;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.7rem;
+    }
+    
+    .btn-reject {
+        background: #ef4444;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        border: none;
+        cursor: pointer;
+        font-size: 0.7rem;
+    }
+    
+    .badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .badge-validated {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .badge-pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .badge-scanned {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 450px;
+        padding: 24px;
+    }
+    
+    .modal-header {
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .modal-header h3 {
+        font-size: 1.2rem;
+        color: #1e293b;
+    }
+    
+    .modal-footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 5px;
+        font-size: 0.8rem;
+        font-weight: 500;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 8px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+    }
+    
     @media (max-width: 768px) {
         .info-grid {
             grid-template-columns: 1fr;
@@ -113,6 +256,11 @@
         
         .stades-container {
             grid-template-columns: 1fr;
+        }
+        
+        .documents-table {
+            display: block;
+            overflow-x: auto;
         }
     }
 </style>
@@ -173,47 +321,134 @@
             @endif
         </div>
     </div>
+ 
     
+    <!-- Section Documents scannés -->
     <div class="details-card">
-        <div class="section-title">Étapes du dossier</div>
-        <div class="stades-container">
-            @php
-                $stades = ['premiere_instance' => 'Première instance', 'appel' => 'Appel', 'cassation' => 'Cassation'];
-            @endphp
-            @foreach($stades as $key => $label)
-            <div class="stade-card">
-                <h3>{{ $label }}</h3>
-                @php $stade = $dossier->stades->where('type', $key)->first(); @endphp
-                @if($stade)
-                    <p><strong>Statut:</strong> {{ $stade->statut === 'en_attente' ? 'En attente' : ($stade->statut === 'en_cours' ? 'En cours' : 'Terminé') }}</p>
-                    @if($stade->date_debut)<p><strong>Début:</strong> {{ \Carbon\Carbon::parse($stade->date_debut)->format('d/m/Y') }}</p>@endif
-                    @if($stade->date_fin)<p><strong>Fin:</strong> {{ \Carbon\Carbon::parse($stade->date_fin)->format('d/m/Y') }}</p>@endif
-                    @if($stade->seances->count() > 0)
-                        <div style="margin-top: 12px;">
-                            <strong>Séances:</strong>
-                            @foreach($stade->seances as $seance)
-                                <div class="seance-item">
-                                    <div>{{ \Carbon\Carbon::parse($seance->date_seance)->format('d/m/Y H:i') }}</div>
-                                    <small>{{ Str::limit($seance->description, 50) }}</small>
-                                </div>
-                            @endforeach
-                        </div>
-                    @endif
-                @else
-                    <p>Non démarrée</p>
-                @endif
-            </div>
-            @endforeach
+        <div class="section-title">
+            <i class="fas fa-file-pdf"></i> Documents du dossier
+            <span style="float: right; font-size: 0.8rem; font-weight: normal;">
+                Total: {{ $dossier->documents->count() }} documents
+            </span>
         </div>
+        
+        @if($dossier->documents && $dossier->documents->count() > 0)
+            <table class="documents-table">
+                <thead>
+                    <tr>
+                        <th>Type</th>
+                        <th>Description</th>
+                        <th>Pages</th>
+                        <th>Statut</th>
+                        <th>Scanné par</th>
+                        <th>Date scan</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach($dossier->documents as $document)
+                    <tr>
+                        <td>{{ $document->type_label }}</td>
+                        <td>{{ $document->description ?? '-' }}</td>
+                        <td>{{ $document->nombre_pages ?? '-' }}</td>
+                        <td>
+                            @if($document->statut_validation === 'valide')
+                                <span class="badge badge-validated">✅ Validé</span>
+                            @elseif($document->statut_validation === 'rejete')
+                                <span class="badge" style="background: #fee2e2; color: #991b1b;">❌ Rejeté</span>
+                            @elseif($document->statut_document === 'soumis')
+                                <span class="badge badge-pending">⏳ En attente validation</span>
+                            @elseif($document->statut === 'scanne')
+                                <span class="badge badge-scanned">📎 Scanné</span>
+                            @else
+                                <span class="badge" style="background: #f1f5f9; color: #64748b;">📄 En attente</span>
+                            @endif
+                        </td>
+                        <td>{{ $document->scanneur->name ?? '-' }}</td>
+                        <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y') : '-' }}</td>
+                        <td>
+                            @if($document->chemin_fichier)
+                                <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-view">
+                                    👁️ Voir
+                                </a>
+                            @endif
+                            @if($document->statut_document === 'soumis' && Auth::user()->role === 'juriste')
+                                <button class="btn-validate" onclick="validerDocument({{ $document->id }})">
+                                    ✅ Valider
+                                </button>
+                                <button class="btn-reject" onclick="ouvrirModalRejet({{ $document->id }})">
+                                    ❌ Rejeter
+                                </button>
+                            @endif
+                            @if($document->commentaire_validation)
+                                <div style="font-size: 0.7rem; color: #ef4444; margin-top: 5px;">
+                                    <strong>Motif:</strong> {{ $document->commentaire_validation }}
+                                </div>
+                            @endif
+                        </td>
+                    </tr>
+                    @endforeach
+                </tbody>
+            </table>
+        @else
+            <div style="text-align: center; padding: 40px; color: #94a3b8;">
+                <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                Aucun document disponible pour ce dossier
+            </div>
+        @endif
     </div>
     
-    <div class="details-card">
-        <div class="section-title">Actions</div>
-        <div style="display: flex; gap: 15px;">
-            <a href="{{ route('dossiers.edit', $dossier->id) }}" class="btn-edit" style="background: #e2e8f0; color: #475569; padding: 10px 20px; border-radius: 8px; text-decoration: none;">Modifier le dossier</a>
-            <a href="#" class="btn-add" style="background: #e2e8f0; color: #475569;" onclick="alert('Module en cours de développement')">Gérer les stades</a>
-            <a href="#" class="btn-add" style="background: #e2e8f0; color: #475569;" onclick="alert('Module en cours de développement')">Gérer les séances</a>
+   
+
+<!-- Modal Rejet -->
+<div id="rejetModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3>Motif du rejet</h3>
         </div>
+        <form id="rejetForm" method="POST">
+            @csrf
+            <div class="form-group">
+                <label>Veuillez indiquer la raison du rejet</label>
+                <textarea name="motif_rejet" class="form-control" rows="3" required></textarea>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-edit" onclick="fermerModal()">Annuler</button>
+                <button type="submit" class="btn-reject">Confirmer le rejet</button>
+            </div>
+        </form>
     </div>
 </div>
+
+<script>
+    let currentDocumentId = null;
+    
+    function validerDocument(documentId) {
+        if(confirm('Valider ce document ?')) {
+            fetch(`/juriste/document/${documentId}/valider`, {
+                method: 'POST',
+                headers: {
+                    'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                    'Content-Type': 'application/json'
+                }
+            }).then(() => location.reload());
+        }
+    }
+    
+    function ouvrirModalRejet(documentId) {
+        currentDocumentId = documentId;
+        document.getElementById('rejetForm').action = `/juriste/document/${documentId}/rejeter`;
+        document.getElementById('rejetModal').style.display = 'flex';
+    }
+    
+    function fermerModal() {
+        document.getElementById('rejetModal').style.display = 'none';
+    }
+    
+    window.onclick = function(event) {
+        if (event.target === document.getElementById('rejetModal')) {
+            fermerModal();
+        }
+    }
+</script>
 @endsection
