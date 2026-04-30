@@ -14,6 +14,9 @@ use App\Http\Controllers\HonoraireController;
 use App\Http\Controllers\ScanController;
 use App\Http\Controllers\Admin\DossierController as AdminDossierController;
 use App\Http\Controllers\DocumentController;
+use App\Http\Controllers\SystemController;
+
+
 
 // Routes publiques
 Route::get('/', function () {
@@ -67,6 +70,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::resource('users', UserController::class);
     Route::resource('avocats', AvocatController::class);
    // Route::resource('dossiers', AdminDossierController::class);//
+
+Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
+    Route::get('/dossiers/{id}', [AdminDossierController::class, 'show'])->name('dossiers.show');
+    Route::get('/dossiers/export/csv', [AdminDossierController::class, 'export'])->name('dossiers.export');
 });
 
 // Routes Suivi des dossiers
@@ -122,4 +129,12 @@ Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(func
     Route::get('/', [App\Http\Controllers\DocumentController::class, 'index'])->name('index');
     Route::post('/{id}/valider', [App\Http\Controllers\DocumentController::class, 'valider'])->name('valider');
     Route::post('/{id}/rejeter', [App\Http\Controllers\DocumentController::class, 'rejeter'])->name('rejeter');
+});
+
+// Routes Système (accessibles à tous les rôles)
+Route::middleware(['auth'])->prefix('system')->name('system.')->group(function () {
+    Route::get('/settings', [SystemController::class, 'settings'])->name('settings');
+    Route::post('/settings/update', [SystemController::class, 'updateSettings'])->name('settings.update');
+    Route::get('/help', [SystemController::class, 'help'])->name('help');
+    Route::post('/help/send', [SystemController::class, 'sendSupportMessage'])->name('help.send');
 });
