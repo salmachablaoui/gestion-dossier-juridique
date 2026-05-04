@@ -226,6 +226,23 @@
         .text-muted {
             color: #64748b;
         }
+
+        /* Style pour la version en ligne */
+.info-line {
+    padding: 5px 0;
+    font-size: 9pt;
+    color: #334155;
+}
+
+.info-line strong {
+    color: #475569;
+    font-weight: 600;
+}
+
+.separator {
+    color: #cbd5e1;
+    margin: 0 15px;
+}
         
         /* Impression */
         @media print {
@@ -240,34 +257,65 @@
     </style>
 </head>
 <body>
-   <!-- EN-TÊTE -->
+<!-- EN-TÊTE -->
+@php
+    $logoPath = public_path('images/anp-logo.jpeg');
+    $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
+@endphp
+
 <div class="header">
-    <img src="{{ public_path('public\images\anp-logo.jpeg') }}" class="logo" alt="ANP">
-    <div class="title">ANP Legal System</div>
-    <div class="subtitle">Rapport de gestion des dossiers juridiques</div>
+    <!-- GAUCHE : Infos entreprise -->
+    <!-- EN-TÊTE -->
+@php
+    $logoPath = public_path('images/anp-logo.jpeg');
+    $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
+@endphp
+
+<div class="header">
+    <table style="width: 100%; border-collapse: collapse;">
+        <tr>
+            <!-- Colonne gauche : Coordonnées de l'entreprise -->
+            <td style="width: 33%; text-align: left; vertical-align: middle;">
+                <div class="company-info">
+                    <div class="company-name">Agence Nationale des Ports</div>
+                    <div class="company-contact">Tel: +212 5XX XXX XXX</div>
+                    <div class="company-email">Email: contact@anp.ma</div>
+                </div>
+            </td>
+            
+            <!-- Colonne centre : Titre et sous-titre -->
+            <td style="width: 34%; text-align: center; vertical-align: middle;">
+                <div class="title">ANP Legal System</div>
+                <div class="subtitle">Rapport de gestion des dossiers juridiques</div>
+            </td>
+            
+            <!-- Colonne droite : Logo -->
+            <td style="width: 33%; text-align: right; vertical-align: middle;">
+                @if($logoBase64)
+                    <img src="data:image/jpeg;base64,{{ $logoBase64 }}" class="logo" alt="ANP">
+                @else
+                    <div class="logo-placeholder">
+                        <div class="logo-initials">ANP</div>
+                    </div>
+                @endif
+            </td>
+        </tr>
+    </table>
 </div>
     
-    <!-- INFORMATIONS DU RAPPORT -->
-    <div class="report-info">
-        <div class="info-grid">
-            <div class="info-item">
-                <div class="info-label">Date de génération</div>
-                <div class="info-value">{{ $stats['date_generation'] }}</div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Statut filtré</div>
-                <div class="info-value">{{ $stats['filtres']['statut'] }}</div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Nombre total</div>
-                <div class="info-value">{{ $stats['total'] }} dossier(s)</div>
-            </div>
-            <div class="info-item">
-                <div class="info-label">Montant total</div>
-                <div class="info-value">{{ number_format($stats['total_montant'], 2) }} DH</div>
-            </div>
-        </div>
+   <!-- INFORMATIONS DU RAPPORT -->
+<div class="report-info">
+    <div class="info-line">
+        <strong>Date de génération :</strong> {{ $stats['date_generation'] }}
+        <span class="separator">|</span>
+        <strong>Statut filtré :</strong> {{ $stats['filtres']['statut'] }}
     </div>
+    <div class="info-line">
+        <strong>Nombre total :</strong> {{ $stats['total'] }} dossier(s)
+        <span class="separator">|</span>
+        <strong>Montant total :</strong> {{ number_format($stats['total_montant'], 2) }} DH
+    </div>
+</div>
     
     <!-- STATISTIQUES -->
     @php
@@ -288,7 +336,6 @@
                     <th>Affaire</th>
                     <th>Avocat</th>
                     <th>Juriste</th>
-                    <th class="text-right">Enjeu (DH)</th>
                     <th>Stade</th>
                     <th>Statut</th>
                     <th>Date création</th>
@@ -301,7 +348,6 @@
                     <td>{{ Str::limit($dossier->affaire, 45) }}</td>
                     <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '-' }}</td>
                     <td>{{ $dossier->createur->name ?? '-' }}</td>
-                    <td class="text-right">{{ number_format($dossier->enjeu_financier, 0) }}</td>
                     <td>
                         <span class="stade-badge">{{ $dossier->stade_label }}</span>
                     </td>
