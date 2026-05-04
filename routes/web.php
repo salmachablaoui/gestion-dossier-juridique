@@ -73,7 +73,7 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
     Route::get('/dossiers/{id}', [AdminDossierController::class, 'show'])->name('dossiers.show');
-    Route::get('/dossiers/export/csv', [AdminDossierController::class, 'export'])->name('dossiers.export');
+Route::get('/dossiers/export/pdf', [AdminDossierController::class, 'exportPDF'])->name('dossiers.export-pdf');
 });
 
 // Routes Suivi des dossiers

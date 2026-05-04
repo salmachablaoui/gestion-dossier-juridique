@@ -204,6 +204,33 @@
         align-items: center;
         gap: 6px;
     }
+
+    .btn-export-pdf {
+    background: linear-gradient(135deg, #dc2626, #b91c1c);
+    color: white;
+    padding: 10px 20px;
+    border-radius: 8px;
+    text-decoration: none;
+    font-size: 0.85rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    border: none;
+    cursor: pointer;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.btn-export-pdf:hover {
+    background: linear-gradient(135deg, #b91c1c, #991b1b);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+}
+
+.btn-export-pdf:active {
+    transform: translateY(0);
+}
     
     @media (max-width: 768px) {
         .filters-form {
@@ -214,6 +241,7 @@
             display: block;
             overflow-x: auto;
         }
+    
     }
 </style>
 
@@ -269,25 +297,25 @@
 
 <div class="dossiers-container">
     <div class="section-header">
-        <div class="section-title">
-            <div class="section-icon">📁</div>
-            <div>
-                <h2>Liste des dossiers</h2>
-                <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
-            </div>
-        </div>
+    <div class="section-title">
+        <div class="section-icon"><i class="fas fa-folder-open"></i></div>
         <div>
-            @if(request('statut'))
-            <a href="{{ route('admin.dossiers.export', ['statut' => request('statut')]) }}" class="btn-export">
-                <i class="fas fa-download"></i> Exporter
-            </a>
-            @else
-            <a href="{{ route('admin.dossiers.export') }}" class="btn-export">
-                <i class="fas fa-download"></i> Exporter
-            </a>
-            @endif
+            <h2>Liste des dossiers</h2>
+            <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
         </div>
     </div>
+    <div style="display: flex; gap: 10px;">
+        @if(request('statut'))
+        <a href="{{ route('admin.dossiers.export-pdf', request()->all()) }}" class="btn-export-pdf">
+            <i class="fas fa-file-pdf"></i> Exporter PDF
+        </a>
+        @else
+        <a href="{{ route('admin.dossiers.export-pdf') }}" class="btn-export-pdf">
+            <i class="fas fa-file-pdf"></i> Exporter PDF
+        </a>
+        @endif
+    </div>
+</div>
     
     <table class="dossiers-table">
         <thead>

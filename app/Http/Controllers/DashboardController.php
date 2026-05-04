@@ -29,20 +29,7 @@ class DashboardController extends Controller
         return $this->adminDashboard();
     }
     
-    /**
-     * Dashboard spécifique pour les administrateurs
-     */
-    private function adminDashboard()
-    {
-        $stats = [
-            'total_dossiers' => Dossier::count(),
-            'dossiers_encours' => Dossier::where('statut', 'en_cours')->count(),
-            'dossiers_termines' => Dossier::where('statut', 'cloture')->count(),
-            'documents_traites' => Document::where('statut_document', 'valide')->count(),
-        ];
-        
-        return view('dashboard.index', compact('stats'));
-    }
+    
     
     /**
      * Dashboard spécifique pour les juristes
@@ -202,4 +189,74 @@ class DashboardController extends Controller
             'typesRepartition'
         ));
     }
+
+    /**
+ * Dashboard spécifique pour l'administrateur
+ */
+private function adminDashboard()
+{
+    // Statistiques globales
+    $stats = [
+        'total_users' => \App\Models\User::count(),
+        'total_dossiers' => \App\Models\Dossier::count(),
+        'avocats_actifs' => \App\Models\Avocat::where('statut', 'actif')->count(),
+        'total_honoraires' => \App\Models\Honoraire::sum('montant_total'),
+    ];
+    
+    // Derniers utilisateurs inscrits
+    $derniersUtilisateurs = \App\Models\User::orderBy('created_at', 'desc')->limit(5)->get();
+    
+    // Derniers dossiers créés
+    $derniersDossiers = \App\Models\Dossier::with('createur')
+        ->orderBy('created_at', 'desc')
+        ->limit(5)
+        ->get();
+    
+    // Répartition des utilisateurs par rôle
+    $usersRepartition = [
+        \App\Models\User::where('role', 'admin')->count(),
+        \App\Models\User::where('role', 'juriste')->count(),
+        \App\Models\User::where('role', 'responsable_scan')->count(),
+    ];
+    
+    // Évolution des dossiers (6 derniers mois)
+    $evolutionLabels = [];
+    $evolutionData = [];
+    for ($i = 5; $i >= 0; $i--) {
+        $mois = now()->subMonths($i);
+        $evolutionLabels[] = $mois->format('M Y');
+        $evolutionData[] = \App\Models\Dossier::whereYear('created_at', $mois->year)
+            ->whereMonth('created_at', $mois->month)
+            ->count();
+    }
+    
+    // Activités récentes (simulées - à adapter selon votre système de logs)
+    $activitesRecentes = [
+        [
+            'action' => 'Nouvel utilisateur',
+            'description' => 'Inscription de Jean Dupont (Juriste)',
+            'date' => now()->subHours(2)->format('H:i')
+        ],
+        [
+            'action' => 'Dossier créé',
+            'description' => 'Dossier ANP-2024-045 créé',
+            'date' => now()->subHours(5)->format('H:i')
+        ],
+        [
+            'action' => 'Document scanné',
+            'description' => 'Requête scannée pour dossier ANP-2024-042',
+            'date' => now()->subDay()->format('d/m/Y H:i')
+        ],
+    ];
+    
+    return view('dashboard.admin', compact(
+        'stats',
+        'derniersUtilisateurs',
+        'derniersDossiers',
+        'usersRepartition',
+        'evolutionLabels',
+        'evolutionData',
+        'activitesRecentes'
+    ));
+}
 }

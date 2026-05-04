@@ -63,15 +63,7 @@
                 @endif
             </a>
 
-            <!-- SECTION 2 : GESTION DES AVOCATS -->
-            <div class="nav-section">
-                <span class="section-icon">
-                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                        <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2z"/>
-                    </svg>
-                </span>
-                <span>GESTION DES AVOCATS</span>
-            </div>
+            
 
             <a href="{{ route('admin.avocats.index') }}" class="nav-item {{ request()->routeIs('admin.avocats.*') ? 'active' : '' }}">
                 <div class="nav-icon">

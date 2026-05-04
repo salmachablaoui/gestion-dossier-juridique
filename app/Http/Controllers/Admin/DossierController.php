@@ -8,17 +8,14 @@ use App\Models\Avocat;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Barryvdh\DomPDF\Facade\Pdf;
 
 class DossierController extends Controller
 {
-    /**
-     * Afficher la liste des dossiers avec filtres
-     */
     public function index(Request $request)
     {
         $query = Dossier::with(['avocat', 'createur']);
         
-        // Filtrer par statut
         if ($request->has('statut') && $request->statut != '') {
             if ($request->statut === 'cloture') {
                 $query->where('statut', 'cloture');
@@ -29,17 +26,14 @@ class DossierController extends Controller
             }
         }
         
-        // Filtrer par mot-clé
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('numero_dossier', 'like', "%{$search}%")
-                  ->orWhere('affaire', 'like', "%{$search}%")
-                  ->orWhere('objet_litige', 'like', "%{$search}%");
+                  ->orWhere('affaire', 'like', "%{$search}%");
             });
         }
         
-        // Filtrer par date
         if ($request->has('date_debut') && $request->date_debut != '') {
             $query->whereDate('date_creation', '>=', $request->date_debut);
         }
@@ -49,7 +43,6 @@ class DossierController extends Controller
         
         $dossiers = $query->orderBy('created_at', 'desc')->paginate(15);
         
-        // Statistiques
         $stats = [
             'total' => Dossier::count(),
             'en_cours' => Dossier::where('statut', 'en_cours')->count(),
@@ -57,17 +50,12 @@ class DossierController extends Controller
             'clotures' => Dossier::where('statut', 'cloture')->count(),
         ];
         
-        // Avocats pour le filtre
         $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
-        
         $statutActuel = $request->statut ?? 'tous';
         
         return view('admin.dossiers.index', compact('dossiers', 'stats', 'avocats', 'statutActuel'));
     }
     
-    /**
-     * Afficher les détails d'un dossier
-     */
     public function show($id)
     {
         $dossier = Dossier::with(['avocat', 'createur', 'documents', 'honoraires', 'stades.seances'])->findOrFail($id);
@@ -75,12 +63,13 @@ class DossierController extends Controller
     }
     
     /**
-     * Exporter les dossiers en CSV
+     * Exporter les dossiers en PDF
      */
-    public function export(Request $request)
+    public function exportPDF(Request $request)
     {
         $query = Dossier::with(['avocat', 'createur']);
         
+        // Appliquer les mêmes filtres que l'affichage
         if ($request->has('statut') && $request->statut != '') {
             if ($request->statut === 'cloture') {
                 $query->where('statut', 'cloture');
@@ -89,47 +78,39 @@ class DossierController extends Controller
             }
         }
         
-        $dossiers = $query->get();
-        
-        $filename = 'dossiers_' . date('Y-m-d_His') . '.csv';
-        $handle = fopen('php://temp', 'w+');
-        
-        // En-têtes CSV
-        fputcsv($handle, [
-            'N° Dossier',
-            'Affaire',
-            'Objet du litige',
-            'Enjeu financier',
-            'Avocat',
-            'Juriste créateur',
-            'Stade',
-            'Statut',
-            'Date création',
-            'Date clôture'
-        ], ';');
-        
-        foreach ($dossiers as $dossier) {
-            fputcsv($handle, [
-                $dossier->numero_dossier,
-                $dossier->affaire,
-                $dossier->objet_litige,
-                number_format($dossier->enjeu_financier, 2) . ' DH',
-                $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '-',
-                $dossier->createur->name ?? '-',
-                $dossier->stade_label,
-                $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Clôturé'),
-                $dossier->date_creation->format('d/m/Y'),
-                $dossier->date_cloture ? \Carbon\Carbon::parse($dossier->date_cloture)->format('d/m/Y') : '-'
-            ], ';');
+        if ($request->has('search') && $request->search != '') {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('numero_dossier', 'like', "%{$search}%")
+                  ->orWhere('affaire', 'like', "%{$search}%");
+            });
         }
         
-        rewind($handle);
-        $csvContent = stream_get_contents($handle);
-        fclose($handle);
+        $dossiers = $query->orderBy('created_at', 'desc')->get();
         
-        return response($csvContent, 200, [
-            'Content-Type' => 'text/csv',
-            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+        // Statistiques pour le rapport
+        $stats = [
+            'total' => $dossiers->count(),
+            'total_montant' => $dossiers->sum('enjeu_financier'),
+            'date_generation' => now()->format('d/m/Y H:i'),
+            'filtres' => [
+                'statut' => $request->statut ?? 'Tous',
+                'recherche' => $request->search ?? 'Aucun',
+            ]
+        ];
+        
+        $pdf = Pdf::loadView('admin.dossiers.export-pdf', compact('dossiers', 'stats'));
+        
+        // Configuration du PDF
+        $pdf->setPaper('A4', 'landscape');
+        $pdf->setOptions([
+            'defaultFont' => 'DejaVu Sans',
+            'isHtml5ParserEnabled' => true,
+            'isRemoteEnabled' => true
         ]);
+        
+        $filename = 'rapport_dossiers_' . date('Y-m-d_His') . '.pdf';
+        
+        return $pdf->download($filename);
     }
 }
