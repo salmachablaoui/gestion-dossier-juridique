@@ -41,7 +41,7 @@ class DashboardController extends Controller
         $stats = [
             'total_dossiers' => Dossier::where('created_by', $user->id)->count(),
             'dossiers_encours' => Dossier::where('created_by', $user->id)->where('statut', 'en_cours')->count(),
-            'dossiers_termines' => Dossier::where('created_by', $user->id)->where('statut', 'cloture')->count(),
+            'dossiers_clotures' => Dossier::where('created_by', $user->id)->where('statut', 'cloture')->count(),
             'documents_traites' => Document::whereHas('dossier', function($q) use ($user) {
                 $q->where('created_by', $user->id);
             })->where('statut_document', 'valide')->count(),

@@ -301,27 +301,7 @@
     </ul>
 </div>
 
-<!-- Échéances et Honoraires -->
-<div class="dashboard-section">
-    <h2><i class="fas fa-calendar-alt"></i> Échéances à venir</h2>
-    <ul class="recent-list">
-        @forelse($echeances ?? [] as $echeance)
-        <li>
-            <div>
-                <strong>{{ $echeance['dossier'] }}</strong>
-                <div style="font-size: 0.75rem; color: #64748b;">{{ $echeance['description'] }}</div>
-            </div>
-            <div>
-                <span class="badge badge-danger">
-                    <i class="fas fa-calendar"></i> {{ $echeance['date'] }}
-                </span>
-            </div>
-        </li>
-        @empty
-        <li style="text-align: center; color: #94a3b8;">Aucune échéance à venir</li>
-        @endforelse
-    </ul>
-</div>
+
 
 <!-- Honoraires en attente -->
 <div class="dashboard-section">
