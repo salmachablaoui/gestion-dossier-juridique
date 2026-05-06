@@ -16,6 +16,7 @@ use App\Http\Controllers\Admin\DossierController as AdminDossierController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\Admin\HonoraireController as AdminHonoraireController;
+use App\Http\Controllers\CalendrierController;
 
 
 
@@ -148,4 +149,11 @@ Route::middleware(['auth'])->prefix('system')->name('system.')->group(function (
     Route::post('/settings/update', [SystemController::class, 'updateSettings'])->name('settings.update');
     Route::get('/help', [SystemController::class, 'help'])->name('help');
     Route::post('/help/send', [SystemController::class, 'sendSupportMessage'])->name('help.send');
+});
+
+
+// Routes Juriste - Calendrier
+Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendrier.')->group(function () {
+    Route::get('/', [CalendrierController::class, 'index'])->name('index');
+    Route::get('/seance/{id}', [CalendrierController::class, 'getSeanceDetails'])->name('seance.details');
 });

@@ -4,251 +4,463 @@
 @section('page-title', 'Mon profil')
 
 @section('content')
-<div class="profile-container">
-    <div class="profile-header">
-        <div class="profile-avatar">
-            {{ substr(Auth::user()->name, 0, 1) }}
-        </div>
-        <div class="profile-info">
-            <h1>{{ Auth::user()->name }}</h1>
-            <span class="role-badge role-{{ Auth::user()->role }}">
-                {{ ucfirst(str_replace('_', ' ', Auth::user()->role)) }}
-            </span>
-        </div>
-    </div>
-
-    <div class="profile-card">
-        <h2>Informations personnelles</h2>
-        <form method="POST" action="{{ route('profile.update') }}">
-            @csrf
-            @method('PATCH')
-            
-            <div class="form-group">
-                <label for="name">Nom complet</label>
-                <input type="text" name="name" id="name" value="{{ old('name', Auth::user()->name) }}" class="form-control" required>
-                @error('name')
-                    <small class="error">{{ $message }}</small>
-                @enderror
-            </div>
-            
-            <div class="form-group">
-                <label for="email">Email</label>
-                <input type="email" id="email" value="{{ Auth::user()->email }}" class="form-control" disabled>
-                <small>L'email ne peut pas être modifié</small>
-            </div>
-            
-            <div class="form-group">
-                <label for="phone">Téléphone</label>
-                <input type="tel" name="phone" id="phone" value="{{ old('phone', Auth::user()->phone) }}" class="form-control">
-                @error('phone')
-                    <small class="error">{{ $message }}</small>
-                @enderror
-            </div>
-            
-            <button type="submit" class="btn-primary">
-                <i class="fas fa-save"></i> Mettre à jour
-            </button>
-        </form>
-    </div>
-
-    <div class="profile-card">
-        <h2>Changer le mot de passe</h2>
-        <form method="POST" action="{{ route('profile.password') }}">
-            @csrf
-            @method('PATCH')
-            
-            <div class="form-group">
-                <label for="current_password">Mot de passe actuel</label>
-                <input type="password" name="current_password" id="current_password" class="form-control" required>
-                @error('current_password')
-                    <small class="error">{{ $message }}</small>
-                @enderror
-            </div>
-            
-            <div class="form-group">
-                <label for="password">Nouveau mot de passe</label>
-                <input type="password" name="password" id="password" class="form-control" required>
-                @error('password')
-                    <small class="error">{{ $message }}</small>
-                @enderror
-            </div>
-            
-            <div class="form-group">
-                <label for="password_confirmation">Confirmer le nouveau mot de passe</label>
-                <input type="password" name="password_confirmation" id="password_confirmation" class="form-control" required>
-            </div>
-            
-            <button type="submit" class="btn-primary">
-                <i class="fas fa-key"></i> Changer le mot de passe
-            </button>
-        </form>
-    </div>
-</div>
-
 <style>
+    /* ============================================
+       PROFIL PAGE STYLES - VERSION MODERNE
+    ============================================ */
+    
     .profile-container {
-        max-width: 700px;
-        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 25px;
+        margin-top: 20px;
     }
-
-    .profile-header {
+    
+    /* Cartes communes */
+    .profile-card {
         background: white;
         border-radius: 20px;
-        padding: 30px;
-        margin-bottom: 30px;
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    
+    .profile-card:hover {
+        box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1);
+        transform: translateY(-2px);
+    }
+    
+    .card-header {
+        padding: 20px 25px;
+        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+        border-bottom: 2px solid #e2e8f0;
         display: flex;
         align-items: center;
-        gap: 25px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #e2e8f0;
+        gap: 12px;
     }
-
-    .profile-avatar {
-        width: 100px;
-        height: 100px;
+    
+    .card-header svg {
+        width: 24px;
+        height: 24px;
+        stroke: #1e3a6e;
+        stroke-width: 1.8;
+    }
+    
+    .card-header h3 {
+        font-size: 1.1rem;
+        font-weight: 600;
+        color: #1e293b;
+        margin: 0;
+    }
+    
+    .card-body {
+        padding: 25px;
+    }
+    
+    /* Info fields */
+    .info-field {
+        margin-bottom: 20px;
+        position: relative;
+    }
+    
+    .info-label {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 8px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        color: #64748b;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .info-label svg {
+        width: 14px;
+        height: 14px;
+        stroke: #94a3b8;
+    }
+    
+    .info-value {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 15px;
+        background: #f8fafc;
+        border-radius: 12px;
+        border: 1px solid #e2e8f0;
+        transition: all 0.3s ease;
+    }
+    
+    .info-value span {
+        color: #1e293b;
+        font-size: 0.9rem;
+        font-weight: 500;
+    }
+    
+    .info-value:hover {
+        background: #f1f5f9;
+        border-color: #cbd5e1;
+    }
+    
+    /* Formulaire champs */
+    .form-group {
+        margin-bottom: 20px;
+    }
+    
+    .form-group label {
+        display: block;
+        margin-bottom: 8px;
+        font-weight: 500;
+        color: #334155;
+        font-size: 0.85rem;
+    }
+    
+    .form-control {
+        width: 100%;
+        padding: 12px 15px;
+        border: 1px solid #e2e8f0;
+        border-radius: 12px;
+        font-size: 0.9rem;
+        transition: all 0.3s ease;
+        background: #f8fafc;
+    }
+    
+    .form-control:focus {
+        outline: none;
+        border-color: #1e3a6e;
+        box-shadow: 0 0 0 3px rgba(30,58,110,0.1);
+        background: white;
+    }
+    
+    /* Boutons */
+    .btn-save {
+        background: linear-gradient(135deg, #1e3a6e, #2952a3);
+        color: white;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-save:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(30,58,110,0.3);
+    }
+    
+    .btn-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 12px 24px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+    }
+    
+    .btn-cancel:hover {
+        background: #e2e8f0;
+    }
+    
+    .btn-change-password {
+        background: linear-gradient(135deg, #dc2626, #ef4444);
+        color: white;
+        border: none;
+        padding: 12px 20px;
+        border-radius: 12px;
+        font-size: 0.85rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+    }
+    
+    .btn-change-password svg {
+        width: 18px;
+        height: 18px;
+        stroke: white;
+    }
+    
+    .btn-change-password:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+    }
+    
+    /* Messages */
+    .alert-success {
+        background: #d1fae5;
+        color: #065f46;
+        padding: 12px 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 0.85rem;
+        border-left: 4px solid #10b981;
+    }
+    
+    .error-message {
+        font-size: 0.7rem;
+        color: #dc2626;
+        margin-top: 5px;
+        display: block;
+    }
+    
+    /* Role badge */
+    .role-badge-large {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 8px 18px;
+        border-radius: 30px;
+        font-size: 0.8rem;
+        font-weight: 600;
+        margin-top: 15px;
+    }
+    
+    .role-badge-large svg {
+        width: 16px;
+        height: 16px;
+    }
+    
+    /* User info header */
+    .user-info-header {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .user-icon {
+        width: 80px;
+        height: 80px;
         background: linear-gradient(135deg, #1e3a6e, #2952a3);
         border-radius: 50%;
         display: flex;
         align-items: center;
         justify-content: center;
-        color: white;
-        font-size: 2.5rem;
-        font-weight: 600;
     }
-
-    .profile-info h1 {
-        font-size: 1.5rem;
+    
+    .user-icon svg {
+        width: 40px;
+        height: 40px;
+        stroke: white;
+        stroke-width: 1.5;
+    }
+    
+    .user-welcome h4 {
+        font-size: 1.2rem;
+        font-weight: 600;
         color: #1e293b;
-        margin-bottom: 10px;
+        margin: 0 0 5px 0;
     }
-
-    .role-badge {
-        display: inline-block;
-        padding: 4px 12px;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .role-admin {
-        background: #fef3c7;
-        color: #92400e;
-    }
-
-    .role-juriste {
-        background: #d1fae5;
-        color: #065f46;
-    }
-
-    .role-responsable_scan {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-
-    .profile-card {
-        background: white;
-        border-radius: 20px;
-        padding: 30px;
-        margin-bottom: 30px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #e2e8f0;
-    }
-
-    .profile-card h2 {
-        color: #1e3a6e;
-        margin-bottom: 25px;
-        font-size: 1.3rem;
-        font-weight: 600;
-        padding-bottom: 15px;
-        border-bottom: 2px solid #e2e8f0;
-    }
-
-    .form-group {
-        margin-bottom: 20px;
-    }
-
-    .form-group label {
-        display: block;
-        margin-bottom: 8px;
-        font-weight: 500;
-        color: #4a5568;
+    
+    .user-welcome p {
         font-size: 0.85rem;
+        color: #64748b;
+        margin: 0;
     }
-
-    .form-control {
-        width: 100%;
-        padding: 12px 15px;
-        border: 1px solid #e2e8f0;
-        border-radius: 10px;
-        font-size: 0.9rem;
-        transition: all 0.3s ease;
-    }
-
-    .form-control:focus {
-        outline: none;
-        border-color: #2952a3;
-        box-shadow: 0 0 0 3px rgba(41, 82, 163, 0.1);
-    }
-
-    .form-control:disabled {
-        background: #f8fafc;
-        cursor: not-allowed;
-    }
-
-    .form-group small {
-        display: block;
-        margin-top: 5px;
-        color: #718096;
-        font-size: 0.75rem;
-    }
-
-    .error {
-        color: #dc2626 !important;
-        margin-top: 5px;
-        display: block;
-        font-size: 0.75rem;
-    }
-
-    .btn-primary {
-        background: linear-gradient(135deg, #1e3a6e, #2952a3);
-        color: white;
-        padding: 12px 24px;
-        border: none;
-        border-radius: 10px;
-        font-size: 0.9rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-
-    .btn-primary:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(30,58,110,0.3);
-    }
-
-    @media (max-width: 640px) {
-        .profile-header {
-            flex-direction: column;
-            text-align: center;
+    
+    /* Responsive */
+    @media (max-width: 768px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
         }
         
-        .profile-avatar {
-            width: 80px;
-            height: 80px;
-            font-size: 2rem;
-        }
-        
-        .profile-card {
+        .card-body {
             padding: 20px;
         }
         
-        .btn-primary {
-            width: 100%;
-            justify-content: center;
+        .user-info-header {
+            flex-direction: column;
+            text-align: center;
+            gap: 15px;
         }
     }
+    
+    /* Animation */
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .profile-card {
+        animation: fadeIn 0.4s ease;
+    }
 </style>
+
+@if(session('success'))
+    <div class="alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+
+<div class="profile-container">
+    
+    <!-- COLONNE GAUCHE - INFORMATIONS PROFIL -->
+    <div class="profile-card">
+        <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                <circle cx="12" cy="7" r="4"/>
+            </svg>
+            <h3>Informations personnelles</h3>
+        </div>
+        <div class="card-body">
+            <!-- En-tête utilisateur -->
+            <div class="user-info-header">
+                <div class="user-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/>
+                        <circle cx="12" cy="7" r="4"/>
+                    </svg>
+                </div>
+                <div class="user-welcome">
+                    <h4>{{ Auth::user()->name }}</h4>
+                    <p>{{ Auth::user()->email }}</p>
+                </div>
+            </div>
+            
+            <!-- Formulaire infos -->
+            <form id="profileForm" method="POST" action="{{ route('profile.update') }}">
+                @csrf
+                @method('PUT')
+                
+                <div class="form-group">
+                    <label>Nom complet</label>
+                    <input type="text" name="name" class="form-control" value="{{ old('name', Auth::user()->name) }}" required>
+                    @error('name') <span class="error-message">{{ $message }}</span> @enderror
+                </div>
+                
+                <div class="form-group">
+                    <label>Adresse email</label>
+                    <input type="email" name="email" class="form-control" value="{{ old('email', Auth::user()->email) }}" required>
+                    @error('email') <span class="error-message">{{ $message }}</span> @enderror
+                </div>
+                
+                <div class="form-group">
+                    <label>Téléphone</label>
+                    <input type="tel" name="phone" class="form-control" value="{{ old('phone', Auth::user()->phone ?? '') }}">
+                    @error('phone') <span class="error-message">{{ $message }}</span> @enderror
+                </div>
+                
+        
+                
+                <!-- Badge rôle -->
+                @php
+                    $roleLabels = [
+                        'admin' => ['label' => 'Administrateur', 'color' => '#fef3c7', 'text' => '#92400e'],
+                        'juriste' => ['label' => 'Juriste', 'color' => '#d1fae5', 'text' => '#065f46'],
+                        'responsable_scan' => ['label' => 'Responsable Scan', 'color' => '#dbeafe', 'text' => '#1e40af']
+                    ];
+                    $role = $roleLabels[Auth::user()->role] ?? ['label' => ucfirst(Auth::user()->role), 'color' => '#f1f5f9', 'text' => '#475569'];
+                @endphp
+                <div class="role-badge-large" style="background: {{ $role['color'] }}; color: {{ $role['text'] }};">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="currentColor">
+                        <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2Z"/>
+                    </svg>
+                    <span>{{ $role['label'] }}</span>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px;">
+                    <button type="submit" class="btn-save">Enregistrer</button>
+                    <button type="reset" class="btn-cancel" onclick="resetForm()">Annuler</button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- COLONNE DROITE - CHANGEMENT MOT DE PASSE -->
+    <div class="profile-card">
+        <div class="card-header">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+            </svg>
+            <h3>Sécurité du compte</h3>
+        </div>
+        <div class="card-body">
+            <form id="passwordForm" method="POST" action="{{ route('profile.password') }}">
+                @csrf
+                @method('PUT')
+                
+                <div class="form-group">
+                    <label>Mot de passe actuel</label>
+                    <input type="password" name="current_password" class="form-control" required>
+                    @error('current_password') <span class="error-message">{{ $message }}</span> @enderror
+                </div>
+                
+                <div class="form-group">
+                    <label>Nouveau mot de passe</label>
+                    <input type="password" name="password" class="form-control" required>
+                    @error('password') <span class="error-message">{{ $message }}</span> @enderror
+                </div>
+                
+                <div class="form-group">
+                    <label>Confirmer le nouveau mot de passe</label>
+                    <input type="password" name="password_confirmation" class="form-control" required>
+                </div>
+                
+                <button type="submit" class="btn-change-password">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                        <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+                        <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+                    </svg>
+                    Changer le mot de passe
+                </button>
+            </form>
+            
+            <!-- Informations supplémentaires de sécurité -->
+            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
+        
+                
+                <div class="info-field">
+                    <div class="info-label">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"/>
+                            <line x1="3" y1="6" x2="21" y2="6"/>
+                            <path d="M16 10a4 4 0 0 1-8 0"/>
+                        </svg>
+                        Compte créé le
+                    </div>
+                    <div class="info-value">
+                        <span>{{ \Carbon\Carbon::parse(Auth::user()->created_at)->format('d/m/Y') }}</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    function resetForm() {
+        const form = document.getElementById('profileForm');
+        const inputs = form.querySelectorAll('input');
+        inputs.forEach(input => {
+            if (input.name === 'name') input.value = '{{ Auth::user()->name }}';
+            if (input.name === 'email') input.value = '{{ Auth::user()->email }}';
+            if (input.name === 'phone') input.value = '{{ Auth::user()->phone ?? '' }}';
+            if (input.name === 'department') input.value = '{{ Auth::user()->department ?? '' }}';
+        });
+    }
+</script>
 @endsection
