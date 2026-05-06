@@ -95,12 +95,17 @@
         display: flex;
         justify-content: space-between;
         align-items: center;
-        padding: 8px 0;
+        padding: 10px 0;
         border-bottom: 1px solid #e2e8f0;
     }
     
     .tranche-item:last-child {
         border-bottom: none;
+    }
+    
+    .tranche-montant {
+        font-weight: 600;
+        color: #1e3a6e;
     }
     
     .form-actions {
@@ -159,7 +164,7 @@
 
 <div class="form-container">
     <div class="form-header">
-        <h2><i class="fas fa-coins"></i> Nouvel honoraire</h2>
+        <h2><i class="fas fa-coins"></i> Nouvel honoraire - Paiement en 2 tranches égales</h2>
     </div>
     
     <form action="{{ route('honoraires.store') }}" method="POST">
@@ -206,40 +211,29 @@
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
                 </div>
-                
-                <div class="form-group">
-                    <label>Type de paiement <span class="required">*</span></label>
-                    <select name="type_paiement" id="type_paiement" class="form-control @error('type_paiement') is-invalid @enderror" required>
-                        <option value="unique">Paiement unique</option>
-                        <option value="tranches">Paiement par tranches</option>
-                    </select>
-                    @error('type_paiement')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
             </div>
             
-            <div id="tranches_section" style="display: none;">
-                <div class="row">
-                    <div class="form-group">
-                        <label>Nombre de tranches <span class="required">*</span></label>
-                        <input type="number" name="nombre_tranches" id="nombre_tranches" class="form-control" min="1" max="12" value="2">
-                        @error('nombre_tranches')
-                            <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                        @enderror
+            <div class="info-tranches">
+                <h4><i class="fas fa-chart-line"></i> Répartition automatique en 2 tranches égales</h4>
+                <div id="tranches_preview">
+                    <div class="tranche-item">
+                        <span><strong>1ère tranche</strong></span>
+                        <span class="tranche-montant" id="tranche1_montant">0.00 DH</span>
+                        <span>Échéance dans 1 mois</span>
                     </div>
-                </div>
-                
-                <div id="tranches_preview" class="info-tranches">
-                    <h4><i class="fas fa-chart-line"></i> Aperçu des tranches</h4>
-                    <div id="tranches_list"></div>
+                    <div class="tranche-item">
+                        <span><strong>2ème tranche</strong></span>
+                        <span class="tranche-montant" id="tranche2_montant">0.00 DH</span>
+                        <span>Échéance dans 2 mois</span>
+                    </div>
                 </div>
             </div>
             
             <div class="row">
                 <div class="form-group">
-                    <label>Date limite</label>
+                    <label>Date limite globale</label>
                     <input type="date" name="date_limite" class="form-control @error('date_limite') is-invalid @enderror" value="{{ old('date_limite') }}">
+                    <small>Date limite pour le paiement total</small>
                     @error('date_limite')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -264,55 +258,18 @@
 
 <script>
     const montantTotal = document.getElementById('montant_total');
-    const typePaiement = document.getElementById('type_paiement');
-    const nombreTranches = document.getElementById('nombre_tranches');
-    const tranchesSection = document.getElementById('tranches_section');
-    const tranchesList = document.getElementById('tranches_list');
+    const tranche1Montant = document.getElementById('tranche1_montant');
+    const tranche2Montant = document.getElementById('tranche2_montant');
     
     function updateTranchesPreview() {
         const total = parseFloat(montantTotal.value) || 0;
-        const nbTranches = parseInt(nombreTranches.value) || 1;
+        const moitie = total / 2;
         
-        if (total > 0 && nbTranches > 0) {
-            const montantParTranche = total / nbTranches;
-            let html = '';
-            for (let i = 1; i <= nbTranches; i++) {
-                html += `
-                    <div class="tranche-item">
-                        <span><strong>Tranche ${i}</strong></span>
-                        <span>${montantParTranche.toFixed(2)} DH</span>
-                        <span>Échéance: ${getEcheanceDate(i)}</span>
-                    </div>
-                `;
-            }
-            tranchesList.innerHTML = html;
-        } else {
-            tranchesList.innerHTML = '<p style="color: #94a3b8;">Veuillez saisir un montant total</p>';
-        }
+        tranche1Montant.innerText = moitie.toFixed(2) + ' DH';
+        tranche2Montant.innerText = moitie.toFixed(2) + ' DH';
     }
-    
-    function getEcheanceDate(numeroTranche) {
-        const date = new Date();
-        date.setMonth(date.getMonth() + numeroTranche);
-        return date.toLocaleDateString('fr-FR');
-    }
-    
-    typePaiement.addEventListener('change', function() {
-        if (this.value === 'tranches') {
-            tranchesSection.style.display = 'block';
-            updateTranchesPreview();
-        } else {
-            tranchesSection.style.display = 'none';
-        }
-    });
     
     montantTotal.addEventListener('input', updateTranchesPreview);
-    nombreTranches.addEventListener('input', updateTranchesPreview);
-    
-    // Initialisation
-    if (typePaiement.value === 'tranches') {
-        tranchesSection.style.display = 'block';
-        updateTranchesPreview();
-    }
+    updateTranchesPreview();
 </script>
 @endsection

@@ -17,8 +17,10 @@ class Honoraire extends Model
         'montant_total',
         'montant_paye',
         'reste_a_payer',
-        'nombre_tranches',
-        'type_paiement',
+        'montant_tranche_1',
+        'montant_tranche_2',
+        'paye_tranche_1',
+        'paye_tranche_2',
         'statut',
         'date_limite',
         'notes'
@@ -28,6 +30,10 @@ class Honoraire extends Model
         'montant_total' => 'decimal:2',
         'montant_paye' => 'decimal:2',
         'reste_a_payer' => 'decimal:2',
+        'montant_tranche_1' => 'decimal:2',
+        'montant_tranche_2' => 'decimal:2',
+        'paye_tranche_1' => 'decimal:2',
+        'paye_tranche_2' => 'decimal:2',
         'date_limite' => 'date'
     ];
 
@@ -41,14 +47,9 @@ class Honoraire extends Model
         return $this->belongsTo(Avocat::class);
     }
 
-    public function tranches()
-    {
-        return $this->hasMany(TranchePaiement::class);
-    }
-
     public function getResteAActualiserAttribute()
     {
-        return $this->montant_total - $this->montant_paye;
+        return $this->reste_a_payer;
     }
 
     public function getPourcentagePayeAttribute()
@@ -57,32 +58,35 @@ class Honoraire extends Model
         return round(($this->montant_paye / $this->montant_total) * 100);
     }
     
-    public function getStatutLabelAttribute()
+    public function getStatutTranche1Attribute()
     {
-        $labels = [
-            'impaye' => 'Impayé',
-            'partiel' => 'Paiement partiel',
-            'paye' => 'Payé'
-        ];
-        return $labels[$this->statut] ?? 'Impayé';
+        if ($this->paye_tranche_1 >= $this->montant_tranche_1) return 'paye';
+        if ($this->paye_tranche_1 > 0) return 'partiel';
+        return 'impaye';
+    }
+    
+    public function getStatutTranche2Attribute()
+    {
+        if ($this->paye_tranche_2 >= $this->montant_tranche_2) return 'paye';
+        if ($this->paye_tranche_2 > 0) return 'partiel';
+        return 'impaye';
     }
     
     public function recalculer()
     {
-        // Calculer le montant payé à partir des tranches
-        $this->montant_paye = $this->tranches->sum('montant_paye');
+        $this->montant_paye = $this->paye_tranche_1 + $this->paye_tranche_2;
         $this->reste_a_payer = $this->montant_total - $this->montant_paye;
         
-        // Mettre à jour le statut
         if ($this->reste_a_payer <= 0) {
             $this->statut = 'paye';
+            $this->montant_paye = $this->montant_total;
+            $this->reste_a_payer = 0;
         } elseif ($this->montant_paye > 0) {
             $this->statut = 'partiel';
         } else {
             $this->statut = 'impaye';
         }
         
-        // Sauvegarder sans déclencher d'événements
         $this->saveQuietly();
     }
 }

@@ -83,6 +83,61 @@
         box-shadow: 0 4px 12px rgba(30,58,110,0.3);
     }
     
+    .search-container {
+        padding: 16px 20px;
+        background: #ffffff;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .search-box {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        background: #f8fafc;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding: 8px 16px;
+        transition: all 0.3s ease;
+    }
+    
+    .search-box:focus-within {
+        border-color: #1e3a6e;
+        box-shadow: 0 0 0 3px rgba(30,58,110,0.1);
+    }
+    
+    .search-icon {
+        color: #94a3b8;
+        font-size: 1.1rem;
+    }
+    
+    .search-input {
+        flex: 1;
+        border: none;
+        background: transparent;
+        padding: 8px 0;
+        font-size: 0.85rem;
+        outline: none;
+        color: #334155;
+    }
+    
+    .search-input::placeholder {
+        color: #94a3b8;
+    }
+    
+    .search-clear {
+        background: none;
+        border: none;
+        color: #94a3b8;
+        cursor: pointer;
+        padding: 4px;
+        font-size: 1.1rem;
+        display: none;
+    }
+    
+    .search-clear:hover {
+        color: #475569;
+    }
+    
     .users-table {
         width: 100%;
         border-collapse: collapse;
@@ -241,7 +296,7 @@
     <div class="user-section">
         <div class="section-header">
             <div class="section-title">
-                <div class="section-icon">👑</div>
+                <div class="section-icon">AD</div>
                 <div>
                     <h2>Administrateurs</h2>
                     <span class="section-badge">{{ $admins->total() }} utilisateur(s)</span>
@@ -256,19 +311,32 @@
             </button>
         </div>
         
-        <table class="users-table">
+        <!-- Filtre de recherche pour administrateurs -->
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" 
+                       class="search-input" 
+                       id="searchAdmin" 
+                       placeholder="Rechercher par nom ou email..."
+                       onkeyup="filterTable('adminTable', this.value)">
+                <button class="search-clear" id="clearAdmin" onclick="clearSearch('searchAdmin', 'adminTable')">✕</button>
+            </div>
+        </div>
+        
+        <table class="users-table" id="adminTable">
             <thead>
                 <tr>
                     <th>Utilisateur</th>
                     <th>Email</th>
-                    <th>Téléphone</th>
+                    <th>Telephone</th>
                     <th>Statut</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($admins as $user)
-                <tr>
+                <tr data-name="{{ strtolower($user->name) }}" data-email="{{ strtolower($user->email) }}">
                     <td>
                         <div class="user-info">
                             <div class="user-avatar">{{ substr($user->name, 0, 1) }}</div>
@@ -290,7 +358,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="empty-row">Aucun administrateur trouvé</td>
+                    <td colspan="5" class="empty-row">Aucun administrateur trouve</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -304,7 +372,7 @@
     <div class="user-section">
         <div class="section-header">
             <div class="section-title">
-                <div class="section-icon">⚖️</div>
+                <div class="section-icon">JU</div>
                 <div>
                     <h2>Juristes</h2>
                     <span class="section-badge">{{ $juristes->total() }} utilisateur(s)</span>
@@ -319,19 +387,32 @@
             </button>
         </div>
         
-        <table class="users-table">
+        <!-- Filtre de recherche pour juristes -->
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" 
+                       class="search-input" 
+                       id="searchJuriste" 
+                       placeholder="Rechercher par nom ou email..."
+                       onkeyup="filterTable('juristeTable', this.value)">
+                <button class="search-clear" id="clearJuriste" onclick="clearSearch('searchJuriste', 'juristeTable')">✕</button>
+            </div>
+        </div>
+        
+        <table class="users-table" id="juristeTable">
             <thead>
                 <tr>
                     <th>Utilisateur</th>
                     <th>Email</th>
-                    <th>Téléphone</th>
+                    <th>Telephone</th>
                     <th>Statut</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($juristes as $user)
-                <tr>
+                <tr data-name="{{ strtolower($user->name) }}" data-email="{{ strtolower($user->email) }}">
                     <td>
                         <div class="user-info">
                             <div class="user-avatar">{{ substr($user->name, 0, 1) }}</div>
@@ -353,7 +434,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="empty-row">Aucun juriste trouvé</td>
+                    <td colspan="5" class="empty-row">Aucun juriste trouve</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -367,7 +448,7 @@
     <div class="user-section">
         <div class="section-header">
             <div class="section-title">
-                <div class="section-icon">📄</div>
+                <div class="section-icon">RS</div>
                 <div>
                     <h2>Responsables Scan</h2>
                     <span class="section-badge">{{ $responsablesScan->total() }} utilisateur(s)</span>
@@ -382,19 +463,32 @@
             </button>
         </div>
         
-        <table class="users-table">
+        <!-- Filtre de recherche pour responsables scan -->
+        <div class="search-container">
+            <div class="search-box">
+                <span class="search-icon">🔍</span>
+                <input type="text" 
+                       class="search-input" 
+                       id="searchScan" 
+                       placeholder="Rechercher par nom ou email..."
+                       onkeyup="filterTable('scanTable', this.value)">
+                <button class="search-clear" id="clearScan" onclick="clearSearch('searchScan', 'scanTable')">✕</button>
+            </div>
+        </div>
+        
+        <table class="users-table" id="scanTable">
             <thead>
                 <tr>
                     <th>Utilisateur</th>
                     <th>Email</th>
-                    <th>Téléphone</th>
+                    <th>Telephone</th>
                     <th>Statut</th>
                     <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($responsablesScan as $user)
-                <tr>
+                <tr data-name="{{ strtolower($user->name) }}" data-email="{{ strtolower($user->email) }}">
                     <td>
                         <div class="user-info">
                             <div class="user-avatar">{{ substr($user->name, 0, 1) }}</div>
@@ -416,7 +510,7 @@
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="5" class="empty-row">Aucun responsable scan trouvé</td>
+                    <td colspan="5" class="empty-row">Aucun responsable scan trouve</td>
                 </tr>
                 @endforelse
             </tbody>
@@ -451,7 +545,7 @@
             </div>
             
             <div class="form-group">
-                <label>Téléphone</label>
+                <label>Telephone</label>
                 <input type="tel" name="phone" id="phone" class="form-control">
             </div>
             
@@ -478,7 +572,7 @@
 <div id="showModal" class="modal" style="display: none;">
     <div class="modal-content" style="max-width: 500px;">
         <div class="modal-header">
-            <h3>Détails de l'utilisateur</h3>
+            <h3>Details de l'utilisateur</h3>
             <button class="modal-close" onclick="closeShowModal()">&times;</button>
         </div>
         <div class="show-content" id="showContent">
@@ -492,15 +586,15 @@
                 <p id="showEmail"></p>
             </div>
             <div class="show-field">
-                <label>Téléphone</label>
+                <label>Telephone</label>
                 <p id="showPhone"></p>
             </div>
             <div class="show-field">
-                <label>Rôle</label>
+                <label>Role</label>
                 <p id="showRole"></p>
             </div>
             <div class="show-field">
-                <label>Date de création</label>
+                <label>Date de creation</label>
                 <p id="showCreatedAt"></p>
             </div>
         </div>
@@ -652,6 +746,62 @@
 <script>
     let currentRole = '';
     
+    // Fonction de filtrage des tableaux
+    function filterTable(tableId, searchTerm) {
+        const table = document.getElementById(tableId);
+        const rows = table.getElementsByTagName('tr');
+        let hasVisibleRows = false;
+        
+        searchTerm = searchTerm.toLowerCase();
+        
+        // Afficher/masquer le bouton de clear
+        const searchInput = document.getElementById(tableId === 'adminTable' ? 'searchAdmin' : (tableId === 'juristeTable' ? 'searchJuriste' : 'searchScan'));
+        const clearButton = searchInput.nextElementSibling;
+        
+        if (searchTerm.length > 0) {
+            clearButton.style.display = 'block';
+        } else {
+            clearButton.style.display = 'none';
+        }
+        
+        // Parcourir toutes les lignes (sauter l'en-tête)
+        for (let i = 1; i < rows.length; i++) {
+            const row = rows[i];
+            const name = row.getAttribute('data-name') || '';
+            const email = row.getAttribute('data-email') || '';
+            
+            if (name.includes(searchTerm) || email.includes(searchTerm)) {
+                row.style.display = '';
+                hasVisibleRows = true;
+            } else {
+                row.style.display = 'none';
+            }
+        }
+        
+        // Gérer l'affichage du message "aucun resultat"
+        let emptyMessage = document.getElementById(tableId + '-empty-message');
+        if (!hasVisibleRows) {
+            if (!emptyMessage) {
+                emptyMessage = document.createElement('tr');
+                emptyMessage.id = tableId + '-empty-message';
+                emptyMessage.innerHTML = '<td colspan="5" class="empty-row">Aucun utilisateur trouve</td>';
+                table.querySelector('tbody').appendChild(emptyMessage);
+            } else {
+                emptyMessage.style.display = '';
+            }
+        } else if (emptyMessage) {
+            emptyMessage.style.display = 'none';
+        }
+    }
+    
+    // Fonction pour effacer la recherche
+    function clearSearch(inputId, tableId) {
+        const searchInput = document.getElementById(inputId);
+        searchInput.value = '';
+        filterTable(tableId, '');
+        searchInput.focus();
+    }
+    
     function openAddModal(role) {
         currentRole = role;
         document.getElementById('modalTitle').innerText = 'Ajouter un ' + getRoleLabel(role);
@@ -665,7 +815,7 @@
         document.getElementById('password').value = '';
         document.getElementById('password').required = true;
         document.getElementById('passwordRequired').innerHTML = '*';
-        document.getElementById('passwordHelp').innerHTML = 'Minimum 8 caractères';
+        document.getElementById('passwordHelp').innerHTML = 'Minimum 8 caracteres';
         document.getElementById('password_confirmation').value = '';
         document.getElementById('passwordGroup').style.display = 'block';
         document.getElementById('passwordConfirmationGroup').style.display = 'block';
@@ -699,7 +849,7 @@
         })
         .catch(error => {
             console.error('Erreur:', error);
-            alert('Erreur lors du chargement des données');
+            alert('Erreur lors du chargement des donnees');
         });
     }
     
@@ -715,14 +865,14 @@
             document.getElementById('showAvatar').innerHTML = user.name.charAt(0);
             document.getElementById('showName').innerHTML = user.name;
             document.getElementById('showEmail').innerHTML = user.email;
-            document.getElementById('showPhone').innerHTML = user.phone || 'Non renseigné';
+            document.getElementById('showPhone').innerHTML = user.phone || 'Non renseigne';
             document.getElementById('showRole').innerHTML = getRoleLabel(user.role);
             document.getElementById('showCreatedAt').innerHTML = new Date(user.created_at).toLocaleDateString('fr-FR');
             document.getElementById('showModal').style.display = 'flex';
         })
         .catch(error => {
             console.error('Erreur:', error);
-            alert('Erreur lors du chargement des données');
+            alert('Erreur lors du chargement des donnees');
         });
     }
     
@@ -735,7 +885,7 @@
     }
     
     function deleteUser(userId) {
-        if (confirm('Êtes-vous sûr de vouloir supprimer cet utilisateur ? Cette action est irréversible.')) {
+        if (confirm('Etes-vous sur de vouloir supprimer cet utilisateur ? Cette action est irreversible.')) {
             fetch(`/admin/users/${userId}`, {
                 method: 'DELETE',
                 headers: {

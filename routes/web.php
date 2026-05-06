@@ -15,6 +15,7 @@ use App\Http\Controllers\ScanController;
 use App\Http\Controllers\Admin\DossierController as AdminDossierController;
 use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SystemController;
+use App\Http\Controllers\Admin\HonoraireController as AdminHonoraireController;
 
 
 
@@ -67,13 +68,22 @@ Route::middleware(['auth'])->group(function () {
 
 // Routes Admin (Rôle admin requis)
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
+    
+    // Gestion des utilisateurs
     Route::resource('users', UserController::class);
+    
+    // Gestion des avocats
     Route::resource('avocats', AvocatController::class);
-   // Route::resource('dossiers', AdminDossierController::class);//
-
-Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
+    
+    // Gestion des dossiers pour admin
+    Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
     Route::get('/dossiers/{id}', [AdminDossierController::class, 'show'])->name('dossiers.show');
-Route::get('/dossiers/export/pdf', [AdminDossierController::class, 'exportPDF'])->name('dossiers.export-pdf');
+    Route::get('/dossiers/export/pdf', [AdminDossierController::class, 'exportPDF'])->name('dossiers.export-pdf');
+    
+    // Gestion des honoraires pour admin (CONSULTATION UNIQUEMENT)
+    Route::get('/honoraires', [AdminHonoraireController::class, 'index'])->name('honoraires.index');
+    Route::get('/honoraires/{id}', [AdminHonoraireController::class, 'show'])->name('honoraires.show');
+    
 });
 
 // Routes Suivi des dossiers
@@ -98,9 +108,10 @@ Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(fu
     Route::get('/{id}/edit', [HonoraireController::class, 'edit'])->name('edit');
     Route::put('/{id}', [HonoraireController::class, 'update'])->name('update');
     Route::delete('/{id}', [HonoraireController::class, 'destroy'])->name('destroy');
-    Route::post('/tranches/{trancheId}/payer', [HonoraireController::class, 'payerTranche'])->name('payer.tranche');
-    Route::get('/tranches/{trancheId}/data', [HonoraireController::class, 'getTrancheData'])->name('tranche.data');
-    Route::put('/tranches/{trancheId}/update', [HonoraireController::class, 'updateTranchePaiement'])->name('tranche.update');
+    
+    // Paiement des 2 tranches
+    Route::post('/{id}/payer-tranche-1', [HonoraireController::class, 'payerTranche1'])->name('payer.tranche1');
+    Route::post('/{id}/payer-tranche-2', [HonoraireController::class, 'payerTranche2'])->name('payer.tranche2');
 });
 
 // Routes Scan (Responsable scan)

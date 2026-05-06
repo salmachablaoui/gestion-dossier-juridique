@@ -233,7 +233,7 @@
             @empty
                 <tr>
                     <td colspan="7" class="empty-state">
-                        ✅ Aucun document en attente de validation
+                         Aucun document en attente de validation
                     </td>
                 </tr>
             @endforelse

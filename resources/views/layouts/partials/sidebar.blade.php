@@ -78,14 +78,20 @@
                 @endif
             </a>
 
-            <a href="#" class="nav-item" onclick="alert('Honoraires des avocats')">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Honoraires</span>
-            </a>
+            <!-- SECTION 5 : GESTION FINANCIÈRE -->
+
+<a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M3 6h18M9 6v12M15 6v12M5 18h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
+        </svg>
+    </div>
+    <span class="nav-text">Honoraires</span>
+    <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+    @if(request()->routeIs('admin.honoraires.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
 
             <!-- SECTION 3 : DOSSIERS JURIDIQUES -->
 <div class="nav-section">

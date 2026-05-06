@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
 @section('title', 'Modifier honoraire - ANP Legal System')
-@section('page-title', 'Modifier l\'honoraire')
+@section('page-title', 'Gestion des paiements')
 
 @section('content')
 <style>
@@ -11,7 +11,7 @@
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         border: 1px solid #e2e8f0;
         overflow: hidden;
-        max-width: 900px;
+        max-width: 1000px;
         margin: 0 auto;
     }
     
@@ -94,18 +94,6 @@
         gap: 10px;
     }
     
-    .alert-info {
-        background: #dbeafe;
-        border: 1px solid #bfdbfe;
-        color: #1e40af;
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 10px;
-    }
-    
     .recap-paiement {
         background: #f1f5f9;
         border-radius: 12px;
@@ -141,12 +129,137 @@
         color: #dc2626;
     }
     
+    /* Section des tranches */
+    .tranches-section {
+        margin: 24px 0;
+    }
+    
+    .tranches-title {
+        font-size: 1rem;
+        font-weight: 600;
+        color: #1e3a6e;
+        margin-bottom: 16px;
+        padding-bottom: 10px;
+        border-bottom: 2px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 10px;
+    }
+    
+    .tranches-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+    
+    .tranche-card {
+        background: #f8fafc;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .tranche-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 15px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .tranche-header h4 {
+        font-size: 1rem;
+        color: #1e3a6e;
+        margin: 0;
+    }
+    
+    .tranche-montant {
+        font-size: 1.3rem;
+        font-weight: 700;
+        color: #1e3a6e;
+    }
+    
+    .tranche-status {
+        display: inline-block;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+    }
+    
+    .status-paye {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .status-partiel {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .status-impaye {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
+    .tranche-info {
+        margin: 15px 0;
+        padding: 10px;
+        background: white;
+        border-radius: 8px;
+    }
+    
+    .tranche-info-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 6px 0;
+        font-size: 0.85rem;
+    }
+    
+    .tranche-info-label {
+        color: #64748b;
+    }
+    
+    .tranche-info-value {
+        font-weight: 600;
+        color: #1e293b;
+    }
+    
+    .btn-payer {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.3s ease;
+        width: 100%;
+        margin-top: 15px;
+    }
+    
+    .btn-payer:hover {
+        background: #059669;
+        transform: translateY(-2px);
+    }
+    
+    .btn-payer-disabled {
+        background: #e2e8f0;
+        color: #94a3b8;
+        cursor: not-allowed;
+    }
+    
     .form-actions {
         padding: 16px 24px;
         border-top: 1px solid #e2e8f0;
         display: flex;
         justify-content: flex-end;
         gap: 12px;
+        margin-top: 20px;
     }
     
     .btn-save {
@@ -183,7 +296,81 @@
         background: #e2e8f0;
     }
     
-    @media (max-width: 640px) {
+    /* Modal */
+    .modal {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: rgba(0,0,0,0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        z-index: 2000;
+    }
+    
+    .modal-content {
+        background: white;
+        border-radius: 16px;
+        width: 90%;
+        max-width: 450px;
+        padding: 24px;
+    }
+    
+    .modal-header {
+        margin-bottom: 20px;
+        padding-bottom: 10px;
+        border-bottom: 1px solid #e2e8f0;
+    }
+    
+    .modal-header h3 {
+        font-size: 1.1rem;
+        color: #1e293b;
+    }
+    
+    .modal-footer {
+        margin-top: 20px;
+        display: flex;
+        justify-content: flex-end;
+        gap: 10px;
+    }
+    
+    .modal .form-group {
+        margin-bottom: 15px;
+    }
+    
+    .modal .form-group label {
+        font-size: 0.8rem;
+    }
+    
+    .modal .form-control {
+        padding: 8px 12px;
+    }
+    
+    .btn-modal-cancel {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    .btn-modal-save {
+        background: #10b981;
+        color: white;
+        border: none;
+        padding: 8px 20px;
+        border-radius: 8px;
+        cursor: pointer;
+    }
+    
+    @media (max-width: 768px) {
+        .tranches-grid {
+            grid-template-columns: 1fr;
+        }
+        
         .row {
             grid-template-columns: 1fr;
             gap: 0;
@@ -202,17 +389,18 @@
 
 <div class="form-container">
     <div class="form-header">
-        <h2><i class="fas fa-edit"></i> Modifier l'honoraire</h2>
+        <h2><i class="fas fa-edit"></i> Gestion de l'honoraire</h2>
     </div>
     
     @if($honoraire->statut !== 'impaye')
         <div class="alert-warning" style="margin: 20px 24px 0 24px;">
             <i class="fas fa-info-circle"></i> 
             <strong>Attention :</strong> Des paiements ont déjà été effectués ({{ number_format($honoraire->montant_paye, 2) }} DH). 
-            La modification du montant total ou du nombre de tranches recalculera automatiquement les tranches restantes.
+            La modification du montant total recalculera automatiquement les tranches restantes.
         </div>
     @endif
     
+    <!-- Récapitulatif des paiements -->
     <div class="recap-paiement" style="margin: 20px 24px;">
         <div class="recap-item">
             <div class="recap-label">Montant total</div>
@@ -228,6 +416,7 @@
         </div>
     </div>
     
+    <!-- Formulaire de modification -->
     <form action="{{ route('honoraires.update', $honoraire->id) }}" method="POST">
         @csrf
         @method('PUT')
@@ -275,42 +464,21 @@
                 </div>
                 
                 <div class="form-group">
-                    <label>Type de paiement</label>
-                    <input type="text" class="form-control" value="{{ $honoraire->type_paiement === 'unique' ? 'Paiement unique' : 'Paiement par tranches' }}" disabled>
-                    <small>Le type de paiement ne peut pas être modifié</small>
+                    <label>Paiement</label>
+                    <input type="text" class="form-control" value="2 tranches égales" disabled>
+                    <small>Le paiement se fait toujours en 2 tranches égales</small>
                 </div>
             </div>
             
-            @if($honoraire->type_paiement === 'tranches')
             <div class="row">
                 <div class="form-group">
-                    <label>Nombre de tranches</label>
-                    <input type="number" name="nombre_tranches" id="nombre_tranches" class="form-control" min="1" max="24" value="{{ old('nombre_tranches', $honoraire->nombre_tranches) }}">
-                    <small>Modification possible - les tranches seront recalculées</small>
-                    @error('nombre_tranches')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-                
-                <div class="form-group">
-                    <label>Date limite</label>
+                    <label>Date limite globale</label>
                     <input type="date" name="date_limite" class="form-control @error('date_limite') is-invalid @enderror" value="{{ old('date_limite', $honoraire->date_limite ? $honoraire->date_limite->format('Y-m-d') : '') }}">
                     @error('date_limite')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
                 </div>
             </div>
-            @else
-            <div class="row">
-                <div class="form-group">
-                    <label>Date limite</label>
-                    <input type="date" name="date_limite" class="form-control @error('date_limite') is-invalid @enderror" value="{{ old('date_limite', $honoraire->date_limite ? $honoraire->date_limite->format('Y-m-d') : '') }}">
-                    @error('date_limite')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-            </div>
-            @endif
             
             <div class="form-group">
                 <label>Notes</label>
@@ -319,34 +487,308 @@
                     <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                 @enderror
             </div>
+            
+            <!-- Section de gestion des tranches -->
+            <div class="tranches-section">
+                <div class="tranches-title">
+                    <span><i class="fas fa-chart-line"></i> Gestion des paiements par tranche</span>
+                    <span style="font-size: 0.75rem; font-weight: normal; color: #64748b;">
+                        Cliquez sur "Payer" pour enregistrer un paiement
+                    </span>
+                </div>
+                
+                <div class="tranches-grid">
+                    <!-- 1ère Tranche -->
+                    <div class="tranche-card">
+                        <div class="tranche-header">
+                            <h4>1ère Tranche</h4>
+                            <span class="tranche-montant">{{ number_format($honoraire->montant_tranche_1, 2) }} DH</span>
+                        </div>
+                        <div class="tranche-info">
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Montant déjà payé :</span>
+                                <span class="tranche-info-value">{{ number_format($honoraire->paye_tranche_1, 2) }} DH</span>
+                            </div>
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Reste à payer :</span>
+                                <span class="tranche-info-value" style="color: {{ ($honoraire->montant_tranche_1 - $honoraire->paye_tranche_1) > 0 ? '#dc2626' : '#10b981' }}">
+                                    {{ number_format($honoraire->montant_tranche_1 - $honoraire->paye_tranche_1, 2) }} DH
+                                </span>
+                            </div>
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Statut :</span>
+                                <span class="tranche-status 
+                                    @if($honoraire->paye_tranche_1 >= $honoraire->montant_tranche_1) status-paye
+                                    @elseif($honoraire->paye_tranche_1 > 0) status-partiel
+                                    @else status-impaye
+                                    @endif">
+                                    @if($honoraire->paye_tranche_1 >= $honoraire->montant_tranche_1) Payé
+                                    @elseif($honoraire->paye_tranche_1 > 0) Partiel
+                                    @else Impayé
+                                    @endif
+                                </span>
+                            </div>
+                        </div>
+                        @php
+                            $resteTranche1 = $honoraire->montant_tranche_1 - $honoraire->paye_tranche_1;
+                        @endphp
+                        @if($resteTranche1 > 0)
+                            <button type="button" class="btn-payer" onclick="openPayerModal('tranche1', {{ $honoraire->id }}, {{ $resteTranche1 }})">
+                                <i class="fas fa-money-bill-wave"></i> Payer cette tranche
+                            </button>
+                        @else
+                            <button type="button" class="btn-payer btn-payer-disabled" disabled>
+                                <i class="fas fa-check-circle"></i> Tranche soldée
+                            </button>
+                        @endif
+                    </div>
+                    
+                    <!-- 2ème Tranche -->
+                    <div class="tranche-card">
+                        <div class="tranche-header">
+                            <h4>2ème Tranche</h4>
+                            <span class="tranche-montant">{{ number_format($honoraire->montant_tranche_2, 2) }} DH</span>
+                        </div>
+                        <div class="tranche-info">
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Montant déjà payé :</span>
+                                <span class="tranche-info-value">{{ number_format($honoraire->paye_tranche_2, 2) }} DH</span>
+                            </div>
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Reste à payer :</span>
+                                <span class="tranche-info-value" style="color: {{ ($honoraire->montant_tranche_2 - $honoraire->paye_tranche_2) > 0 ? '#dc2626' : '#10b981' }}">
+                                    {{ number_format($honoraire->montant_tranche_2 - $honoraire->paye_tranche_2, 2) }} DH
+                                </span>
+                            </div>
+                            <div class="tranche-info-row">
+                                <span class="tranche-info-label">Statut :</span>
+                                <span class="tranche-status 
+                                    @if($honoraire->paye_tranche_2 >= $honoraire->montant_tranche_2) status-paye
+                                    @elseif($honoraire->paye_tranche_2 > 0) status-partiel
+                                    @else status-impaye
+                                    @endif">
+                                    @if($honoraire->paye_tranche_2 >= $honoraire->montant_tranche_2) Payé
+                                    @elseif($honoraire->paye_tranche_2 > 0) Partiel
+                                    @else Impayé
+                                    @endif
+                                </span>
+                            </div>
+                        </div>
+                        @php
+                            $resteTranche2 = $honoraire->montant_tranche_2 - $honoraire->paye_tranche_2;
+                        @endphp
+                        @if($resteTranche2 > 0)
+                            <button type="button" class="btn-payer" onclick="openPayerModal('tranche2', {{ $honoraire->id }}, {{ $resteTranche2 }})">
+                                <i class="fas fa-money-bill-wave"></i> Payer cette tranche
+                            </button>
+                        @else
+                            <button type="button" class="btn-payer btn-payer-disabled" disabled>
+                                <i class="fas fa-check-circle"></i> Tranche soldée
+                            </button>
+                        @endif
+                    </div>
+                </div>
+            </div>
         </div>
         
         <div class="form-actions">
             <a href="{{ route('honoraires.index') }}" class="btn-cancel">Annuler</a>
-            <button type="submit" class="btn-save">Mettre à jour</button>
+            <button type="submit" class="btn-save">Mettre à jour l'honoraire</button>
         </div>
     </form>
 </div>
 
+<!-- Modal Paiement -->
+<div id="payerModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3 id="modalTitle"><i class="fas fa-money-bill-wave"></i> Enregistrer un paiement</h3>
+        </div>
+        <form id="payerForm" method="POST">
+            @csrf
+            <div class="form-group">
+                <label>Montant à payer <span class="required">*</span></label>
+                <input type="number" step="0.01" name="montant" id="montant" class="form-control" required>
+                <small>Montant maximum: <span id="montantMax"></span> DH</small>
+            </div>
+            <div class="form-group">
+                <label>Date de paiement <span class="required">*</span></label>
+                <input type="date" name="date_paiement" id="date_paiement" class="form-control" value="{{ date('Y-m-d') }}" required>
+            </div>
+            <div class="form-group">
+                <label>Mode de paiement</label>
+                <select name="mode_paiement" class="form-control">
+                    <option value="">Sélectionner</option>
+                    <option value="especes">Espèces</option>
+                    <option value="cheque">Chèque</option>
+                    <option value="virement">Virement bancaire</option>
+                    <option value="carte">Carte bancaire</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Référence</label>
+                <input type="text" name="reference" class="form-control" placeholder="N° chèque / Réf virement">
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn-modal-cancel" onclick="closeModal()">Annuler</button>
+                <button type="submit" class="btn-modal-save">Valider le paiement</button>
+            </div>
+        </form>
+    </div>
+</div>
+
 <script>
-    const montantTotal = document.getElementById('montant_total');
-    const nbTranches = document.getElementById('nombre_tranches');
+    let currentHonoraireId = {{ $honoraire->id }};
+    let currentTranche = null;
     
-    function updatePaiementRecap() {
-        const total = parseFloat(montantTotal?.value) || 0;
-        const tranches = parseInt(nbTranches?.value) || 1;
+    function openPayerModal(tranche, honoraireId, reste) {
+        currentTranche = tranche;
+        currentHonoraireId = honoraireId;
         
-        if (tranches > 0 && total > 0) {
-            const montantParTranche = total / tranches;
-            console.log(`Nouveau montant par tranche: ${montantParTranche.toFixed(2)} DH`);
+        const modal = document.getElementById('payerModal');
+        const form = document.getElementById('payerForm');
+        const montantInput = document.getElementById('montant');
+        const montantMaxSpan = document.getElementById('montantMax');
+        const modalTitle = document.getElementById('modalTitle');
+        
+        if (tranche === 'tranche1') {
+            form.action = `/honoraires/${honoraireId}/payer-tranche-1`;
+            modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 1ère tranche';
+        } else {
+            form.action = `/honoraires/${honoraireId}/payer-tranche-2`;
+            modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 2ème tranche';
         }
+        
+        montantInput.value = reste;
+        montantInput.max = reste;
+        montantMaxSpan.innerText = reste.toFixed(2);
+        
+        modal.style.display = 'flex';
+    }
+    
+    // Soumission AJAX
+    document.getElementById('payerForm').addEventListener('submit', function(e) {
+        e.preventDefault();
+        
+        const form = e.target;
+        const formData = new FormData(form);
+        const montant = parseFloat(document.getElementById('montant').value);
+        const montantMax = parseFloat(document.getElementById('montant').max);
+        
+        if (montant > montantMax) {
+            alert('Le montant saisi dépasse le montant restant');
+            return;
+        }
+        
+        if (montant <= 0) {
+            alert('Veuillez saisir un montant valide');
+            return;
+        }
+        
+        const submitBtn = form.querySelector('button[type="submit"]');
+        const originalText = submitBtn.innerHTML;
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
+        
+        fetch(form.action, {
+            method: 'POST',
+            headers: {
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+                'Accept': 'application/json'
+            },
+            body: formData
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                showNotification('success', data.message);
+                closeModal();
+                setTimeout(() => {
+                    location.reload();
+                }, 1000);
+            } else {
+                showNotification('error', data.message);
+                submitBtn.disabled = false;
+                submitBtn.innerHTML = originalText;
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showNotification('error', 'Erreur lors du paiement');
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalText;
+        });
+    });
+    
+    function showNotification(type, message) {
+        const notification = document.createElement('div');
+        notification.className = `notification notification-${type}`;
+        notification.innerHTML = `
+            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
+            <span>${message}</span>
+        `;
+        notification.style.cssText = `
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 12px 20px;
+            background: ${type === 'success' ? '#10b981' : '#ef4444'};
+            color: white;
+            border-radius: 8px;
+            z-index: 9999;
+            animation: slideIn 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        `;
+        document.body.appendChild(notification);
+        
+        setTimeout(() => {
+            notification.remove();
+        }, 3000);
+    }
+    
+    function closeModal() {
+        document.getElementById('payerModal').style.display = 'none';
+    }
+    
+    // Mise à jour des tranches en fonction du montant total
+    const montantTotal = document.getElementById('montant_total');
+    
+    function updateMontant() {
+        const total = parseFloat(montantTotal?.value) || 0;
+        const moitie = total / 2;
+        
+        // Mettre à jour l'affichage des tranches
+        const tranche1Montant = document.querySelector('.tranche-card:first-child .tranche-montant');
+        const tranche2Montant = document.querySelector('.tranche-card:last-child .tranche-montant');
+        
+        if (tranche1Montant) tranche1Montant.innerText = moitie.toFixed(2) + ' DH';
+        if (tranche2Montant) tranche2Montant.innerText = moitie.toFixed(2) + ' DH';
     }
     
     if (montantTotal) {
-        montantTotal.addEventListener('input', updatePaiementRecap);
+        montantTotal.addEventListener('input', updateMontant);
     }
-    if (nbTranches) {
-        nbTranches.addEventListener('input', updatePaiementRecap);
+    
+    window.onclick = function(event) {
+        if (event.target === document.getElementById('payerModal')) {
+            closeModal();
+        }
     }
+    
+    // Animation CSS
+    const style = document.createElement('style');
+    style.textContent = `
+        @keyframes slideIn {
+            from {
+                transform: translateX(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+    `;
+    document.head.appendChild(style);
 </script>
 @endsection
