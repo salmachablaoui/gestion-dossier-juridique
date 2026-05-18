@@ -17,7 +17,7 @@ use App\Http\Controllers\DocumentController;
 use App\Http\Controllers\SystemController;
 use App\Http\Controllers\Admin\HonoraireController as AdminHonoraireController;
 use App\Http\Controllers\CalendrierController;
-
+use App\Http\Controllers\NotificationController;
 
 
 // Routes publiques
@@ -151,9 +151,15 @@ Route::middleware(['auth'])->prefix('system')->name('system.')->group(function (
     Route::post('/help/send', [SystemController::class, 'sendSupportMessage'])->name('help.send');
 });
 
-
 // Routes Juriste - Calendrier
 Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendrier.')->group(function () {
     Route::get('/', [CalendrierController::class, 'index'])->name('index');
     Route::get('/seance/{id}', [CalendrierController::class, 'getSeanceDetails'])->name('seance.details');
+});
+
+// Routes pour les notifications (pour tous les utilisateurs connectés)
+Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
+    Route::get('/', [NotificationController::class, 'index'])->name('index');
+    Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
+    Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
 });

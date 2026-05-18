@@ -1,5 +1,6 @@
 @php
     $userRole = Auth::user()->role ?? 'guest';
+    $notificationsCount = 3; // À remplacer par le vrai compteur de notifications plus tard
 @endphp
 
 <aside class="sidebar" id="sidebar">
@@ -32,6 +33,7 @@
             @endif
         </a>
 
+        
         <!-- =================================================== -->
         <!-- MENU ADMIN UNIQUEMENT -->
         <!-- =================================================== -->
@@ -63,8 +65,6 @@
                 @endif
             </a>
 
-            
-
             <a href="{{ route('admin.avocats.index') }}" class="nav-item {{ request()->routeIs('admin.avocats.*') ? 'active' : '' }}">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -79,69 +79,67 @@
             </a>
 
             <!-- SECTION 5 : GESTION FINANCIÈRE -->
-
-<a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
-    <div class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M3 6h18M9 6v12M15 6v12M5 18h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
-        </svg>
-    </div>
-    <span class="nav-text">Honoraires</span>
-    <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
-    @if(request()->routeIs('admin.honoraires.*'))
-        <span class="nav-indicator"></span>
-    @endif
-</a>
+            <a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M9 6v12M15 6v12M5 18h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
+                    </svg>
+                </div>
+                <span class="nav-text">Honoraires</span>
+                <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+                @if(request()->routeIs('admin.honoraires.*'))
+                    <span class="nav-indicator"></span>
+                @endif
+            </a>
 
             <!-- SECTION 3 : DOSSIERS JURIDIQUES -->
-<div class="nav-section">
-    <span class="section-icon">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-        </svg>
-    </span>
-    <span>DOSSIERS JURIDIQUES</span>
-</div>
+            <div class="nav-section">
+                <span class="section-icon">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                    </svg>
+                </span>
+                <span>DOSSIERS JURIDIQUES</span>
+            </div>
 
-<a href="{{ route('admin.dossiers.index') }}" class="nav-item {{ request()->routeIs('admin.dossiers.*') ? 'active' : '' }}">
-    <div class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
-            <polyline points="14 2 14 8 20 8"/>
-            <line x1="16" y1="13" x2="8" y2="13"/>
-            <line x1="16" y1="17" x2="8" y2="17"/>
-        </svg>
-    </div>
-    <span class="nav-text">Tous les dossiers</span>
-    <span class="badge">{{ \App\Models\Dossier::count() }}</span>
-    @if(request()->routeIs('admin.dossiers.*'))
-        <span class="nav-indicator"></span>
-    @endif
-</a>
+            <a href="{{ route('admin.dossiers.index') }}" class="nav-item {{ request()->routeIs('admin.dossiers.*') ? 'active' : '' }}">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/>
+                        <polyline points="14 2 14 8 20 8"/>
+                        <line x1="16" y1="13" x2="8" y2="13"/>
+                        <line x1="16" y1="17" x2="8" y2="17"/>
+                    </svg>
+                </div>
+                <span class="nav-text">Tous les dossiers</span>
+                <span class="badge">{{ \App\Models\Dossier::count() }}</span>
+                @if(request()->routeIs('admin.dossiers.*'))
+                    <span class="nav-indicator"></span>
+                @endif
+            </a>
 
-<a href="{{ route('admin.dossiers.index', ['statut' => 'en_cours']) }}" class="nav-item">
-    <div class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <circle cx="12" cy="12" r="10"/>
-            <polyline points="12 6 12 12 16 14"/>
-        </svg>
-    </div>
-    <span class="nav-text">Dossiers en cours</span>
-    <span class="badge">{{ \App\Models\Dossier::where('statut', 'en_cours')->count() }}</span>
-</a>
+            <a href="{{ route('admin.dossiers.index', ['statut' => 'en_cours']) }}" class="nav-item">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <circle cx="12" cy="12" r="10"/>
+                        <polyline points="12 6 12 12 16 14"/>
+                    </svg>
+                </div>
+                <span class="nav-text">Dossiers en cours</span>
+                <span class="badge">{{ \App\Models\Dossier::where('statut', 'en_cours')->count() }}</span>
+            </a>
 
-<a href="{{ route('admin.dossiers.index', ['statut' => 'cloture']) }}" class="nav-item">
-    <div class="nav-icon">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-            <polyline points="22 4 12 14.01 9 11.01"/>
-        </svg>
-    </div>
-    <span class="nav-text">Dossiers clôturés</span>
-    <span class="badge">{{ \App\Models\Dossier::where('statut', 'cloture')->count() }}</span>
-</a>
-
+            <a href="{{ route('admin.dossiers.index', ['statut' => 'cloture']) }}" class="nav-item">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+                        <polyline points="22 4 12 14.01 9 11.01"/>
+                    </svg>
+                </div>
+                <span class="nav-text">Dossiers clôturés</span>
+                <span class="badge">{{ \App\Models\Dossier::where('statut', 'cloture')->count() }}</span>
+            </a>
         @endif
 
         <!-- =================================================== -->
@@ -238,7 +236,6 @@
                 @endif
             </a>
 
-            <!-- Calendrier des séances -->
             <a href="{{ route('calendrier.index') }}" class="nav-item {{ request()->routeIs('calendrier.*') ? 'active' : '' }}">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -268,6 +265,36 @@
                 @endif
             </a>
         @endif
+
+        <!-- =================================================== -->
+        <!-- SECTION NOTIFICATIONS (COMMUN À TOUS) -->
+        <!-- =================================================== -->
+        <div class="nav-section">
+            <span class="section-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </span>
+            <span>NOTIFICATIONS</span>
+        </div>
+
+        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+                </svg>
+            </div>
+            <span class="nav-text">Notifications</span>
+            @if($notificationsCount > 0)
+                <span class="badge notification-badge">{{ $notificationsCount }}</span>
+            @endif
+            @if(request()->routeIs('notifications.*'))
+                <span class="nav-indicator"></span>
+            @endif
+        </a>
+
 
         <!-- =================================================== -->
         <!-- MENU COMMUN (Paramètres & Aide) -->
@@ -306,13 +333,37 @@
         </a>
     </nav>
 
+    <!-- =================================================== -->
+    <!-- BOUTON DE DÉCONNEXION AMÉLIORÉ -->
+    <!-- =================================================== -->
     <div class="sidebar-footer">
         <div class="user-status">
             <div class="status-dot {{ $userRole === 'admin' ? 'online' : 'away' }}"></div>
             <span class="status-text">{{ $userRole === 'admin' ? 'Mode Admin' : ucfirst($userRole) }}</span>
         </div>
+        
+        <!-- Lien de déconnexion -->
+        <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
+            @csrf
+        </form>
+        
+        <a href="#" class="logout-btn" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
+            <div class="nav-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                    <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+                    <polyline points="16 17 21 12 16 7"/>
+                    <line x1="21" y1="12" x2="9" y2="12"/>
+                </svg>
+            </div>
+            <span class="nav-text">Déconnexion</span>
+        </a>
+        
+        <div class="version">
+            Version 1.0.0
+        </div>
     </div>
 </aside>
+
 <style>
     /* Styles du sidebar (inchangés) */
     .sidebar {
@@ -328,6 +379,20 @@
         overflow-y: auto;
         display: flex;
         flex-direction: column;
+    }
+    
+    /* Scrollbar personnalisée */
+    .sidebar::-webkit-scrollbar {
+        width: 5px;
+    }
+    
+    .sidebar::-webkit-scrollbar-track {
+        background: rgba(255,255,255,0.1);
+    }
+    
+    .sidebar::-webkit-scrollbar-thumb {
+        background: rgba(255,255,255,0.3);
+        border-radius: 5px;
     }
     
     .sidebar-header {
@@ -398,10 +463,10 @@
         display: flex;
         align-items: center;
         gap: 12px;
-        padding: 10px 15px;
+        padding: 12px 15px;
         color: rgba(255,255,255,0.8);
         text-decoration: none;
-        border-radius: 10px;
+        border-radius: 12px;
         transition: all 0.3s ease;
         margin-bottom: 5px;
         position: relative;
@@ -438,6 +503,24 @@
         font-weight: 600;
     }
     
+    .notification-badge {
+        background: #ef4444;
+        color: white;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% {
+            transform: scale(1);
+        }
+        50% {
+            transform: scale(1.1);
+        }
+        100% {
+            transform: scale(1);
+        }
+    }
+    
     .nav-indicator {
         width: 4px;
         height: 20px;
@@ -458,7 +541,10 @@
         display: flex;
         align-items: center;
         gap: 10px;
-        margin-bottom: 10px;
+        margin-bottom: 15px;
+        padding: 10px;
+        background: rgba(255,255,255,0.05);
+        border-radius: 10px;
     }
     
     .status-dot {
@@ -467,6 +553,11 @@
         border-radius: 50%;
         background: #27ae60;
         box-shadow: 0 0 5px rgba(39,174,96,0.5);
+    }
+    
+    .status-dot.online {
+        background: #27ae60;
+        animation: pulse 2s infinite;
     }
     
     .status-dot.away {
@@ -479,10 +570,32 @@
         opacity: 0.7;
     }
     
+    .logout-btn {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 12px 15px;
+        color: rgba(255,255,255,0.8);
+        text-decoration: none;
+        border-radius: 12px;
+        transition: all 0.3s ease;
+        margin-top: 10px;
+        background: rgba(239,68,68,0.1);
+        border: 1px solid rgba(239,68,68,0.3);
+    }
+    
+    .logout-btn:hover {
+        background: rgba(239,68,68,0.2);
+        color: #fff;
+        transform: translateX(5px);
+        border-color: rgba(239,68,68,0.5);
+    }
+    
     .version {
         font-size: 0.7rem;
         opacity: 0.5;
         text-align: center;
+        margin-top: 15px;
     }
     
     @media (max-width: 768px) {
