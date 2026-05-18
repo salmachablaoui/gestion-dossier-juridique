@@ -136,13 +136,6 @@ Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(func
 });
 
 
-// Routes pour les documents (Validation par le juriste)
-Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
-    Route::get('/', [App\Http\Controllers\DocumentController::class, 'index'])->name('index');
-    Route::post('/{id}/valider', [App\Http\Controllers\DocumentController::class, 'valider'])->name('valider');
-    Route::post('/{id}/rejeter', [App\Http\Controllers\DocumentController::class, 'rejeter'])->name('rejeter');
-});
-
 // Routes Système (accessibles à tous les rôles)
 Route::middleware(['auth'])->prefix('system')->name('system.')->group(function () {
     Route::get('/settings', [SystemController::class, 'settings'])->name('settings');
