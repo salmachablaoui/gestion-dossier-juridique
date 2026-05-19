@@ -14,7 +14,7 @@ class Dossier extends Model
         'affaire',
         'objet_litige',
         'enjeu_financier',
-        'stade',
+        // 'stade', // SUPPRIMÉ
         'statut',
         'avocat_id',
         'created_by',
@@ -26,7 +26,7 @@ class Dossier extends Model
     ];
 
     protected $casts = [
-        'enjeu_financier' => 'decimal:2',
+        'enjeu_financier' => 'string', // Changé de decimal à string
         'date_creation' => 'date',
         'date_cloture' => 'date'
     ];
@@ -56,15 +56,19 @@ class Dossier extends Model
         return $this->hasMany(Honoraire::class);
     }
     
-    // RELATION POUR LES DOCUMENTS - AJOUTER CETTE MÉTHODE
     public function documents()
     {
         return $this->hasMany(Document::class);
     }
 
+    // Accesseur pour formater l'enjeu financier (optionnel maintenant car texte)
     public function getEnjeuFormateAttribute()
     {
-        return number_format($this->enjeu_financier, 2) . ' DH';
+        // Si c'est un nombre, le formater, sinon retourner le texte
+        if (is_numeric($this->enjeu_financier)) {
+            return number_format($this->enjeu_financier, 2) . ' DH';
+        }
+        return $this->enjeu_financier;
     }
 
     public function getStatutBadgeAttribute()
@@ -77,13 +81,19 @@ class Dossier extends Model
         return $badges[$this->statut] ?? '';
     }
 
-    public function getStadeLabelAttribute()
+    // MÉTHODE getStadeLabelAttribute SUPPRIMÉE car le champ n'existe plus
+    // Le stade vient maintenant de la relation stades()
+    
+    // Nouvel accesseur pour récupérer le stade actuel depuis la relation
+    public function getStadeActuelAttribute()
     {
-        $labels = [
-            'premiere_instance' => 'Première instance',
-            'appel' => 'Appel',
-            'cassation' => 'Cassation'
-        ];
-        return $labels[$this->stade] ?? '';
+        $stadeActuel = $this->stades()->where('est_actuel', true)->first();
+        if ($stadeActuel) {
+            return $stadeActuel->nom;
+        }
+        
+        // Fallback: prendre le dernier stade créé
+        $dernierStade = $this->stades()->latest()->first();
+        return $dernierStade ? $dernierStade->nom : 'Non défini';
     }
 }

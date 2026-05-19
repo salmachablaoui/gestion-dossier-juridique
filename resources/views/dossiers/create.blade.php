@@ -115,6 +115,21 @@
         background: #e2e8f0;
     }
     
+    .help-text {
+        font-size: 0.7rem;
+        color: #64748b;
+        margin-top: 4px;
+    }
+    
+    .info-badge {
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 8px 12px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        margin-bottom: 20px;
+    }
+    
     @media (max-width: 640px) {
         .row {
             grid-template-columns: 1fr;
@@ -136,6 +151,8 @@
         @csrf
         
         <div class="form-body">
+        
+            
             <div class="row">
                 <div class="form-group">
                     <label>Numéro de dossier <span class="required">*</span></label>
@@ -164,8 +181,9 @@
             
             <div class="row">
                 <div class="form-group">
-                    <label>Enjeu financie</label>
-                    <input type="number" step="0.01" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier') }}">
+                    <label>Enjeu financier</label>
+                    <input type="text" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier') }}" placeholder="Ex: 500 000 DH, À déterminer, Non spécifié...">
+                    <div class="help-text">Vous pouvez saisir un montant ou du texte</div>
                     @error('enjeu_financier')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -189,32 +207,6 @@
             
             <div class="row">
                 <div class="form-group">
-                    <label>Stade actuel <span class="required">*</span></label>
-                    <select name="stade" class="form-control @error('stade') is-invalid @enderror" required>
-                        <option value="premiere_instance" {{ old('stade') == 'premiere_instance' ? 'selected' : '' }}>Première instance</option>
-                        <option value="appel" {{ old('stade') == 'appel' ? 'selected' : '' }}>Appel</option>
-                        <option value="cassation" {{ old('stade') == 'cassation' ? 'selected' : '' }}>Cassation</option>
-                    </select>
-                    @error('stade')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-                
-                <div class="form-group">
-                    <label>Statut <span class="required">*</span></label>
-                    <select name="statut" class="form-control @error('statut') is-invalid @enderror" required>
-                        <option value="en_cours" {{ old('statut') == 'en_cours' ? 'selected' : '' }}>En cours</option>
-                        <option value="suspendu" {{ old('statut') == 'suspendu' ? 'selected' : '' }}>Suspendu</option>
-                        <option value="cloture" {{ old('statut') == 'cloture' ? 'selected' : '' }}>Clôturé</option>
-                    </select>
-                    @error('statut')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-            </div>
-            
-            <div class="row">
-                <div class="form-group">
                     <label>Date de création <span class="required">*</span></label>
                     <input type="date" name="date_creation" class="form-control @error('date_creation') is-invalid @enderror" value="{{ old('date_creation', date('Y-m-d')) }}" required>
                     @error('date_creation')
@@ -222,18 +214,16 @@
                     @enderror
                 </div>
                 
+                <!-- Champ date_cloture SUPPRIMÉ car ne peut pas être rempli à la création -->
                 <div class="form-group">
-                    <label>Date de clôture</label>
-                    <input type="date" name="date_cloture" class="form-control @error('date_cloture') is-invalid @enderror" value="{{ old('date_cloture') }}">
-                    @error('date_cloture')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
+                    <!-- Espace vide ou autre champ si nécessaire -->
                 </div>
             </div>
             
             <div class="form-group">
                 <label>Notes</label>
                 <textarea name="notes" rows="3" class="form-control @error('notes') is-invalid @enderror">{{ old('notes') }}</textarea>
+                <div class="help-text">Informations complémentaires (optionnel)</div>
                 @error('notes')
                     <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                 @enderror

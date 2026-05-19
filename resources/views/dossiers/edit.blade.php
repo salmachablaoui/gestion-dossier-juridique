@@ -115,6 +115,29 @@
         background: #e2e8f0;
     }
     
+    .info-badge {
+        background: #e0f2fe;
+        color: #0369a1;
+        padding: 12px 16px;
+        border-radius: 8px;
+        font-size: 0.8rem;
+        margin-bottom: 20px;
+        border-left: 4px solid #0369a1;
+    }
+    
+    .info-badge ul {
+        margin: 8px 0 0 20px;
+    }
+    
+    .info-badge li {
+        margin: 4px 0;
+    }
+    
+    .readonly-field {
+        background-color: #f8fafc;
+        cursor: not-allowed;
+    }
+    
     @media (max-width: 640px) {
         .row {
             grid-template-columns: 1fr;
@@ -137,6 +160,9 @@
         @method('PUT')
         
         <div class="form-body">
+            <!-- Information importante -->
+           
+            
             <div class="row">
                 <div class="form-group">
                     <label>Numéro de dossier <span class="required">*</span></label>
@@ -165,8 +191,9 @@
             
             <div class="row">
                 <div class="form-group">
-                    <label>Enjeu financier (DH)</label>
-                    <input type="number" step="0.01" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier', $dossier->enjeu_financier) }}">
+                    <label>Enjeu financier</label>
+                    <input type="text" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier', $dossier->enjeu_financier) }}" placeholder="Ex: 500 000 DH, À déterminer, Non spécifié...">
+                    <small class="help-text" style="font-size: 0.7rem; color: #64748b;">Vous pouvez saisir un montant ou du texte</small>
                     @error('enjeu_financier')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -188,36 +215,12 @@
                 </div>
             </div>
             
-            <div class="row">
-                <div class="form-group">
-                    <label>Stade actuel <span class="required">*</span></label>
-                    <select name="stade" class="form-control @error('stade') is-invalid @enderror" required>
-                        <option value="premiere_instance" {{ old('stade', $dossier->stade) == 'premiere_instance' ? 'selected' : '' }}>Première instance</option>
-                        <option value="appel" {{ old('stade', $dossier->stade) == 'appel' ? 'selected' : '' }}>Appel</option>
-                        <option value="cassation" {{ old('stade', $dossier->stade) == 'cassation' ? 'selected' : '' }}>Cassation</option>
-                    </select>
-                    @error('stade')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-                
-                <div class="form-group">
-                    <label>Statut <span class="required">*</span></label>
-                    <select name="statut" class="form-control @error('statut') is-invalid @enderror" required>
-                        <option value="en_cours" {{ old('statut', $dossier->statut) == 'en_cours' ? 'selected' : '' }}>En cours</option>
-                        <option value="suspendu" {{ old('statut', $dossier->statut) == 'suspendu' ? 'selected' : '' }}>Suspendu</option>
-                        <option value="cloture" {{ old('statut', $dossier->statut) == 'cloture' ? 'selected' : '' }}>Clôturé</option>
-                    </select>
-                    @error('statut')
-                        <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
-                    @enderror
-                </div>
-            </div>
+            <!-- Les champs stade et statut ont été SUPPRIMÉS -->
             
             <div class="row">
                 <div class="form-group">
                     <label>Date de création <span class="required">*</span></label>
-                    <input type="date" name="date_creation" class="form-control @error('date_creation') is-invalid @enderror" value="{{ old('date_creation', $dossier->date_creation->format('Y-m-d')) }}" required>
+                    <input type="date" name="date_creation" class="form-control @error('date_creation') is-invalid @enderror" value="{{ old('date_creation', $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('Y-m-d') : $dossier->date_creation) }}" required>
                     @error('date_creation')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -225,7 +228,9 @@
                 
                 <div class="form-group">
                     <label>Date de clôture</label>
-                    <input type="date" name="date_cloture" class="form-control @error('date_cloture') is-invalid @enderror" value="{{ old('date_cloture', $dossier->date_cloture ? \Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d') : '') }}">
+                    <input type="date" name="date_cloture" class="form-control @error('date_cloture') is-invalid @enderror readonly-field" value="{{ old('date_cloture', $dossier->date_cloture ? (\Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d')) : '') }}" readonly disabled>
+                    <small class="help-text" style="font-size: 0.7rem; color: #64748b;">La date de clôture est automatique lors de la clôture du dossier</small>
+                    <input type="hidden" name="date_cloture" value="{{ $dossier->date_cloture ? (\Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d')) : '' }}">
                     @error('date_cloture')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
