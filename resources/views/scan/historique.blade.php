@@ -39,6 +39,7 @@
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
         border: 1px solid #e2e8f0;
         overflow: hidden;
+        overflow-x: auto;
     }
     
     .section-header {
@@ -78,6 +79,7 @@
     
     .historique-table {
         width: 100%;
+        min-width: 900px;
         border-collapse: collapse;
     }
     
@@ -135,6 +137,16 @@
         display: inline-block;
     }
     
+    .badge-soumis {
+        background: #fef3c7;
+        color: #92400e;
+        padding: 4px 12px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
     .btn-view {
         background: #e0f2fe;
         color: #0369a1;
@@ -145,10 +157,30 @@
         display: inline-flex;
         align-items: center;
         gap: 6px;
+        border: none;
+        cursor: pointer;
     }
     
     .btn-view:hover {
         background: #bae6fd;
+    }
+    
+    .btn-rescanner {
+        background: #f59e0b;
+        color: white;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 0.7rem;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .btn-rescanner:hover {
+        background: #d97706;
     }
     
     .empty-row {
@@ -164,90 +196,45 @@
         border-top: 1px solid #e2e8f0;
     }
     
-    @media (max-width: 768px) {
-        .historique-table {
-            display: block;
-            overflow-x: auto;
+    .statut-cell {
+        vertical-align: middle;
+    }
+    
+    .motif-rejet {
+        margin-top: 5px;
+    }
+    
+    .motif-rejet small {
+        color: #991b1b;
+        font-size: 0.65rem;
+        display: block;
+        max-width: 180px;
+        word-wrap: break-word;
+    }
+    
+    .action-group {
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+        align-items: flex-start;
+    }
+    
+    .file-input {
+        display: none;
+    }
+    
+    @media (min-width: 769px) {
+        .action-group {
+            flex-direction: row;
+            gap: 8px;
         }
     }
-    .statut-cell {
-    vertical-align: middle;
-}
-
-.motif-rejet {
-    margin-top: 5px;
-}
-
-.motif-rejet small {
-    color: #991b1b;
-    font-size: 0.65rem;
-    display: block;
-    max-width: 180px;
-    word-wrap: break-word;
-}
-
-.action-group {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
-    align-items: flex-start;
-}
-
-.btn-rescanner {
-    background: #f59e0b;
-    color: white;
-    padding: 6px 12px;
-    border-radius: 6px;
-    font-size: 0.7rem;
-    text-decoration: none;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    border: none;
-    cursor: pointer;
-}
-
-.btn-rescanner:hover {
-    background: #d97706;
-    transform: translateY(-2px);
-}
-
-.badge-soumis {
-    background: #fef3c7;
-    color: #92400e;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    display: inline-block;
-}
-
-.badge-valide {
-    background: #d1fae5;
-    color: #065f46;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    display: inline-block;
-}
-
-.badge-rejete {
-    background: #fee2e2;
-    color: #991b1b;
-    padding: 4px 12px;
-    border-radius: 20px;
-    font-size: 0.7rem;
-    font-weight: 600;
-    display: inline-block;
-}
-
-@media (min-width: 769px) {
-    .action-group {
-        flex-direction: row;
-        gap: 8px;
+    
+    @media (max-width: 768px) {
+        .historique-table {
+            min-width: 700px;
+        }
     }
-}
 </style>
 
 <div class="stats-cards">
@@ -260,11 +247,11 @@
         <div class="number">{{ $stats['soumis'] ?? 0 }}</div>
     </div>
     <div class="stat-card">
-        <h3>Documents validés</h3>
+        <h3>Documents valides</h3>
         <div class="number">{{ $stats['valides'] ?? 0 }}</div>
     </div>
     <div class="stat-card">
-        <h3>Documents rejetés</h3>
+        <h3>Documents rejetes</h3>
         <div class="number">{{ $stats['rejetes'] ?? 0 }}</div>
     </div>
 </div>
@@ -272,9 +259,7 @@
 <div class="historique-container">
     <div class="section-header">
         <div class="section-title">
-            <div class="section-icon">
-                <i class="fas fa-history"></i>
-            </div>
+            <div class="section-icon"></div>
             <div>
                 <h2>Historique des scans</h2>
             </div>
@@ -282,70 +267,76 @@
     </div>
     
     <table class="historique-table">
-    <thead>
-        <tr>
-            <th>Dossier</th>
-            <th>Type de document</th>
-            <th>Description</th>
-            <th>Scanné par</th>
-            <th>Date de scan</th>
-            <th>Pages</th>
-            <th>Statut</th>
-            <th>Actions</th>
-        </tr>
-    </thead>
-    <tbody>
-        @forelse($documents as $document)
-        <tr>
-            <td>
-                <strong>{{ $document->dossier->numero_dossier }}</strong><br>
-                <small>{{ Str::limit($document->dossier->affaire, 30) }}</small>
-            </td>
-            <td>{{ $document->type_label }}</td>
-            <td>{{ Str::limit($document->description, 40) ?? '-' }}</td>
-            <td>{{ $document->scanneur->name ?? '-' }}</td>
-            <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y H:i') : '-' }}</td>
-            <td>{{ $document->nombre_pages ?? '-' }}</td>
-            <td class="statut-cell">
-                @if($document->statut_document === 'soumis')
-                    <span class="badge-soumis">⏳ En attente</span>
-                @elseif($document->statut_document === 'valide')
-                    <span class="badge-valide">✅ Validé</span>
-                @elseif($document->statut_validation === 'rejete')
-                    <span class="badge-rejete">❌ Rejeté</span>
-                    @if($document->commentaire_validation)
-                        <div class="motif-rejet">
-                            <small>Motif: {{ Str::limit($document->commentaire_validation, 50) }}</small>
-                        </div>
+        <thead>
+            <tr>
+                <th>Dossier</th>
+                <th>Type de document</th>
+                <th>Description</th>
+                <th>Scanne par</th>
+                <th>Date de scan</th>
+                <th>Pages</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($documents as $document)
+            @php
+                $dossier = $document->dossier;
+            @endphp
+            <tr>
+                <td>
+                    <strong>{{ $dossier->numero_dossier ?? 'N/A' }}</strong><br>
+                    <small>{{ Str::limit($dossier->affaire ?? 'N/A', 30) }}</small>
+                </td>
+                <td>{{ $document->type_label }}</td>
+                <td>{{ Str::limit($document->description, 40) ?? '-' }}</td>
+                <td>{{ $document->scanneur->name ?? '-' }}</td>
+                <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y H:i') : '-' }}</td>
+                <td>{{ $document->nombre_pages ?? '-' }}</td>
+                <td class="statut-cell">
+                    @if($document->statut_document === 'soumis')
+                        <span class="badge-soumis">En attente</span>
+                    @elseif($document->statut_document === 'valide')
+                        <span class="badge-valide">Valide</span>
+                    @elseif($document->statut_validation === 'rejete')
+                        <span class="badge-rejete">Rejete</span>
+                        @if($document->commentaire_validation)
+                            <div class="motif-rejet">
+                                <small>Motif: {{ Str::limit($document->commentaire_validation, 50) }}</small>
+                            </div>
+                        @endif
+                    @else
+                        <span class="badge-scanne">Scanne</span>
                     @endif
-                @else
-                    <span class="badge-scanne">📄 Scanné</span>
-                @endif
-            </td>
-            <td class="action-group">
-                @if($document->chemin_fichier)
-                    <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-view">
-                        <i class="fas fa-eye"></i> Voir
-                    </a>
-                @endif
-                
-                @if($document->statut_validation === 'rejete')
-                    <a href="{{ route('scan.documents', $document->dossier_id) }}" class="btn-rescanner">
-                        <i class="fas fa-redo-alt"></i> Rescanner
-                    </a>
-                @endif
-            </td>
-        </tr>
-        @empty
-        <tr>
-            <td colspan="8" class="empty-row">
-                <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
-                Aucun historique de scan
-            </td>
-        </tr>
-        @endforelse
-    </tbody>
-</table>
+                </td>
+                <td class="action-group">
+                    @if($document->chemin_fichier)
+                        <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-view">
+                            Voir
+                        </a>
+                    @endif
+                    
+                    @if($document->statut_validation === 'rejete')
+                        <form action="{{ route('scan.rescanner', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                            @csrf
+                            <label class="btn-rescanner" style="cursor: pointer;">
+                                Rescanner
+                                <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
+                            </label>
+                        </form>
+                    @endif
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="8" class="empty-row">
+                    Aucun historique de scan
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
     
     @if($documents->hasPages())
     <div class="pagination">
@@ -353,4 +344,21 @@
     </div>
     @endif
 </div>
+
+<script>
+    // Auto-submit du formulaire quand un fichier est selectionne
+    document.querySelectorAll('.file-input').forEach(input => {
+        input.addEventListener('change', function() {
+            if (this.files.length > 0) {
+                const form = this.closest('form');
+                const btn = form.querySelector('.btn-rescanner');
+                if (btn) {
+                    btn.innerHTML = 'Upload en cours...';
+                    btn.style.opacity = '0.7';
+                }
+                form.submit();
+            }
+        });
+    });
+</script>
 @endsection

@@ -102,6 +102,7 @@
         border-radius: 16px;
         border: 1px solid #e2e8f0;
         overflow: hidden;
+        overflow-x: auto;
     }
     
     .section-header {
@@ -121,8 +122,18 @@
         gap: 12px;
     }
     
+    .section-badge {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        margin-left: 10px;
+    }
+    
     .dossiers-table {
         width: 100%;
+        min-width: 800px;
         border-collapse: collapse;
     }
     
@@ -171,6 +182,34 @@
         color: #065f46;
     }
     
+    .stade-badge {
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+    
+    .stade-premiere {
+        background: #dbeafe;
+        color: #1e40af;
+    }
+    
+    .stade-appel {
+        background: #fef3c7;
+        color: #92400e;
+    }
+    
+    .stade-cassation {
+        background: #d1fae5;
+        color: #065f46;
+    }
+    
+    .stade-indefini {
+        background: #e2e8f0;
+        color: #475569;
+    }
+    
     .btn-view {
         background: #e0f2fe;
         color: #0369a1;
@@ -178,6 +217,11 @@
         border-radius: 6px;
         text-decoration: none;
         font-size: 0.7rem;
+        display: inline-block;
+    }
+    
+    .btn-view:hover {
+        background: #bae6fd;
     }
     
     .empty-row {
@@ -193,44 +237,40 @@
         border-top: 1px solid #e2e8f0;
     }
     
-    .btn-export {
-        background: #10b981;
+    .btn-export-pdf {
+        background: linear-gradient(135deg, #dc2626, #b91c1c);
         color: white;
-        padding: 8px 16px;
+        padding: 10px 20px;
         border-radius: 8px;
         text-decoration: none;
-        font-size: 0.8rem;
+        font-size: 0.85rem;
+        font-weight: 500;
         display: inline-flex;
         align-items: center;
-        gap: 6px;
+        gap: 8px;
+        transition: all 0.3s ease;
+        border: none;
+        cursor: pointer;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
     }
-
-    .btn-export-pdf {
-    background: linear-gradient(135deg, #dc2626, #b91c1c);
-    color: white;
-    padding: 10px 20px;
-    border-radius: 8px;
-    text-decoration: none;
-    font-size: 0.85rem;
-    font-weight: 500;
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    transition: all 0.3s ease;
-    border: none;
-    cursor: pointer;
-    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-}
-
-.btn-export-pdf:hover {
-    background: linear-gradient(135deg, #b91c1c, #991b1b);
-    transform: translateY(-2px);
-    box-shadow: 0 4px 12px rgba(220,38,38,0.3);
-}
-
-.btn-export-pdf:active {
-    transform: translateY(0);
-}
+    
+    .btn-export-pdf:hover {
+        background: linear-gradient(135deg, #b91c1c, #991b1b);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+    }
+    
+    .numero-dossier {
+        font-weight: 600;
+        color: #1e3a6e;
+    }
+    
+    .affaire-cell {
+        max-width: 200px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
     
     @media (max-width: 768px) {
         .filters-form {
@@ -238,10 +278,12 @@
         }
         
         .dossiers-table {
-            display: block;
-            overflow-x: auto;
+            min-width: 700px;
         }
-    
+        
+        .affaire-cell {
+            max-width: 150px;
+        }
     }
 </style>
 
@@ -259,7 +301,7 @@
         <div class="number">{{ $stats['suspendus'] }}</div>
     </a>
     <a href="{{ route('admin.dossiers.index', ['statut' => 'cloture']) }}" class="stat-card">
-        <h3>Clôturés</h3>
+        <h3>Clotures</h3>
         <div class="number">{{ $stats['clotures'] }}</div>
     </a>
 </div>
@@ -273,15 +315,15 @@
                 <option value="">Tous</option>
                 <option value="en_cours" {{ request('statut') == 'en_cours' ? 'selected' : '' }}>En cours</option>
                 <option value="suspendu" {{ request('statut') == 'suspendu' ? 'selected' : '' }}>Suspendu</option>
-                <option value="cloture" {{ request('statut') == 'cloture' ? 'selected' : '' }}>Clôturé</option>
+                <option value="cloture" {{ request('statut') == 'cloture' ? 'selected' : '' }}>Cloture</option>
             </select>
         </div>
         <div class="filter-group">
-            <label>Mot-clé</label>
+            <label>Mot-cle</label>
             <input type="text" name="search" placeholder="N° dossier, affaire..." value="{{ request('search') }}">
         </div>
         <div class="filter-group">
-            <label>Date début</label>
+            <label>Date debut</label>
             <input type="date" name="date_debut" value="{{ request('date_debut') }}">
         </div>
         <div class="filter-group">
@@ -290,32 +332,26 @@
         </div>
         <div class="filter-group">
             <button type="submit" class="btn-filter">Filtrer</button>
-            <a href="{{ route('admin.dossiers.index') }}" class="btn-reset">Réinitialiser</a>
+            <a href="{{ route('admin.dossiers.index') }}" class="btn-reset">Reinitialiser</a>
         </div>
     </form>
 </div>
 
 <div class="dossiers-container">
     <div class="section-header">
-    <div class="section-title">
-        <div class="section-icon"><i class="fas fa-folder-open"></i></div>
-        <div>
-            <h2>Liste des dossiers</h2>
-            <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
+        <div class="section-title">
+            <div class="section-icon"></div>
+            <div>
+                <h2>Liste des dossiers</h2>
+                <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
+            </div>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <a href="{{ route('admin.dossiers.export-pdf', request()->all()) }}" class="btn-export-pdf">
+                Exporter PDF
+            </a>
         </div>
     </div>
-    <div style="display: flex; gap: 10px;">
-        @if(request('statut'))
-        <a href="{{ route('admin.dossiers.export-pdf', request()->all()) }}" class="btn-export-pdf">
-            <i class="fas fa-file-pdf"></i> Exporter PDF
-        </a>
-        @else
-        <a href="{{ route('admin.dossiers.export-pdf') }}" class="btn-export-pdf">
-            <i class="fas fa-file-pdf"></i> Exporter PDF
-        </a>
-        @endif
-    </div>
-</div>
     
     <table class="dossiers-table">
         <thead>
@@ -324,46 +360,67 @@
                 <th>Affaire</th>
                 <th>Avocat</th>
                 <th>Juriste</th>
-                <th>Stade</th>
+                <th>Stade actuel</th>
                 <th>Statut</th>
-                <th>Date création</th>
+                <th>Date creation</th>
                 <th>Actions</th>
             </tr>
         </thead>
         <tbody>
             @forelse($dossiers as $dossier)
+            @php
+                // Recuperer le stade actuel depuis la relation stades (dernier cree)
+                $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
+                $stadeLabel = $stadeActuel ? $stadeActuel->type_label : 'Non defini';
+                
+                // Classe CSS pour le stade
+                $stadeClass = 'stade-indefini';
+                if ($stadeActuel) {
+                    if ($stadeActuel->type === 'premiere_instance') {
+                        $stadeClass = 'stade-premiere';
+                    } elseif ($stadeActuel->type === 'appel') {
+                        $stadeClass = 'stade-appel';
+                    } elseif ($stadeActuel->type === 'cassation') {
+                        $stadeClass = 'stade-cassation';
+                    }
+                }
+            @endphp
             <tr>
                 <td>
-                    <strong>{{ $dossier->numero_dossier }}</strong><br>
-                    <small>{{ $dossier->affaire }}</small>
+                    <div class="numero-dossier">{{ $dossier->numero_dossier }}</div>
                 </td>
-                <td>{{ $dossier->affaire }}</td>
+                <td>
+                    <div class="affaire-cell" title="{{ $dossier->affaire }}">
+                        {{ $dossier->affaire }}
+                    </div>
+                </td>
                 <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '-' }}</td>
                 <td>{{ $dossier->createur->name ?? '-' }}</td>
                 <td>
-                    <span class="statut-badge" style="background:#e2e8f0;">
-                        {{ $dossier->stade_label }}
+                    <span class="stade-badge {{ $stadeClass }}">
+                        {{ $stadeLabel }}
                     </span>
                 </td>
                 <td>
                     <span class="statut-badge statut-{{ $dossier->statut }}">
-                        {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Clôturé') }}
+                        {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Cloture') }}
                     </span>
                 </td>
-                <td>{{ $dossier->date_creation->format('d/m/Y') }}</td>
+                <td>
+                    {{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}
+                </td>
                 <td>
                     <a href="{{ route('admin.dossiers.show', $dossier->id) }}" class="btn-view">
-                        <i class="fas fa-eye"></i> Voir
+                        Voir
                     </a>
                 </td>
             </tr>
             @empty
-            <tr>
-                <td colspan="8" class="empty-row">
-                    <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
-                    Aucun dossier trouvé
-                </td>
-            <tr>
+                <tr>
+                    <td colspan="8" class="empty-row">
+                        Aucun dossier trouve
+                    </td>
+                </tr>
             @endforelse
         </tbody>
     </table>

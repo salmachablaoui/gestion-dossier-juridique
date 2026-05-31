@@ -99,6 +99,14 @@ Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () 
     Route::put('/dossier/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])->name('dossier.cloturer');
 });
 
+// Routes Documents (consultation et validation)
+Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
+    Route::get('/', [DocumentController::class, 'index'])->name('index');
+    Route::get('/{id}', [DocumentController::class, 'show'])->name('show');
+    Route::post('/{id}/valider', [DocumentController::class, 'valider'])->name('valider');
+    Route::post('/{id}/rejeter', [DocumentController::class, 'rejeter'])->name('rejeter');
+});
+
 // Routes Honoraires
 Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(function () {
     Route::get('/', [HonoraireController::class, 'index'])->name('index');
@@ -122,19 +130,11 @@ Route::middleware(['auth'])->prefix('scan')->name('scan.')->group(function () {
     Route::get('/documents/{dossierId}', [ScanController::class, 'dossierDocuments'])->name('documents');
     Route::post('/documents/{dossierId}/add', [ScanController::class, 'addDocument'])->name('addDocument');
     Route::post('/document/{documentId}/scan', [ScanController::class, 'scanDocument'])->name('scanDocument');
-    Route::post('/document/{documentId}/valider', [ScanController::class, 'validerDocument'])->name('validerDocument');
     Route::delete('/document/{documentId}', [ScanController::class, 'deleteDocument'])->name('deleteDocument');
-    Route::get('/document/{documentId}/rescanner', [ScanController::class, 'rescanner'])->name('rescanner');
+    
+    // Route pour rescanner un document rejete (POST pour l'upload)
+    Route::post('/document/{documentId}/rescanner', [ScanController::class, 'rescanner'])->name('rescanner');
 });
-
-
-// Routes pour les documents (Validation par le juriste)
-Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
-    Route::get('/', [DocumentController::class, 'index'])->name('index');
-    Route::post('/{id}/valider', [DocumentController::class, 'valider'])->name('valider');
-    Route::post('/{id}/rejeter', [DocumentController::class, 'rejeter'])->name('rejeter');
-});
-
 
 // Routes Système (accessibles à tous les rôles)
 Route::middleware(['auth'])->prefix('system')->name('system.')->group(function () {

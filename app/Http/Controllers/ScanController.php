@@ -11,20 +11,20 @@ use Illuminate\Support\Facades\Storage;
 class ScanController extends Controller
 {
     public function index()
-{
-    $dossiers = Dossier::with(['documents', 'avocat', 'createur'])
-        ->orderBy('created_at', 'desc')
-        ->paginate(10);
-    
-    $stats = [
-        'total_attente' => Document::where('statut_document', 'brouillon')->count(),
-        'total_soumis' => Document::where('statut_document', 'soumis')->count(),
-        'total_valides' => Document::where('statut_document', 'valide')->count(),
-        'total_documents' => Document::count(),
-    ];
-    
-    return view('scan.index', compact('dossiers', 'stats'));
-}
+    {
+        $dossiers = Dossier::with(['documents', 'avocat', 'createur'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        
+        $stats = [
+            'total_attente' => Document::where('statut_document', 'brouillon')->count(),
+            'total_soumis' => Document::where('statut_document', 'soumis')->count(),
+            'total_valides' => Document::where('statut_document', 'valide')->count(),
+            'total_documents' => Document::count(),
+        ];
+        
+        return view('scan.index', compact('dossiers', 'stats'));
+    }
     
     public function dossierDocuments($dossierId)
     {
@@ -68,7 +68,7 @@ class ScanController extends Controller
             'date_scan' => now()
         ]);
         
-        return redirect()->back()->with('success', 'Document ajouté');
+        return redirect()->back()->with('success', 'Document ajoute');
     }
     
     public function scanDocument(Request $request, $documentId)
@@ -92,12 +92,16 @@ class ScanController extends Controller
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'statut' => 'scanne',
-            'statut_document' => 'soumis', // Soumis à validation
+            'statut_document' => 'soumis',
             'statut_validation' => 'en_attente',
+            'commentaire_validation' => null,
+            'motif_rejet' => null,
+            'rejecteur_id' => null,
+            'date_rejet' => null,
             'date_scan' => now()
         ]);
         
-        return redirect()->back()->with('success', 'Document scanné et soumis à validation');
+        return redirect()->back()->with('success', 'Document rescanné et soumis à validation');
     }
     
     public function deleteDocument($documentId)
@@ -110,44 +114,60 @@ class ScanController extends Controller
         
         $document->delete();
         
-        return redirect()->back()->with('success', 'Document supprimé');
+        return redirect()->back()->with('success', 'Document supprime');
     }
     
     public function historique()
-{
-    // Récupérer TOUS les documents (sauf ceux supprimés)
-    $documents = Document::with(['dossier', 'scanneur', 'valideur'])
-        ->orderBy('created_at', 'desc')
-        ->paginate(15);
+    {
+        $documents = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(15);
+        
+        $stats = [
+            'total' => Document::count(),
+            'soumis' => Document::where('statut_document', 'soumis')->count(),
+            'valides' => Document::where('statut_document', 'valide')->count(),
+            'rejetes' => Document::where('statut_validation', 'rejete')->count(),
+        ];
+        
+        return view('scan.historique', compact('documents', 'stats'));
+    }
     
-    $stats = [
-        'total' => Document::count(),
-        'soumis' => Document::where('statut_document', 'soumis')->count(),
-        'valides' => Document::where('statut_document', 'valide')->count(),
-        'rejetes' => Document::where('statut_validation', 'rejete')->count(),
-    ];
-    
-    return view('scan.historique', compact('documents', 'stats'));
-}
-
-/**
- * Rediriger vers la page du dossier pour rescanner un document rejeté
- */
-public function rescanner($documentId)
-{
-    $document = Document::findOrFail($documentId);
-    
-    // Remettre le document en statut brouillon pour le rescanner
-    $document->update([
-        'statut_document' => 'brouillon',
-        'statut_validation' => 'en_attente',
-        'commentaire_validation' => null,
-        'valide_par' => null,
-        'date_validation' => null
-    ]);
-    
-    return redirect()->route('scan.documents', $document->dossier_id)
-        ->with('success', 'Document remis en attente de scan. Veuillez le rescanner.');
-}
-
+    /**
+     * Rescanner un document rejete directement avec upload
+     */
+    public function rescanner(Request $request, $documentId)
+    {
+        $request->validate([
+            'fichier' => 'required|file|mimes:pdf,jpeg,png,jpg|max:10240'
+        ]);
+        
+        $document = Document::findOrFail($documentId);
+        
+        // Supprimer l'ancien fichier s'il existe
+        if ($document->chemin_fichier && Storage::disk('public')->exists($document->chemin_fichier)) {
+            Storage::disk('public')->delete($document->chemin_fichier);
+        }
+        
+        $file = $request->file('fichier');
+        $filename = time() . '_' . $document->id . '_' . $file->getClientOriginalName();
+        $path = $file->storeAs('documents/' . $document->dossier_id, $filename, 'public');
+        
+        $document->update([
+            'nom_fichier' => $filename,
+            'chemin_fichier' => $path,
+            'statut' => 'scanne',
+            'statut_document' => 'soumis',
+            'statut_validation' => 'en_attente',
+            'commentaire_validation' => null,
+            'motif_rejet' => null,
+            'rejecteur_id' => null,
+            'date_rejet' => null,
+            'date_validation' => null,
+            'valide_par' => null,
+            'date_scan' => now()
+        ]);
+        
+        return redirect()->back()->with('success', 'Document rescanné et soumis à validation');
+    }
 }

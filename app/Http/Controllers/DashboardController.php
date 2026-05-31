@@ -8,6 +8,7 @@ use App\Models\Dossier;
 use App\Models\Honoraire;
 use App\Models\Seance;
 use App\Models\Document;
+use App\Models\Stade;
 
 class DashboardController extends Controller
 {
@@ -29,14 +30,15 @@ class DashboardController extends Controller
         return $this->adminDashboard();
     }
     
-    
-    
     /**
      * Dashboard spécifique pour les juristes
      */
     private function juristeDashboard()
     {
         $user = Auth::user();
+        
+        // Récupérer les IDs des dossiers du juriste
+        $dossierIds = Dossier::where('created_by', $user->id)->pluck('id');
         
         $stats = [
             'total_dossiers' => Dossier::where('created_by', $user->id)->count(),
@@ -90,11 +92,40 @@ class DashboardController extends Controller
                 ->count();
         }
         
+        // CORRECTION: Remplacer l'ancien champ 'stade' par la relation avec la table stades
+        // Récupérer le dernier stade de chaque dossier et compter par type
+        $premiereInstanceCount = 0;
+        $appelCount = 0;
+        $cassationCount = 0;
+        
+        foreach ($dossierIds as $dossierId) {
+            $dernierStade = Stade::where('dossier_id', $dossierId)
+                ->orderBy('created_at', 'desc')
+                ->first();
+            
+            if ($dernierStade) {
+                if ($dernierStade->type === 'premiere_instance') {
+                    $premiereInstanceCount++;
+                } elseif ($dernierStade->type === 'appel') {
+                    $appelCount++;
+                } elseif ($dernierStade->type === 'cassation') {
+                    $cassationCount++;
+                }
+            } else {
+                // Si aucun stade, considérer comme première instance
+                $premiereInstanceCount++;
+            }
+        }
+        
+        $clotureCount = Dossier::where('created_by', $user->id)
+            ->where('statut', 'cloture')
+            ->count();
+        
         $stadesRepartition = [
-            Dossier::where('created_by', $user->id)->where('stade', 'premiere_instance')->count(),
-            Dossier::where('created_by', $user->id)->where('stade', 'appel')->count(),
-            Dossier::where('created_by', $user->id)->where('stade', 'cassation')->count(),
-            Dossier::where('created_by', $user->id)->where('statut', 'cloture')->count()
+            $premiereInstanceCount,
+            $appelCount,
+            $cassationCount,
+            $clotureCount
         ];
         
         return view('dashboard.jurist', compact(
@@ -167,11 +198,11 @@ class DashboardController extends Controller
         }
         
         $typesRepartition = [
-            'Lettre désignation' => Document::where('type_document', 'lettre_designation')->count(),
+            'Lettre designation' => Document::where('type_document', 'lettre_designation')->count(),
             'Mise en demeure' => Document::where('type_document', 'mise_en_demeure')->count(),
-            'Requête' => Document::where('type_document', 'requete')->count(),
+            'Requete' => Document::where('type_document', 'requete')->count(),
             'Jugement' => Document::where('type_document', 'jugement')->count(),
-            'Détention PV' => Document::where('type_document', 'detention_pv')->count(),
+            'Detention PV' => Document::where('type_document', 'detention_pv')->count(),
             'Devis' => Document::where('type_document', 'devis')->count(),
             'Facture' => Document::where('type_document', 'facture')->count(),
             'Acte service' => Document::where('type_document', 'acte_service')->count(),
@@ -191,72 +222,72 @@ class DashboardController extends Controller
     }
 
     /**
- * Dashboard spécifique pour l'administrateur
- */
-private function adminDashboard()
-{
-    // Statistiques globales
-    $stats = [
-        'total_users' => \App\Models\User::count(),
-        'total_dossiers' => \App\Models\Dossier::count(),
-        'avocats_actifs' => \App\Models\Avocat::where('statut', 'actif')->count(),
-        'total_honoraires' => \App\Models\Honoraire::sum('montant_total'),
-    ];
-    
-    // Derniers utilisateurs inscrits
-    $derniersUtilisateurs = \App\Models\User::orderBy('created_at', 'desc')->limit(5)->get();
-    
-    // Derniers dossiers créés
-    $derniersDossiers = \App\Models\Dossier::with('createur')
-        ->orderBy('created_at', 'desc')
-        ->limit(5)
-        ->get();
-    
-    // Répartition des utilisateurs par rôle
-    $usersRepartition = [
-        \App\Models\User::where('role', 'admin')->count(),
-        \App\Models\User::where('role', 'juriste')->count(),
-        \App\Models\User::where('role', 'responsable_scan')->count(),
-    ];
-    
-    // Évolution des dossiers (6 derniers mois)
-    $evolutionLabels = [];
-    $evolutionData = [];
-    for ($i = 5; $i >= 0; $i--) {
-        $mois = now()->subMonths($i);
-        $evolutionLabels[] = $mois->format('M Y');
-        $evolutionData[] = \App\Models\Dossier::whereYear('created_at', $mois->year)
-            ->whereMonth('created_at', $mois->month)
-            ->count();
+     * Dashboard spécifique pour l'administrateur
+     */
+    private function adminDashboard()
+    {
+        // Statistiques globales
+        $stats = [
+            'total_users' => \App\Models\User::count(),
+            'total_dossiers' => \App\Models\Dossier::count(),
+            'avocats_actifs' => \App\Models\Avocat::where('statut', 'actif')->count(),
+            'total_honoraires' => \App\Models\Honoraire::sum('montant_total'),
+        ];
+        
+        // Derniers utilisateurs inscrits
+        $derniersUtilisateurs = \App\Models\User::orderBy('created_at', 'desc')->limit(5)->get();
+        
+        // Derniers dossiers créés
+        $derniersDossiers = \App\Models\Dossier::with('createur')
+            ->orderBy('created_at', 'desc')
+            ->limit(5)
+            ->get();
+        
+        // Répartition des utilisateurs par rôle
+        $usersRepartition = [
+            \App\Models\User::where('role', 'admin')->count(),
+            \App\Models\User::where('role', 'juriste')->count(),
+            \App\Models\User::where('role', 'responsable_scan')->count(),
+        ];
+        
+        // Évolution des dossiers (6 derniers mois)
+        $evolutionLabels = [];
+        $evolutionData = [];
+        for ($i = 5; $i >= 0; $i--) {
+            $mois = now()->subMonths($i);
+            $evolutionLabels[] = $mois->format('M Y');
+            $evolutionData[] = \App\Models\Dossier::whereYear('created_at', $mois->year)
+                ->whereMonth('created_at', $mois->month)
+                ->count();
+        }
+        
+        // Activités récentes (simulées - à adapter selon votre système de logs)
+        $activitesRecentes = [
+            [
+                'action' => 'Nouvel utilisateur',
+                'description' => 'Inscription de Jean Dupont (Juriste)',
+                'date' => now()->subHours(2)->format('H:i')
+            ],
+            [
+                'action' => 'Dossier cree',
+                'description' => 'Dossier ANP-2024-045 cree',
+                'date' => now()->subHours(5)->format('H:i')
+            ],
+            [
+                'action' => 'Document scanne',
+                'description' => 'Requete scannee pour dossier ANP-2024-042',
+                'date' => now()->subDay()->format('d/m/Y H:i')
+            ],
+        ];
+        
+        return view('dashboard.admin', compact(
+            'stats',
+            'derniersUtilisateurs',
+            'derniersDossiers',
+            'usersRepartition',
+            'evolutionLabels',
+            'evolutionData',
+            'activitesRecentes'
+        ));
     }
-    
-    // Activités récentes (simulées - à adapter selon votre système de logs)
-    $activitesRecentes = [
-        [
-            'action' => 'Nouvel utilisateur',
-            'description' => 'Inscription de Jean Dupont (Juriste)',
-            'date' => now()->subHours(2)->format('H:i')
-        ],
-        [
-            'action' => 'Dossier créé',
-            'description' => 'Dossier ANP-2024-045 créé',
-            'date' => now()->subHours(5)->format('H:i')
-        ],
-        [
-            'action' => 'Document scanné',
-            'description' => 'Requête scannée pour dossier ANP-2024-042',
-            'date' => now()->subDay()->format('d/m/Y H:i')
-        ],
-    ];
-    
-    return view('dashboard.admin', compact(
-        'stats',
-        'derniersUtilisateurs',
-        'derniersDossiers',
-        'usersRepartition',
-        'evolutionLabels',
-        'evolutionData',
-        'activitesRecentes'
-    ));
-}
 }
