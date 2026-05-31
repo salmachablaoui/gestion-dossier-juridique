@@ -1,6 +1,6 @@
 <div class="topbar">
     <div class="topbar-left">
-        <button class="mobile-toggle" onclick="toggleSidebar()">
+        <button class="mobile-toggle" id="mobileToggleBtn">
             <i class="fas fa-bars"></i>
         </button>
         <div class="page-title">@yield('page-title', 'Tableau de bord')</div>
@@ -99,7 +99,7 @@
                     <span>Paramètres</span>
                 </a>
                 <div class="dropdown-divider"></div>
-                <form method="POST" action="{{ route('logout') }}">
+                <form method="POST" action="{{ route('logout') }}" id="header-logout-form">
                     @csrf
                     <button type="submit" class="dropdown-item logout">
                         <i class="fas fa-sign-out-alt"></i>
@@ -113,7 +113,7 @@
 
 <style>
     /* ============================================
-       MODERN HEADER STYLES
+       MODERN HEADER STYLES - ANP THEME
     ============================================ */
     .topbar {
         background: #ffffff;
@@ -562,3 +562,28 @@
         }
     }
 </style>
+
+<!-- Script pour synchroniser le toggle avec le sidebar -->
+<script>
+    document.addEventListener('DOMContentLoaded', function() {
+        const mobileToggleBtn = document.getElementById('mobileToggleBtn');
+        const sidebar = document.getElementById('sidebar');
+        
+        if (mobileToggleBtn && sidebar) {
+            mobileToggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                sidebar.classList.toggle('open');
+                const overlay = document.getElementById('sidebarOverlay');
+                if (overlay) {
+                    if (sidebar.classList.contains('open')) {
+                        overlay.classList.add('active');
+                        document.body.style.overflow = 'hidden';
+                    } else {
+                        overlay.classList.remove('active');
+                        document.body.style.overflow = '';
+                    }
+                }
+            });
+        }
+    });
+</script>

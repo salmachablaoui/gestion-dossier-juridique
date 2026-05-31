@@ -1,5 +1,7 @@
 @php
-    $userRole = Auth::user()->role ?? 'guest';
+    // Récupération correcte de l'utilisateur connecté
+    $user = Auth::user();
+    $userRole = $user ? $user->role : 'guest';
     $notificationsCount = 3; // À remplacer par le vrai compteur de notifications plus tard
 @endphp
 
@@ -33,7 +35,6 @@
             @endif
         </a>
 
-        
         <!-- =================================================== -->
         <!-- MENU ADMIN UNIQUEMENT -->
         <!-- =================================================== -->
@@ -59,11 +60,11 @@
                     </svg>
                 </div>
                 <span class="nav-text">Gestion des utilisateurs</span>
-                <span class="badge">{{ \App\Models\User::count() }}</span>
+                            <span class="badge">{{ \App\Models\User::count() }}</span>
                 @if(request()->routeIs('admin.users.*'))
                     <span class="nav-indicator"></span>
-                @endif
-            </a>
+                        @endif
+                    </a>
 
             <a href="{{ route('admin.avocats.index') }}" class="nav-item {{ request()->routeIs('admin.avocats.*') ? 'active' : '' }}">
                 <div class="nav-icon">
@@ -72,11 +73,11 @@
                     </svg>
                 </div>
                 <span class="nav-text">Gestion des avocats</span>
-                <span class="badge">{{ \App\Models\Avocat::count() }}</span>
+                            <span class="badge">{{ \App\Models\Avocat::count() }}</span>
                 @if(request()->routeIs('admin.avocats.*'))
                     <span class="nav-indicator"></span>
-                @endif
-            </a>
+                        @endif
+                    </a>
 
             <!-- SECTION 5 : GESTION FINANCIÈRE -->
             <a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
@@ -86,11 +87,11 @@
                     </svg>
                 </div>
                 <span class="nav-text">Honoraires</span>
-                <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+                            <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
                 @if(request()->routeIs('admin.honoraires.*'))
                     <span class="nav-indicator"></span>
-                @endif
-            </a>
+                        @endif
+                    </a>
 
             <!-- SECTION 3 : DOSSIERS JURIDIQUES -->
             <div class="nav-section">
@@ -113,7 +114,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Tous les dossiers</span>
-                <span class="badge">{{ \App\Models\Dossier::count() }}</span>
+                        <span class="badge">{{ \App\Models\Dossier::count() }}</span>
                 @if(request()->routeIs('admin.dossiers.*'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -127,8 +128,8 @@
                     </svg>
                 </div>
                 <span class="nav-text">Dossiers en cours</span>
-                <span class="badge">{{ \App\Models\Dossier::where('statut', 'en_cours')->count() }}</span>
-            </a>
+                        <span class="badge">{{ \App\Models\Dossier::where('statut', 'en_cours')->count() }}</span>
+                    </a>
 
             <a href="{{ route('admin.dossiers.index', ['statut' => 'cloture']) }}" class="nav-item">
                 <div class="nav-icon">
@@ -138,8 +139,8 @@
                     </svg>
                 </div>
                 <span class="nav-text">Dossiers clôturés</span>
-                <span class="badge">{{ \App\Models\Dossier::where('statut', 'cloture')->count() }}</span>
-            </a>
+                        <span class="badge">{{ \App\Models\Dossier::where('statut', 'cloture')->count() }}</span>
+                    </a>
         @endif
 
         <!-- =================================================== -->
@@ -163,7 +164,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Dossiers à scanner</span>
-                <span class="badge">{{ \App\Models\Document::where('statut', 'en_attente')->count() }}</span>
+                        <span class="badge">{{ \App\Models\Document::where('statut', 'en_attente')->count() }}</span>
                 @if(request()->routeIs('scan.index'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -201,7 +202,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Dossiers juridiques</span>
-                <span class="badge">{{ \App\Models\Dossier::where('created_by', Auth::id())->count() }}</span>
+                        <span class="badge">{{ \App\Models\Dossier::where('created_by', Auth::id())->count() }}</span>
                 @if(request()->routeIs('dossiers.*'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -214,7 +215,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Documents à valider</span>
-                <span class="badge">{{ \App\Models\Document::where('statut_document', 'soumis')->count() }}</span>
+                        <span class="badge">{{ \App\Models\Document::where('statut_document', 'soumis')->count() }}</span>
                 @if(request()->routeIs('documents.*'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -230,7 +231,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Suivi dossiers</span>
-                <span class="badge">{{ \App\Models\Dossier::where('created_by', Auth::id())->count() }}</span>
+                        <span class="badge">{{ \App\Models\Dossier::where('created_by', Auth::id())->count() }}</span>
                 @if(request()->routeIs('suivi.*'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -246,7 +247,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Calendrier des séances</span>
-                <span class="badge">{{ \App\Models\Seance::whereHas('dossier', function($q) { $q->where('created_by', Auth::id()); })->count() }}</span>
+                        <span class="badge">{{ \App\Models\Seance::whereHas('dossier', function($q) { $q->where('created_by', Auth::id()); })->count() }}</span>
                 @if(request()->routeIs('calendrier.*'))
                     <span class="nav-indicator"></span>
                 @endif
@@ -259,11 +260,11 @@
                     </svg>
                 </div>
                 <span class="nav-text">Honoraires</span>
-                <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+                        <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
                 @if(request()->routeIs('honoraires.*'))
                     <span class="nav-indicator"></span>
                 @endif
-            </a>
+                    </a>
         @endif
 
         <!-- =================================================== -->
@@ -287,14 +288,13 @@
                 </svg>
             </div>
             <span class="nav-text">Notifications</span>
-            @if($notificationsCount > 0)
-                <span class="badge notification-badge">{{ $notificationsCount }}</span>
-            @endif
+                    @if($notificationsCount > 0)
+                        <span class="badge notification-badge">{{ $notificationsCount }}</span>
+                    @endif
             @if(request()->routeIs('notifications.*'))
                 <span class="nav-indicator"></span>
             @endif
-        </a>
-
+                </a>
 
         <!-- =================================================== -->
         <!-- MENU COMMUN (Paramètres & Aide) -->
@@ -303,7 +303,7 @@
             <span class="section-icon"></span>
             <span>SYSTÈME</span>
         </div>
-        
+
         <a href="{{ route('system.settings') }}" class="nav-item {{ request()->routeIs('system.settings') ? 'active' : '' }}">
             <div class="nav-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -317,7 +317,7 @@
                 <span class="nav-indicator"></span>
             @endif
         </a>
-        
+
         <a href="{{ route('system.help') }}" class="nav-item {{ request()->routeIs('system.help') ? 'active' : '' }}">
             <div class="nav-icon">
                 <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
@@ -325,7 +325,7 @@
                     <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
                     <line x1="12" y1="17" x2="12.01" y2="17"/>
                 </svg>
-            </div>
+    </div>
             <span class="nav-text">Aide & Support</span>
             @if(request()->routeIs('system.help'))
                 <span class="nav-indicator"></span>
@@ -337,15 +337,15 @@
     <!-- BOUTON DE DÉCONNEXION AMÉLIORÉ -->
     <!-- =================================================== -->
     <div class="sidebar-footer">
-        <div class="user-status">
-            <div class="status-dot {{ $userRole === 'admin' ? 'online' : 'away' }}"></div>
-            <span class="status-text">{{ $userRole === 'admin' ? 'Mode Admin' : ucfirst($userRole) }}</span>
-        </div>
+                <div class="user-status">
+                    <div class="status-dot {{ $userRole === 'admin' ? 'online' : 'away' }}"></div>
+                    <span class="status-text">{{ $userRole === 'admin' ? 'Mode Admin' : ucfirst($userRole) }}</span>
+                </div>
         
         <!-- Lien de déconnexion -->
         <form id="logout-form" action="{{ route('logout') }}" method="POST" style="display: none;">
-            @csrf
-        </form>
+                    @csrf
+                </form>
         
         <a href="#" class="logout-btn" onclick="event.preventDefault(); document.getElementById('logout-form').submit();">
             <div class="nav-icon">
@@ -354,7 +354,7 @@
                     <polyline points="16 17 21 12 16 7"/>
                     <line x1="21" y1="12" x2="9" y2="12"/>
                 </svg>
-            </div>
+                </div>
             <span class="nav-text">Déconnexion</span>
         </a>
         
@@ -365,7 +365,7 @@
 </aside>
 
 <style>
-    /* Styles du sidebar (inchangés) */
+    /* Styles du sidebar */
     .sidebar {
         width: 280px;
         background: linear-gradient(135deg, #1e3a6e 0%, #152c52 100%);
@@ -407,7 +407,7 @@
         justify-content: center;
         align-items: center;
     }
-
+    
     .sidebar-logo img {
         max-width: 120px;
         width: auto;
@@ -510,15 +510,9 @@
     }
     
     @keyframes pulse {
-        0% {
-            transform: scale(1);
-        }
-        50% {
-            transform: scale(1.1);
-        }
-        100% {
-            transform: scale(1);
-        }
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
     }
     
     .nav-indicator {
@@ -598,7 +592,59 @@
         margin-top: 15px;
     }
     
+    /* =================================================== */
+    /* RESPONSIVE */
+    /* =================================================== */
+    
+    /* Bouton toggle burger (visible uniquement sur mobile) */
+    .sidebar-toggle {
+        position: fixed;
+        top: 20px;
+        left: 20px;
+        z-index: 1100;
+        background: linear-gradient(135deg, #1e3a6e 0%, #152c52 100%);
+        border: none;
+        border-radius: 12px;
+        width: 48px;
+        height: 48px;
+        cursor: pointer;
+        display: none;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        transition: all 0.3s ease;
+    }
+    
+    .sidebar-toggle:hover {
+        transform: scale(1.05);
+    }
+    
+    .sidebar-toggle svg {
+        width: 24px;
+        height: 24px;
+        stroke: white;
+        stroke-width: 2;
+        fill: none;
+    }
+    
+    /* Overlay pour fermer le menu */
+    .sidebar-overlay {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0,0,0,0.5);
+        z-index: 999;
+        display: none;
+        backdrop-filter: blur(2px);
+    }
+    
     @media (max-width: 768px) {
+        .sidebar-toggle {
+            display: flex;
+        }
+        
         .sidebar {
             transform: translateX(-100%);
         }
@@ -606,5 +652,87 @@
         .sidebar.open {
             transform: translateX(0);
         }
+        
+        .sidebar-overlay.active {
+            display: block;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .sidebar {
+            width: 100%;
+            max-width: 320px;
+        }
     }
 </style>
+
+<!-- Bouton toggle burger -->
+<button class="sidebar-toggle" id="sidebarToggle" aria-label="Menu">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <line x1="3" y1="12" x2="21" y2="12"/>
+        <line x1="3" y1="6" x2="21" y2="6"/>
+        <line x1="3" y1="18" x2="21" y2="18"/>
+    </svg>
+</button>
+
+<!-- Overlay -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<script>
+    (function() {
+        const sidebar = document.getElementById('sidebar');
+        const toggleBtn = document.getElementById('sidebarToggle');
+        const overlay = document.getElementById('sidebarOverlay');
+        
+        function openSidebar() {
+            sidebar.classList.add('open');
+            overlay.classList.add('active');
+            document.body.style.overflow = 'hidden';
+        }
+        
+        function closeSidebar() {
+            sidebar.classList.remove('open');
+            overlay.classList.remove('active');
+            document.body.style.overflow = '';
+        }
+        
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (sidebar.classList.contains('open')) {
+                    closeSidebar();
+                } else {
+                    openSidebar();
+                }
+            });
+        }
+        
+        if (overlay) {
+            overlay.addEventListener('click', closeSidebar);
+        }
+        
+        // Fermer le sidebar lors du clic sur un lien (mobile)
+        const navLinks = document.querySelectorAll('.nav-item');
+        navLinks.forEach(link => {
+            link.addEventListener('click', function() {
+                if (window.innerWidth <= 768) {
+                    closeSidebar();
+                }
+            });
+        });
+        
+        // Réinitialiser lors du redimensionnement
+        window.addEventListener('resize', function() {
+            if (window.innerWidth > 768) {
+                closeSidebar();
+                sidebar.classList.remove('open');
+                document.body.style.overflow = '';
+            }
+        });
+        
+        // Empêcher la fermeture si on clique à l'intérieur
+            sidebar.addEventListener('click', function(e) {
+                e.stopPropagation();
+            });
+    })();
+</script>

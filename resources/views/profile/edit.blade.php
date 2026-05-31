@@ -6,14 +6,16 @@
 @section('content')
 <style>
     /* ============================================
-       PROFIL PAGE STYLES - VERSION MODERNE
+       PROFIL PAGE STYLES - VERSION MODERNE & RESPONSIVE
+       Thème ANP - Bleu institutionnel
     ============================================ */
     
     .profile-container {
         display: grid;
-        grid-template-columns: 1fr 1fr;
+        grid-template-columns: repeat(2, 1fr);
         gap: 25px;
         margin-top: 20px;
+        padding: 0 10px;
     }
     
     /* Cartes communes */
@@ -207,6 +209,7 @@
         margin-bottom: 20px;
         font-size: 0.85rem;
         border-left: 4px solid #10b981;
+        animation: slideDown 0.3s ease;
     }
     
     .error-message {
@@ -251,6 +254,7 @@
         display: flex;
         align-items: center;
         justify-content: center;
+        flex-shrink: 0;
     }
     
     .user-icon svg {
@@ -271,31 +275,164 @@
         font-size: 0.85rem;
         color: #64748b;
         margin: 0;
+        word-break: break-all;
     }
     
-    /* Responsive */
-    @media (max-width: 768px) {
+    /* Grid des boutons */
+    .button-group {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 25px;
+    }
+    
+    /* Informations supplémentaires */
+    .security-info {
+        margin-top: 25px;
+        padding-top: 20px;
+        border-top: 1px solid #e2e8f0;
+    }
+    
+    /* ============================================
+       RESPONSIVE DESIGN
+    ============================================ */
+    
+    /* Tablette (768px - 1024px) */
+    @media (max-width: 1024px) {
         .profile-container {
-            grid-template-columns: 1fr;
             gap: 20px;
+            padding: 0 15px;
         }
         
         .card-body {
             padding: 20px;
         }
         
+        .user-icon {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .user-icon svg {
+            width: 35px;
+            height: 35px;
+        }
+        
+        .user-welcome h4 {
+            font-size: 1.1rem;
+        }
+    }
+    
+    /* Mobile (moins de 768px) */
+    @media (max-width: 768px) {
+        .profile-container {
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 0 15px;
+        }
+        
+        .card-header {
+            padding: 15px 20px;
+        }
+        
+        .card-header h3 {
+            font-size: 1rem;
+        }
+        
+        .card-body {
+            padding: 20px;
+        }
+        
+        /* En-tête utilisateur en colonne sur mobile */
         .user-info-header {
             flex-direction: column;
             text-align: center;
             gap: 15px;
         }
+        
+        .user-icon {
+            width: 70px;
+            height: 70px;
+            margin: 0 auto;
+        }
+        
+        .user-welcome h4 {
+            font-size: 1.1rem;
+        }
+        
+        /* Badge rôle centré */
+        .role-badge-large {
+            justify-content: center;
+        }
+        
+        /* Boutons en colonne sur très petit écran */
+        .button-group {
+            grid-template-columns: 1fr;
+            gap: 10px;
+        }
+        
+        /* Champs de formulaire */
+        .form-control {
+            padding: 10px 12px;
+            font-size: 0.85rem;
+        }
+        
+        .form-group label {
+            font-size: 0.8rem;
+        }
     }
     
-    /* Animation */
+    /* Très petit mobile (moins de 480px) */
+    @media (max-width: 480px) {
+        .card-body {
+            padding: 15px;
+        }
+        
+        .user-icon {
+            width: 60px;
+            height: 60px;
+        }
+        
+        .user-icon svg {
+            width: 30px;
+            height: 30px;
+        }
+        
+        .user-welcome h4 {
+            font-size: 1rem;
+        }
+        
+        .user-welcome p {
+            font-size: 0.75rem;
+        }
+        
+        .btn-save, .btn-cancel, .btn-change-password {
+            padding: 10px 16px;
+            font-size: 0.8rem;
+        }
+        
+        .role-badge-large {
+            padding: 6px 14px;
+            font-size: 0.7rem;
+        }
+    }
+    
+    /* Animations */
     @keyframes fadeIn {
         from {
             opacity: 0;
             transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    @keyframes slideDown {
+        from {
+            opacity: 0;
+            transform: translateY(-20px);
         }
         to {
             opacity: 1;
@@ -363,8 +500,6 @@
                     @error('phone') <span class="error-message">{{ $message }}</span> @enderror
                 </div>
                 
-        
-                
                 <!-- Badge rôle -->
                 @php
                     $roleLabels = [
@@ -375,13 +510,13 @@
                     $role = $roleLabels[Auth::user()->role] ?? ['label' => ucfirst(Auth::user()->role), 'color' => '#f1f5f9', 'text' => '#475569'];
                 @endphp
                 <div class="role-badge-large" style="background: {{ $role['color'] }}; color: {{ $role['text'] }};">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke="currentColor">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2Z"/>
                     </svg>
                     <span>{{ $role['label'] }}</span>
                 </div>
                 
-                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 25px;">
+                <div class="button-group">
                     <button type="submit" class="btn-save">Enregistrer</button>
                     <button type="reset" class="btn-cancel" onclick="resetForm()">Annuler</button>
                 </div>
@@ -430,9 +565,7 @@
             </form>
             
             <!-- Informations supplémentaires de sécurité -->
-            <div style="margin-top: 25px; padding-top: 20px; border-top: 1px solid #e2e8f0;">
-        
-                
+            <div class="security-info">
                 <div class="info-field">
                     <div class="info-label">
                         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
@@ -443,7 +576,7 @@
                         Compte créé le
                     </div>
                     <div class="info-value">
-                        <span>{{ \Carbon\Carbon::parse(Auth::user()->created_at)->format('d/m/Y') }}</span>
+                        <span>{{ \Carbon\Carbon::parse(Auth::user()->created_at)->translatedFormat('d F Y') }}</span>
                     </div>
                 </div>
             </div>
@@ -454,13 +587,25 @@
 <script>
     function resetForm() {
         const form = document.getElementById('profileForm');
-        const inputs = form.querySelectorAll('input');
+        const inputs = form.querySelectorAll('input[name="name"], input[name="email"], input[name="phone"]');
         inputs.forEach(input => {
             if (input.name === 'name') input.value = '{{ Auth::user()->name }}';
             if (input.name === 'email') input.value = '{{ Auth::user()->email }}';
             if (input.name === 'phone') input.value = '{{ Auth::user()->phone ?? '' }}';
-            if (input.name === 'department') input.value = '{{ Auth::user()->department ?? '' }}';
         });
     }
+    
+    // Auto-fermeture des messages de succès après 5 secondes
+    document.addEventListener('DOMContentLoaded', function() {
+        const alertSuccess = document.querySelector('.alert-success');
+        if (alertSuccess) {
+            setTimeout(() => {
+                alertSuccess.style.opacity = '0';
+                setTimeout(() => {
+                    if (alertSuccess.parentNode) alertSuccess.remove();
+                }, 300);
+            }, 5000);
+        }
+    });
 </script>
 @endsection
