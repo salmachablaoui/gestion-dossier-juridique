@@ -4,7 +4,98 @@
 @section('page-title', 'Gestion des dossiers')
 
 @section('content')
+@vite('resources/css/dossiers.css')
+
+<!-- Ajouter FontAwesome pour les icônes -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+<div class="stats-cards">
+    <div class="stat-card"><h3>Total dossiers</h3><div class="number">{{ $stats['total'] }}</div></div>
+    <div class="stat-card"><h3>En cours</h3><div class="number">{{ $stats['encours'] }}</div></div>
+    <div class="stat-card"><h3>Suspendus</h3><div class="number">{{ $stats['suspendus'] }}</div></div>
+    <div class="stat-card"><h3>Clotures</h3><div class="number">{{ $stats['clotures'] }}</div></div>
+</div>
+
+<div class="dossiers-container">
+    <div class="section-header">
+        <div class="section-title">
+            <div class="section-icon">📁</div>
+            <div>
+                <h2>Liste des dossiers juridiques</h2>
+                <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
+            </div>
+        </div>
+        
+        @if(in_array(Auth::user()->role, ['juriste', 'admin']))
+        <a href="{{ route('dossiers.create') }}" class="btn-add">
+            <i class="fas fa-plus"></i> Nouveau dossier
+        </a>
+        @endif
+    </div>
+    
+    <table class="dossiers-table">
+        <thead>
+            <tr>
+                <th>N° Dossier</th>
+                <th>Affaire</th>
+                <th>Avocat</th>
+                <th>Enjeu financier</th>
+                <th>Stade</th>
+                <th>Statut</th>
+                <th>Date creation</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            @forelse($dossiers as $dossier)
+            @php
+                $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
+                $stadeType = $stadeActuel ? $stadeActuel->type : null;
+                $canModify = (Auth::user()->role === 'admin') || (Auth::user()->role === 'juriste' && $dossier->created_by === Auth::id());
+            @endphp
+            <tr>
+                <td data-label="N° Dossier"><div class="numero-dossier">{{ $dossier->numero_dossier }}</div></td>
+                <td data-label="Affaire">{{ $dossier->affaire }}</td>
+                <td data-label="Avocat">{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecte' }}</td>
+                <td data-label="Enjeu financier">{{ $dossier->enjeu_financier ?: '-' }}</td>
+                <td data-label="Stade">
+                    <x-badges.status-badge type="stade" :value="$stadeType" />
+                </td>
+                <td data-label="Statut">
+                    <x-badges.status-badge type="statut" :value="$dossier->statut" />
+                </td>
+                <td data-label="Date creation">{{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}</td>
+                <td data-label="Actions">
+                    <x-buttons.action-buttons 
+                        :viewRoute="route('dossiers.show', $dossier->id)"
+                        :editRoute="route('dossiers.edit', $dossier->id)"
+                        :deleteRoute="route('dossiers.destroy', $dossier->id)"
+                        :showEdit="$canModify"
+                        :showDelete="Auth::user()->role === 'admin' || (Auth::user()->role === 'juriste' && $dossier->created_by === Auth::id())"
+                        :canModify="$canModify"
+                    />
+                </td>
+            </tr>
+            @empty
+            <tr>
+                <td colspan="8" class="empty-row">
+                    <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                    Aucun dossier trouve
+                </td>
+            </tr>
+            @endforelse
+        </tbody>
+    </table>
+    
+    @if($dossiers->hasPages())
+    <div class="pagination">
+        {{ $dossiers->links() }}
+    </div>
+    @endif
+</div>
+
 <style>
+    /* Stats cards */
     .stats-cards {
         display: grid;
         grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
@@ -14,7 +105,7 @@
     
     .stat-card {
         background: white;
-        border-radius: 12px;
+        border-radius: 16px;
         padding: 20px;
         text-align: center;
         box-shadow: 0 1px 3px rgba(0,0,0,0.05);
@@ -35,6 +126,7 @@
         color: #1e3a6e;
     }
     
+    /* Container principal */
     .dossiers-container {
         background: white;
         border-radius: 16px;
@@ -78,6 +170,8 @@
         font-weight: 600;
         color: #1e293b;
         margin: 0;
+        padding: 0;
+        line-height: 1.4;
     }
     
     .section-badge {
@@ -87,6 +181,8 @@
         border-radius: 20px;
         font-size: 0.7rem;
         margin-left: 10px;
+        display: inline-block;
+        vertical-align: middle;
     }
     
     .btn-add {
@@ -112,7 +208,7 @@
         color: white;
     }
     
-    /* Table responsive */
+    /* Table */
     .dossiers-table {
         width: 100%;
         min-width: 800px;
@@ -120,8 +216,8 @@
     }
     
     .dossiers-table th {
-        text-align: left;
-        padding: 14px 16px;
+        text-align: center;
+        padding: 14px 8px;
         background: #f8fafc;
         color: #475569;
         font-size: 0.7rem;
@@ -133,116 +229,49 @@
     }
     
     .dossiers-table td {
-        padding: 14px 16px;
+        padding: 14px 8px;
         color: #334155;
         font-size: 0.85rem;
         border-bottom: 1px solid #f1f5f9;
         vertical-align: middle;
-        word-break: break-word;
+    }
+    
+    .dossiers-table td:first-child,
+    .dossiers-table th:first-child {
+        text-align: center;
+    }
+    
+    .dossiers-table td:last-child,
+    .dossiers-table th:last-child {
+        text-align: center;
+    }
+    
+    .dossiers-table td:nth-child(5),
+    .dossiers-table th:nth-child(5),
+    .dossiers-table td:nth-child(6),
+    .dossiers-table th:nth-child(6) {
+        text-align: center;
     }
     
     .dossiers-table tr:hover {
         background: #f8fafc;
     }
     
-    /* Badges */
-    .statut-badge {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
+    .numero-dossier {
         font-weight: 600;
-        display: inline-block;
+        color: #1e3a6e;
         white-space: nowrap;
-    }
-    
-    .statut-encours {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .statut-suspendu {
-        background: #fef3c7;
-        color: #92400e;
-    }
-    
-    .statut-cloture {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .stade-badge {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
         display: inline-block;
-        white-space: nowrap;
     }
     
-    .stade-premiere {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .stade-appel {
-        background: #fef3c7;
-        color: #92400e;
-    }
-    
-    .stade-cassation {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .stade-indefini {
-        background: #e2e8f0;
-        color: #475569;
-    }
-    
-    /* Actions buttons */
-    .action-buttons {
-        display: flex;
-        gap: 6px;
-        flex-wrap: wrap;
-    }
-    
-    .btn-view, .btn-edit, .btn-delete {
-        padding: 5px 10px;
-        border-radius: 6px;
-        font-size: 0.7rem;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        border: none;
-        text-decoration: none;
+    .badge,
+    .status-badge,
+    .stade-badge,
+    .badge-stade,
+    .badge-statut {
         display: inline-block;
-        white-space: nowrap;
-    }
-    
-    .btn-view {
-        background: #e0f2fe;
-        color: #0369a1;
-    }
-    
-    .btn-view:hover {
-        background: #bae6fd;
-    }
-    
-    .btn-edit {
-        background: #e2e8f0;
-        color: #475569;
-    }
-    
-    .btn-edit:hover {
-        background: #cbd5e1;
-    }
-    
-    .btn-delete {
-        background: #fee2e2;
-        color: #dc2626;
-    }
-    
-    .btn-delete:hover {
-        background: #fecaca;
+        text-align: center;
+        margin: 0 auto;
     }
     
     .empty-row {
@@ -258,31 +287,7 @@
         border-top: 1px solid #e2e8f0;
     }
     
-    .enjeu-value {
-        max-width: 130px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    
-    .numero-dossier {
-        font-weight: 600;
-        color: #1e3a6e;
-        white-space: nowrap;
-    }
-    
-    .affaire-cell {
-        max-width: 200px;
-        white-space: nowrap;
-        overflow: hidden;
-        text-overflow: ellipsis;
-    }
-    
-    .avocat-cell {
-        white-space: nowrap;
-    }
-    
-    /* Version mobile */
+    /* Responsive */
     @media (max-width: 768px) {
         .stats-cards {
             grid-template-columns: repeat(2, 1fr);
@@ -297,10 +302,6 @@
             font-size: 1.4rem;
         }
         
-        .stat-card h3 {
-            font-size: 0.65rem;
-        }
-        
         .section-header {
             flex-direction: column;
             align-items: flex-start;
@@ -312,187 +313,9 @@
             justify-content: center;
         }
         
-        .section-title {
-            width: 100%;
-        }
-        
-        .dossiers-container {
-            overflow-x: auto;
-        }
-        
         .dossiers-table {
             min-width: 700px;
         }
-        
-        .dossiers-table th,
-        .dossiers-table td {
-            padding: 10px 12px;
-        }
-        
-        .affaire-cell {
-            max-width: 150px;
-        }
-        
-        .action-buttons {
-            flex-direction: column;
-            gap: 4px;
-        }
-        
-        .btn-view, .btn-edit, .btn-delete {
-            text-align: center;
-        }
-    }
-    
-    @media (max-width: 480px) {
-        .stats-cards {
-            grid-template-columns: 1fr 1fr;
-        }
-        
-        .affaire-cell {
-            max-width: 120px;
-        }
-        
-        .enjeu-value {
-            max-width: 80px;
-        }
     }
 </style>
-
-<div class="stats-cards">
-    <div class="stat-card">
-        <h3>Total dossiers</h3>
-        <div class="number">{{ $stats['total'] }}</div>
-    </div>
-    <div class="stat-card">
-        <h3>En cours</h3>
-        <div class="number">{{ $stats['encours'] }}</div>
-    </div>
-    <div class="stat-card">
-        <h3>Suspendus</h3>
-        <div class="number">{{ $stats['suspendus'] }}</div>
-    </div>
-    <div class="stat-card">
-        <h3>Clotures</h3>
-        <div class="number">{{ $stats['clotures'] }}</div>
-    </div>
-</div>
-
-<div class="dossiers-container">
-    <div class="section-header">
-        <div class="section-title">
-            <div class="section-icon">📁</div>
-            <div>
-                <h2>Liste des dossiers juridiques</h2>
-                <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
-            </div>
-        </div>
-        
-        @if(Auth::user()->role === 'juriste' || Auth::user()->role === 'admin')
-        <a href="{{ route('dossiers.create') }}" class="btn-add">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                <line x1="12" y1="5" x2="12" y2="19"/>
-                <line x1="5" y1="12" x2="19" y2="12"/>
-            </svg>
-            Nouveau dossier
-        </a>
-        @endif
-    </div>
-    
-    <table class="dossiers-table">
-        <thead>
-            <tr>
-                <th>N° Dossier</th>
-                <th>Affaire</th>
-                <th>Avocat</th>
-                <th>Enjeu financier</th>
-                <th>Stade</th>
-                <th>Statut</th>
-                <th>Date creation</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($dossiers as $dossier)
-            @php
-                // Recuperer le stade actuel depuis la relation stades (dernier cree)
-                $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
-                $stadeLabel = $stadeActuel ? $stadeActuel->type_label : 'Non defini';
-                
-                // Classe CSS pour le stade
-                $stadeClass = 'stade-indefini';
-                if ($stadeActuel) {
-                    if ($stadeActuel->type === 'premiere_instance') {
-                        $stadeClass = 'stade-premiere';
-                    } elseif ($stadeActuel->type === 'appel') {
-                        $stadeClass = 'stade-appel';
-                    } elseif ($stadeActuel->type === 'cassation') {
-                        $stadeClass = 'stade-cassation';
-                    }
-                }
-                
-                // Verifier si l'utilisateur peut modifier/supprimer ce dossier
-                $canModify = (Auth::user()->role === 'juriste' && $dossier->created_by === Auth::id());
-            @endphp
-            <tr>
-                <td>
-                    <div class="numero-dossier">{{ $dossier->numero_dossier }}</div>
-                </td>
-                <td>
-                    <div class="affaire-cell" title="{{ $dossier->affaire }}">
-                        {{ $dossier->affaire }}
-                    </div>
-                </td>
-                <td>
-                    <div class="avocat-cell">
-                        {{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecte' }}
-                    </div>
-                </td>
-                <td>
-                    <div class="enjeu-value" title="{{ $dossier->enjeu_financier ?? 'Non specifie' }}">
-                        {{ $dossier->enjeu_financier ?: '-' }}
-                    </div>
-                </td>
-                <td>
-                    <span class="stade-badge {{ $stadeClass }}">
-                        {{ $stadeLabel }}
-                    </span>
-                </td>
-                <td>
-                    <span class="statut-badge statut-{{ $dossier->statut }}">
-                        {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Cloture') }}
-                    </span>
-                </td>
-                <td>
-                    {{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}
-                </td>
-                <td class="action-buttons">
-                    <a href="{{ route('dossiers.show', $dossier->id) }}" class="btn-view">Voir</a>
-                    
-                    @if($canModify)
-                        <a href="{{ route('dossiers.edit', $dossier->id) }}" class="btn-edit">Modifier</a>
-                    @endif
-                    
-                    @if($canModify)
-                    <form action="{{ route('dossiers.destroy', $dossier->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Etes-vous sur de vouloir supprimer ce dossier ?')">
-                        @csrf
-                        @method('DELETE')
-                        <button type="submit" class="btn-delete">Supprimer</button>
-                    </form>
-                    @endif
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="8" class="empty-row">Aucun dossier trouve</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-    
-    @if($dossiers->hasPages())
-    <div class="pagination">
-        {{ $dossiers->links() }}
-    </div>
-    @endif
-</div>
 @endsection

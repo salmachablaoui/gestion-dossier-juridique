@@ -64,6 +64,7 @@ Route::middleware(['auth'])->group(function () {
     })->middleware('role:responsable_scan');
     
     // Dossiers
+    Route::get('/dossiers/debug', [DossierController::class, 'debug'])->middleware('auth');
     Route::resource('dossiers', DossierController::class);
 });
 

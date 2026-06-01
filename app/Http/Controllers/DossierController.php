@@ -146,18 +146,49 @@ class DossierController extends Controller
 }
 
     public function destroy($id)
-    {
-        $dossier = Dossier::findOrFail($id);
+{
+    $dossier = Dossier::findOrFail($id);
+    
+    // Permettre à l'admin de supprimer tous les dossiers
+    // Permettre au juriste de supprimer UNIQUEMENT ses propres dossiers
+    if (Auth::user()->role === 'admin') {
+        // Admin peut supprimer n'importe quel dossier
+        $dossier->stades()->delete();
+        $dossier->delete();
         
-        if (Auth::user()->role !== 'admin') {
-            abort(403, 'Seul l\'administrateur peut supprimer des dossiers');
-        }
-        
-        // Supprimer d'abord les stades liés
+        return redirect()->route('dossiers.index')
+            ->with('success', 'Dossier supprimé avec succès');
+    } 
+    elseif (Auth::user()->role === 'juriste' && $dossier->created_by === Auth::id()) {
+        // Juriste peut supprimer uniquement ses propres dossiers
         $dossier->stades()->delete();
         $dossier->delete();
         
         return redirect()->route('dossiers.index')
             ->with('success', 'Dossier supprimé avec succès');
     }
+    
+    abort(403, 'Vous n\'avez pas le droit de supprimer ce dossier');
+}
+
+    public function debug()
+{
+    $user = Auth::user();
+    $dossiers = Dossier::with(['avocat', 'createur', 'stades'])->get();
+    
+    dd([
+        'user_id' => $user->id,
+        'user_role' => $user->role,
+        'total_dossiers' => $dossiers->count(),
+        'dossiers' => $dossiers->map(function($d) {
+            return [
+                'id' => $d->id,
+                'numero_dossier' => $d->numero_dossier,
+                'affaire' => $d->affaire,
+                'created_by' => $d->created_by,
+                'can_view' => ($user->role === 'admin' || $d->created_by === $user->id)
+            ];
+        })
+    ]);
+}
 }

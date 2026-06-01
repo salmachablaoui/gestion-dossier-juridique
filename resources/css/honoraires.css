@@ -1,0 +1,244 @@
+/* ============================================
+   HONORAIRES - STYLES COMPLETS
+   ============================================ */
+
+/* Statistiques */
+.stats-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.stat-card {
+    background: white;
+    border-radius: 16px;
+    padding: 20px;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+}
+
+.stat-card h3 {
+    font-size: 0.75rem;
+    color: #64748b;
+    margin-bottom: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.stat-card .number {
+    font-size: 1.6rem;
+    font-weight: 700;
+    color: #1e3a6e;
+}
+
+.stat-card .sub {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 5px;
+}
+
+/* Container principal */
+.honoraires-container {
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    border: 1px solid #e2e8f0;
+    overflow: hidden;
+}
+
+/* Section header */
+.section-header {
+    padding: 20px 24px;
+    background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
+    border-bottom: 1px solid #e2e8f0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+}
+
+.section-title {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+}
+
+.section-icon {
+    width: 40px;
+    height: 40px;
+    background: rgba(30,58,110,0.1);
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+}
+
+.section-title h2 {
+    font-size: 1.1rem;
+    font-weight: 600;
+    color: #1e293b;
+    margin: 0;
+}
+
+.section-badge {
+    background: #e2e8f0;
+    color: #475569;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    margin-left: 10px;
+    display: inline-block;
+    vertical-align: middle;
+}
+
+/* Table */
+.honoraires-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.honoraires-table th {
+    text-align: center;
+    padding: 14px 12px;
+    background: #f8fafc;
+    color: #475569;
+    font-size: 0.7rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    border-bottom: 2px solid #e2e8f0;
+    white-space: nowrap;
+}
+
+.honoraires-table td {
+    padding: 14px 12px;
+    color: #334155;
+    font-size: 0.85rem;
+    border-bottom: 1px solid #f1f5f9;
+    vertical-align: middle;
+}
+
+.honoraires-table tr:hover {
+    background: #f8fafc;
+}
+
+/* Centrer certaines colonnes */
+.honoraires-table td:nth-child(3),
+.honoraires-table th:nth-child(3),
+.honoraires-table td:nth-child(4),
+.honoraires-table th:nth-child(4),
+.honoraires-table td:nth-child(5),
+.honoraires-table th:nth-child(5),
+.honoraires-table td:nth-child(6),
+.honoraires-table th:nth-child(6),
+.honoraires-table td:nth-child(7),
+.honoraires-table th:nth-child(7),
+.honoraires-table td:last-child,
+.honoraires-table th:last-child {
+    text-align: center;
+}
+
+/* Progress bar */
+.progress-wrapper {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+}
+
+.progress-bar {
+    width: 100px;
+    background: #e2e8f0;
+    border-radius: 10px;
+    height: 6px;
+    overflow: hidden;
+}
+
+.progress-fill {
+    background: #1e3a6e;
+    border-radius: 10px;
+    height: 100%;
+    transition: width 0.3s ease;
+}
+
+.progress-percent {
+    font-size: 0.7rem;
+    color: #64748b;
+    min-width: 35px;
+}
+
+/* Badges paiement via composant */
+.badge-paiement-paye {
+    background: #d1fae5;
+    color: #065f46;
+}
+
+.badge-paiement-partiel {
+    background: #fef3c7;
+    color: #92400e;
+}
+
+.badge-paiement-impaye {
+    background: #fee2e2;
+    color: #991b1b;
+}
+
+/* Empty row */
+.empty-row {
+    text-align: center;
+    padding: 40px !important;
+    color: #94a3b8;
+}
+
+.empty-row i {
+    font-size: 2rem;
+    display: block;
+    margin-bottom: 10px;
+}
+
+/* Pagination */
+.pagination {
+    padding: 16px 20px;
+    display: flex;
+    justify-content: flex-end;
+    border-top: 1px solid #e2e8f0;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .stats-cards {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    
+    .stat-card {
+        padding: 12px;
+    }
+    
+    .stat-card .number {
+        font-size: 1.2rem;
+    }
+    
+    .section-header {
+        flex-direction: column;
+        align-items: flex-start;
+        padding: 16px;
+    }
+    
+    .honoraires-table {
+        display: block;
+        overflow-x: auto;
+        min-width: 700px;
+    }
+}
+
+@media (max-width: 480px) {
+    .stats-cards {
+        grid-template-columns: 1fr;
+    }
+}
