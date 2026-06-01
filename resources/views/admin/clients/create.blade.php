@@ -3,8 +3,8 @@
 @section('title', 'Nouveau client - Admin')
 
 @section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @vite('resources/css/clients.css')
-
 <div class="form-container">
     <div class="form-header">
         <h2>Nouveau client</h2>
@@ -123,7 +123,6 @@
                     <input type="text" name="telephone_responsable" value="{{ old('telephone_responsable') }}" class="form-control">
                 </div>
             </div>
-            
             <div class="form-group">
                 <label>Email responsable</label>
                 <input type="email" name="email_responsable" value="{{ old('email_responsable') }}" class="form-control">

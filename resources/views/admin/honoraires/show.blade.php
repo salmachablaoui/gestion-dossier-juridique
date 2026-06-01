@@ -4,150 +4,15 @@
 @section('page-title', 'Détails de l\'honoraire')
 
 @section('content')
-<style>
-    .details-container {
-        max-width: 800px;
-        margin: 0 auto;
-    }
-    
-    .details-card {
-        background: white;
-        border-radius: 16px;
-        padding: 24px;
-        margin-bottom: 24px;
-        border: 1px solid #e2e8f0;
-    }
-    
-    .details-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 24px;
-        padding-bottom: 16px;
-        border-bottom: 2px solid #e2e8f0;
-    }
-    
-    .details-header h1 {
-        font-size: 1.2rem;
-        color: #1e293b;
-    }
-    
-    .info-grid {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-        gap: 20px;
-    }
-    
-    .info-field {
-        margin-bottom: 16px;
-    }
-    
-    .info-field label {
-        display: block;
-        font-size: 0.7rem;
-        color: #94a3b8;
-        text-transform: uppercase;
-        margin-bottom: 4px;
-    }
-    
-    .info-field p {
-        font-size: 0.9rem;
-        color: #1e293b;
-        font-weight: 500;
-    }
-    
-    .statut-badge {
-        display: inline-block;
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-    
-    .statut-paye {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .statut-partiel {
-        background: #fef3c7;
-        color: #92400e;
-    }
-    
-    .statut-impaye {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-    
-    .progress-large {
-        background: #e2e8f0;
-        border-radius: 20px;
-        height: 20px;
-        overflow: hidden;
-        margin-top: 10px;
-    }
-    
-    .progress-large-fill {
-        background: linear-gradient(135deg, #1e3a6e, #2952a3);
-        border-radius: 20px;
-        height: 100%;
-        display: flex;
-        align-items: center;
-        justify-content: flex-end;
-        padding-right: 10px;
-        color: white;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-    
-    .tranches-card {
-        background: #f8fafc;
-        border-radius: 12px;
-        padding: 16px;
-        margin-top: 16px;
-    }
-    
-    .tranche-item {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 0;
-        border-bottom: 1px solid #e2e8f0;
-    }
-    
-    .tranche-item:last-child {
-        border-bottom: none;
-    }
-    
-    .btn-back {
-        background: #f1f5f9;
-        color: #475569;
-        padding: 10px 20px;
-        border-radius: 8px;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 8px;
-    }
-    
-    @media (max-width: 640px) {
-        .info-grid {
-            grid-template-columns: 1fr;
-        }
-        
-        .details-header {
-            flex-direction: column;
-            gap: 15px;
-        }
-    }
-</style>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+@vite('resources/css/honoraires.css')
 
 <div class="details-container">
     <div class="details-card">
         <div class="details-header">
             <h1><i class="fas fa-coins"></i> Honoraire - Dossier {{ $honoraire->dossier->numero_dossier }}</h1>
             <a href="{{ route('admin.honoraires.index') }}" class="btn-back">
-                <i class="fas fa-arrow-left"></i> Retour à la liste
+                <i class="fas fa-arrow-left"></i> Retour
             </a>
         </div>
         

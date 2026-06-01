@@ -3,6 +3,7 @@
 @section('title', 'Modifier client - Admin')
 
 @section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @vite('resources/css/clients.css')
 
 <div class="form-container">
@@ -129,7 +130,7 @@
         </div>
         
         <div class="form-actions">
-            <button type="submit" class="btn-save">Mettre a jour</button>
+            <button type="submit" class="btn-save">Mettre à jour</button>
             <a href="{{ route('admin.clients.index') }}" class="btn-cancel">Annuler</a>
         </div>
     </form>

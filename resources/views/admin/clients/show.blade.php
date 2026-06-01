@@ -3,6 +3,7 @@
 @section('title', 'Details client - Admin')
 
 @section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @vite('resources/css/clients.css')
 
 <div class="details-container">
@@ -23,7 +24,11 @@
             </div>
             <div class="info-field">
                 <label>Categorie</label>
-                <p>{!! $client->categorie_badge !!}</p>
+                <p>
+                    <span class="badge {{ $client->categorie_client === 'Administratif' ? 'badge-primary' : ($client->categorie_client === 'Operationnel' ? 'badge-info' : 'badge-secondary') }}">
+                        {{ $client->categorie_client }}
+                    </span>
+                </p>
             </div>
             <div class="info-field">
                 <label>Type client</label>
@@ -63,7 +68,11 @@
             </div>
             <div class="info-field">
                 <label>Statut</label>
-                <p>{!! $client->statut_badge !!}</p>
+                <p>
+                    <span class="badge {{ $client->statut === 'Actif' ? 'badge-success' : ($client->statut === 'Inactif' ? 'badge-danger' : 'badge-warning') }}">
+                        {{ $client->statut }}
+                    </span>
+                </p>
             </div>
             <div class="info-field">
                 <label>Date creation</label>

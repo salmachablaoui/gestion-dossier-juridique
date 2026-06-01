@@ -3,8 +3,8 @@
 @section('title', 'Gestion des clients - Admin')
 
 @section('content')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 @vite('resources/css/clients.css')
-
 <div class="stats-cards">
     <x-cards.stats-card :value="$stats['total']" label="Total clients" />
     <x-cards.stats-card :value="$stats['actifs']" label="Actifs" />
@@ -61,8 +61,13 @@
                 <tr>
                     <td data-label="Reference">{{ $client->reference_client }}</div>
                     <td data-label="Nom client">
-                        <strong>{{ $client->nom_client }}</strong><br>
-                        <small>{{ $client->type_client }}</small>
+                        <div class="user-info">
+                            <div class="user-avatar">{{ substr($client->nom_client, 0, 1) }}</div>
+                            <div>
+                                <div class="user-name">{{ $client->nom_client }}</div>
+                                <div class="user-email">{{ $client->type_client }}</div>
+                            </div>
+                        </div>
                     </div>
                     <td data-label="Port">{{ $client->port->nom ?? '-' }}</div>
                     <td data-label="Categorie">
@@ -90,7 +95,7 @@
                 @empty
                 <tr>
                     <td colspan="7" class="empty-row">
-                        <i class="fas fa-users" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
+                        <i class="fas fa-users"></i>
                         Aucun client trouvé
                     </div>
                 </tr>
@@ -105,163 +110,4 @@
     </div>
     @endif
 </div>
-
-<style>
-    .clients-container {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #e2e8f0;
-        overflow: hidden;
-    }
-    
-    .section-header {
-        padding: 20px 24px;
-        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 16px;
-    }
-    
-    .section-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-    
-    .section-icon {
-        width: 40px;
-        height: 40px;
-        background: rgba(30,58,110,0.1);
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-    }
-    
-    .section-title h2 {
-        font-size: 1.1rem;
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0;
-    }
-    
-    .section-badge {
-        background: #e2e8f0;
-        color: #475569;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        margin-left: 10px;
-        display: inline-block;
-    }
-    
-    .table-responsive {
-        overflow-x: auto;
-    }
-    
-    .clients-table {
-        width: 100%;
-        border-collapse: collapse;
-        min-width: 800px;
-    }
-    
-    .clients-table th {
-        text-align: left;
-        padding: 14px 12px;
-        background: #f8fafc;
-        color: #475569;
-        font-size: 0.7rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 2px solid #e2e8f0;
-    }
-    
-    .clients-table td {
-        padding: 14px 12px;
-        color: #334155;
-        font-size: 0.85rem;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: middle;
-    }
-    
-    .clients-table tr:hover {
-        background: #f8fafc;
-    }
-    
-    /* Centrer la colonne Actions */
-    .clients-table td:last-child,
-    .clients-table th:last-child {
-        text-align: center;
-    }
-    
-    .badge {
-        display: inline-block;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-    }
-    
-    .badge-success {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .badge-danger {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-    
-    .badge-warning {
-        background: #fef3c7;
-        color: #92400e;
-    }
-    
-    .badge-primary {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .badge-info {
-        background: #e0f2fe;
-        color: #0369a1;
-    }
-    
-    .badge-secondary {
-        background: #e2e8f0;
-        color: #475569;
-    }
-    
-    .empty-row {
-        text-align: center;
-        padding: 40px !important;
-        color: #94a3b8;
-    }
-    
-    .pagination {
-        padding: 16px 20px;
-        display: flex;
-        justify-content: flex-end;
-        border-top: 1px solid #e2e8f0;
-    }
-    
-    @media (max-width: 768px) {
-        .section-header {
-            flex-direction: column;
-            align-items: flex-start;
-            padding: 16px;
-        }
-        
-        .clients-table {
-            min-width: 700px;
-        }
-    }
-</style>
 @endsection

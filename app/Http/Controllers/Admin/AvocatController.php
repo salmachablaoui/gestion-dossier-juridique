@@ -14,6 +14,11 @@ class AvocatController extends Controller
         return view('admin.avocats.index', compact('avocats'));
     }
 
+    public function create()
+    {
+        return view('admin.avocats.create');
+    }
+
     public function store(Request $request)
     {
         $validated = $request->validate([

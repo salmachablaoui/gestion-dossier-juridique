@@ -153,16 +153,16 @@
     background: #e2e8f0;
 }
 
-/* ==================== TABLEAU ==================== */
-.dossiers-container {
+/* ==================== CONTAINER PRINCIPAL ==================== */
+.clients-container {
     background: white;
     border-radius: 16px;
     box-shadow: 0 1px 3px rgba(0,0,0,0.05);
     border: 1px solid #e2e8f0;
-    overflow-x: auto;
-    overflow-y: hidden;
+    overflow: hidden;
 }
 
+/* Section header */
 .section-header {
     padding: 20px 24px;
     background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
@@ -235,16 +235,20 @@
     color: white;
 }
 
-/* Table */
-.dossiers-table {
-    width: 100%;
-    min-width: 800px;
-    border-collapse: collapse;
+/* ==================== TABLEAU ==================== */
+.table-responsive {
+    overflow-x: auto;
 }
 
-.dossiers-table th {
-    text-align: center;
-    padding: 14px 8px;
+.clients-table {
+    width: 100%;
+    border-collapse: collapse;
+    min-width: 800px;
+}
+
+.clients-table th {
+    text-align: left;
+    padding: 14px 12px;
     background: #f8fafc;
     color: #475569;
     font-size: 0.7rem;
@@ -252,33 +256,55 @@
     text-transform: uppercase;
     letter-spacing: 0.5px;
     border-bottom: 2px solid #e2e8f0;
-    white-space: nowrap;
 }
 
-.dossiers-table td {
-    padding: 14px 8px;
+.clients-table td {
+    padding: 14px 12px;
     color: #334155;
     font-size: 0.85rem;
     border-bottom: 1px solid #f1f5f9;
     vertical-align: middle;
 }
 
-.dossiers-table tr:hover {
+.clients-table tr:hover {
     background: #f8fafc;
 }
 
-/* Centrer les colonnes spécifiques */
-.dossiers-table td:last-child,
-.dossiers-table th:last-child {
+/* Centrer la colonne Actions */
+.clients-table td:last-child,
+.clients-table th:last-child {
     text-align: center;
 }
 
-/* Numero/Nom client */
-.numero-dossier {
+/* Styles pour les informations utilisateur/client */
+.user-info {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.user-avatar {
+    width: 38px;
+    height: 38px;
+    background: linear-gradient(135deg, #1e3a6e, #2952a3);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
     font-weight: 600;
-    color: #1e3a6e;
-    white-space: nowrap;
-    display: inline-block;
+    font-size: 0.9rem;
+}
+
+.user-name {
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.user-email {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    margin-top: 2px;
 }
 
 /* Empty row */
@@ -406,6 +432,7 @@ textarea.form-control {
 }
 
 .form-section {
+    grid-column: span 2;
     margin-top: 20px;
     margin-bottom: 20px;
     padding-bottom: 10px;
@@ -500,6 +527,8 @@ textarea.form-control {
     margin-bottom: 24px;
     padding-bottom: 16px;
     border-bottom: 2px solid #e2e8f0;
+    flex-wrap: wrap;
+    gap: 16px;
 }
 
 .details-header h1 {
@@ -719,7 +748,7 @@ textarea.form-control {
         padding: 16px;
     }
     
-    .dossiers-table {
+    .clients-table {
         min-width: 700px;
     }
     
