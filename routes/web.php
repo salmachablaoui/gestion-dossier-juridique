@@ -18,6 +18,7 @@ use App\Http\Controllers\SystemController;
 use App\Http\Controllers\Admin\HonoraireController as AdminHonoraireController;
 use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\NotificationController;
+use App\Http\Controllers\Admin\ClientController;
 
 
 // Routes publiques
@@ -86,6 +87,8 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     Route::get('/honoraires', [AdminHonoraireController::class, 'index'])->name('honoraires.index');
     Route::get('/honoraires/{id}', [AdminHonoraireController::class, 'show'])->name('honoraires.show');
     
+    Route::resource('clients', ClientController::class);
+
 });
 
 // Routes Suivi des dossiers

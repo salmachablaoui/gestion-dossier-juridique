@@ -66,6 +66,20 @@
                         @endif
                     </a>
 
+
+                     <a href="{{ route('admin.clients.index') }}" class="nav-item {{ request()->routeIs('admin.clients.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M12 2L15 8.5L22 9.5L17 14L18.5 21L12 17.5L5.5 21L7 14L2 9.5L9 8.5L12 2z"/>
+        </svg>
+    </div>
+    <span class="nav-text">Gestion des clients</span>
+    <span class="badge">{{ \App\Models\Client::count() }}</span>
+    @if(request()->routeIs('admin.clients.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
+
             <a href="{{ route('admin.avocats.index') }}" class="nav-item {{ request()->routeIs('admin.avocats.*') ? 'active' : '' }}">
                 <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
