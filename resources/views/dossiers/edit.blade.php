@@ -19,7 +19,7 @@
         <div class="form-body">
             <div class="row">
                 <div class="form-group">
-                    <label>Numero de dossier <span class="required">*</span></label>
+                    <label>Numéro de dossier <span class="required">*</span></label>
                     <input type="text" name="numero_dossier" class="form-control @error('numero_dossier') is-invalid @enderror" value="{{ old('numero_dossier', $dossier->numero_dossier) }}" required>
                     @error('numero_dossier')<small class="error-text">{{ $message }}</small>@enderror
                 </div>
@@ -48,10 +48,10 @@
                 <div class="form-group">
                     <label>Avocat</label>
                     <select name="avocat_id" class="form-control @error('avocat_id') is-invalid @enderror">
-                        <option value="">Selectionner un avocat</option>
+                        <option value="">Sélectionner un avocat</option>
                         @foreach($avocats as $avocat)
                             <option value="{{ $avocat->id }}" {{ old('avocat_id', $dossier->avocat_id) == $avocat->id ? 'selected' : '' }}>
-                                {{ $avocat->prenom }} {{ $avocat->nom }} - {{ $avocat->specialite ?? 'Generaliste' }}
+                                {{ $avocat->prenom }} {{ $avocat->nom }} - {{ $avocat->specialite ?? 'Généraliste' }}
                             </option>
                         @endforeach
                     </select>
@@ -67,47 +67,52 @@
             <div class="form-group">
                 <label>Type de partie adverse <span class="required">*</span></label>
                 <select name="partie_adverse_type" id="partieAdverseType" class="form-control" required>
-                    <option value="client_existant" {{ $dossier->partie_adverse_type == 'client_existant' ? 'selected' : '' }}>Selectionner un client existant</option>
-                    <option value="nouveau" {{ $dossier->partie_adverse_type == 'nouveau' ? 'selected' : '' }}>Ajouter une nouvelle partie adverse</option>
-                    <option value="autre" {{ $dossier->partie_adverse_type == 'autre' ? 'selected' : '' }}>Autre</option>
+                    <option value="client_existant" {{ ($dossier->partie_adverse_type == 'client_existant' || $dossier->partie_adverse_id) ? 'selected' : '' }}>Client existant (dans la base)</option>
+                    <option value="externe" {{ ($dossier->partie_adverse_type == 'externe' || $dossier->partie_adverse_type == 'nouveau' || $dossier->partie_adverse_nom || $dossier->partie_adverse_infos) ? 'selected' : '' }}>Partie externe (saisie manuelle)</option>
                 </select>
             </div>
             
+            <!-- Client existant avec filtre par port -->
             <div id="clientExistantDiv" class="form-group" style="display: none;">
-                <label>Selectionner un client</label>
-                <select name="partie_adverse_id" class="form-control">
+                <label>Port <span class="required">*</span></label>
+                <select id="portFilter" class="form-control">
+                    <option value="">Tous les ports</option>
+                    @foreach($ports ?? [] as $port)
+                        <option value="{{ $port->id }}">{{ $port->nom }}</option>
+                    @endforeach
+                </select>
+                
+                <label style="margin-top: 15px;">Sélectionner un client <span class="required">*</span></label>
+                <select name="partie_adverse_id" id="clientSelect" class="form-control">
                     <option value="">Choisir un client...</option>
                     @foreach($clients ?? [] as $client)
-                        <option value="{{ $client->id }}" {{ old('partie_adverse_id', $dossier->partie_adverse_id) == $client->id ? 'selected' : '' }}>
-                            {{ $client->nom_client }} ({{ $client->port->nom ?? 'Sans port' }})
+                        <option value="{{ $client->id }}" data-port="{{ $client->port_id }}" {{ old('partie_adverse_id', $dossier->partie_adverse_id) == $client->id ? 'selected' : '' }}>
+                            {{ $client->nom_client }} @if($client->port) ({{ $client->port->nom }}) @endif
                         </option>
                     @endforeach
                 </select>
+                <div class="help-text">Sélectionnez d'abord un port pour filtrer les clients</div>
             </div>
             
-            <div id="nouveauDiv" class="form-group" style="display: none;">
-                <label>Nom de la partie adverse</label>
-                <input type="text" name="partie_adverse_nom" class="form-control" value="{{ old('partie_adverse_nom', $dossier->partie_adverse_nom) }}" placeholder="Nom complet">
-            </div>
-            
-            <div id="autreDiv" class="form-group" style="display: none;">
-                <label>Informations partie adverse</label>
-                <textarea name="partie_adverse_infos" class="form-control" rows="2" placeholder="Decrivez la partie adverse...">{{ old('partie_adverse_infos', $dossier->partie_adverse_infos) }}</textarea>
-                <input type="hidden" name="partie_adverse_nom" value="Partie adverse externe">
+            <!-- Partie externe -->
+            <div id="externeDiv" class="form-group" style="display: none;">
+                <label>Nom / Informations de la partie adverse <span class="required">*</span></label>
+                <input type="text" name="partie_adverse_nom" class="form-control" value="{{ old('partie_adverse_nom', $dossier->partie_adverse_nom) }}" placeholder="Ex: Société X, Administration des Douanes, M. Dupont...">
+                <textarea name="partie_adverse_infos" class="form-control" rows="2" placeholder="Informations complémentaires (adresse, contact...)" style="margin-top: 10px;">{{ old('partie_adverse_infos', $dossier->partie_adverse_infos) }}</textarea>
+                <div class="help-text">Saisissez le nom et éventuellement des informations complémentaires</div>
             </div>
             
             <div class="row">
                 <div class="form-group">
-                    <label>Date de creation <span class="required">*</span></label>
+                    <label>Date de création <span class="required">*</span></label>
                     <input type="date" name="date_creation" class="form-control @error('date_creation') is-invalid @enderror" value="{{ old('date_creation', $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('Y-m-d') : $dossier->date_creation) }}" required>
                     @error('date_creation')<small class="error-text">{{ $message }}</small>@enderror
                 </div>
                 
                 <div class="form-group">
-                    <label>Date de cloture</label>
-                    <input type="date" name="date_cloture" class="form-control" value="{{ $dossier->date_cloture ? (\Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d')) : '' }}" disabled>
-                    <input type="hidden" name="date_cloture" value="{{ $dossier->date_cloture ? (\Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d')) : '' }}">
-                    <div class="help-text">La date de cloture est automatique</div>
+                    <label>Date de clôture</label>
+                    <input type="date" name="date_cloture" class="form-control" value="{{ $dossier->date_cloture ? (\Carbon\Carbon::parse($dossier->date_cloture)->format('Y-m-d')) : '' }}">
+                    <div class="help-text">Laissez vide si le dossier est encore en cours</div>
                     @error('date_cloture')<small class="error-text">{{ $message }}</small>@enderror
                 </div>
             </div>
@@ -121,36 +126,81 @@
         
         <div class="form-actions">
             <a href="{{ route('dossiers.index') }}" class="btn-cancel">Annuler</a>
-            <button type="submit" class="btn-save">Mettre a jour</button>
+            <button type="submit" class="btn-save">Mettre à jour</button>
         </div>
     </form>
 </div>
 
 <script>
-    const typeSelect = document.getElementById('partieAdverseType');
-    const clientDiv = document.getElementById('clientExistantDiv');
-    const nouveauDiv = document.getElementById('nouveauDiv');
-    const autreDiv = document.getElementById('autreDiv');
-    
-    function togglePartieAdverse() {
-        clientDiv.style.display = 'none';
-        nouveauDiv.style.display = 'none';
-        autreDiv.style.display = 'none';
+    document.addEventListener('DOMContentLoaded', function() {
+        const typeSelect = document.getElementById('partieAdverseType');
+        const clientDiv = document.getElementById('clientExistantDiv');
+        const externeDiv = document.getElementById('externeDiv');
+        const portFilter = document.getElementById('portFilter');
+        const clientSelect = document.getElementById('clientSelect');
         
-        switch(typeSelect.value) {
-            case 'client_existant':
+        // Stocker toutes les options clients
+        const allClientOptions = Array.from(clientSelect.options);
+        
+        // Sauvegarder la valeur sélectionnée actuelle
+        const currentSelectedClientId = clientSelect.value;
+        
+        function togglePartieAdverse() {
+            if (typeSelect.value === 'client_existant') {
                 clientDiv.style.display = 'block';
-                break;
-            case 'nouveau':
-                nouveauDiv.style.display = 'block';
-                break;
-            case 'autre':
-                autreDiv.style.display = 'block';
-                break;
+                externeDiv.style.display = 'none';
+                // Restaurer le filtre
+                filterClientsByPort();
+            } else {
+                clientDiv.style.display = 'none';
+                externeDiv.style.display = 'block';
+            }
         }
-    }
-    
-    typeSelect.addEventListener('change', togglePartieAdverse);
-    togglePartieAdverse();
+        
+        function filterClientsByPort() {
+            const selectedPortId = portFilter.value;
+            
+            // Vider le select
+            clientSelect.innerHTML = '<option value="">Choisir un client...</option>';
+            
+            // Filtrer et ajouter les options
+            allClientOptions.forEach(option => {
+                if (option.value === '') return;
+                
+                const clientPortId = option.getAttribute('data-port');
+                
+                if (selectedPortId === '' || clientPortId === selectedPortId) {
+                    const newOption = document.createElement('option');
+                    newOption.value = option.value;
+                    newOption.textContent = option.textContent;
+                    newOption.setAttribute('data-port', clientPortId);
+                    
+                    if (option.value === currentSelectedClientId) {
+                        newOption.selected = true;
+                    }
+                    
+                    clientSelect.appendChild(newOption);
+                }
+            });
+        }
+        
+        function setPortFromSelectedClient() {
+            // Trouver le client sélectionné
+            const selectedOption = allClientOptions.find(opt => opt.value === currentSelectedClientId);
+            if (selectedOption && selectedOption.getAttribute('data-port')) {
+                const clientPortId = selectedOption.getAttribute('data-port');
+                if (clientPortId && portFilter.querySelector(`option[value="${clientPortId}"]`)) {
+                    portFilter.value = clientPortId;
+                }
+            }
+        }
+        
+        typeSelect.addEventListener('change', togglePartieAdverse);
+        portFilter.addEventListener('change', filterClientsByPort);
+        
+        setPortFromSelectedClient();
+        togglePartieAdverse();
+        filterClientsByPort();
+    });
 </script>
 @endsection

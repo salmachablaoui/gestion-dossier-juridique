@@ -85,7 +85,7 @@
     
     .historique-table th {
         text-align: left;
-        padding: 14px 20px;
+        padding: 14px 16px;
         background: #f8fafc;
         color: #475569;
         font-size: 0.7rem;
@@ -96,7 +96,7 @@
     }
     
     .historique-table td {
-        padding: 14px 20px;
+        padding: 14px 16px;
         color: #334155;
         font-size: 0.8rem;
         border-bottom: 1px solid #f1f5f9;
@@ -138,8 +138,8 @@
     }
     
     .badge-soumis {
-        background: #fef3c7;
-        color: #92400e;
+        background: #dbeafe;
+        color: #1e40af;
         padding: 4px 12px;
         border-radius: 20px;
         font-size: 0.7rem;
@@ -214,44 +214,69 @@
     
     .action-group {
         display: flex;
-        flex-direction: column;
-        gap: 5px;
-        align-items: flex-start;
+        flex-direction: row;
+        gap: 8px;
+        align-items: center;
+        flex-wrap: wrap;
     }
     
     .file-input {
         display: none;
     }
     
-    @media (min-width: 769px) {
-        .action-group {
-            flex-direction: row;
-            gap: 8px;
-        }
+    .dossier-cell {
+        max-width: 180px;
+    }
+    
+    .dossier-cell strong {
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .dossier-cell small {
+        font-size: 0.7rem;
+        display: block;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+    
+    .partie-adverse-cell {
+        max-width: 180px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
     }
     
     @media (max-width: 768px) {
         .historique-table {
-            min-width: 700px;
+            min-width: 800px;
+        }
+        
+        .action-group {
+            flex-direction: column;
+            align-items: flex-start;
         }
     }
 </style>
 
 <div class="stats-cards">
     <div class="stat-card">
-        <h3>Total documents</h3>
+        <h3><i class="fas fa-folder-open"></i> Total documents</h3>
         <div class="number">{{ $stats['total'] ?? 0 }}</div>
     </div>
     <div class="stat-card">
-        <h3>Documents soumis</h3>
+        <h3><i class="fas fa-clock"></i> En attente</h3>
         <div class="number">{{ $stats['soumis'] ?? 0 }}</div>
     </div>
     <div class="stat-card">
-        <h3>Documents valides</h3>
+        <h3><i class="fas fa-check-circle"></i> Validés</h3>
         <div class="number">{{ $stats['valides'] ?? 0 }}</div>
     </div>
     <div class="stat-card">
-        <h3>Documents rejetes</h3>
+        <h3><i class="fas fa-times-circle"></i> Rejetés</h3>
         <div class="number">{{ $stats['rejetes'] ?? 0 }}</div>
     </div>
 </div>
@@ -259,9 +284,12 @@
 <div class="historique-container">
     <div class="section-header">
         <div class="section-title">
-            <div class="section-icon"></div>
+            <div class="section-icon">
+                <i class="fas fa-history"></i>
+            </div>
             <div>
                 <h2>Historique des scans</h2>
+                <span class="section-badge">{{ $documents->total() }} document(s)</span>
             </div>
         </div>
     </div>
@@ -269,51 +297,73 @@
     <table class="historique-table">
         <thead>
             <tr>
-                <th>Dossier</th>
-                <th>Type de document</th>
-                <th>Description</th>
-                <th>Scanne par</th>
-                <th>Date de scan</th>
-                <th>Pages</th>
-                <th>Statut</th>
-                <th>Actions</th>
+                <th style="width: 15%">Dossier</th>
+                <th style="width: 15%">Partie adverse</th>
+                <th style="width: 12%">Type</th>
+                <th style="width: 15%">Description</th>
+                <th style="width: 10%">Date scan</th>
+                <th style="width: 8%">Pages</th>
+                <th style="width: 15%">Statut</th>
+                <th style="width: 10%">Actions</th>
             </tr>
         </thead>
         <tbody>
             @forelse($documents as $document)
             @php
                 $dossier = $document->dossier;
+                
+                // Partie adverse
+                $partieAdverseText = '';
+                if ($dossier->partie_adverse_id && $dossier->partieAdverse) {
+                    $partieAdverseText = $dossier->partieAdverse->nom_client;
+                } elseif ($dossier->partie_adverse_nom && !empty($dossier->partie_adverse_nom)) {
+                    $partieAdverseText = $dossier->partie_adverse_nom;
+                } elseif ($dossier->partie_adverse_infos && !empty($dossier->partie_adverse_infos)) {
+                    $partieAdverseText = $dossier->partie_adverse_infos;
+                } else {
+                    $partieAdverseText = 'Non spécifié';
+                }
             @endphp
             <tr>
-                <td>
-                    <strong>{{ $dossier->numero_dossier ?? 'N/A' }}</strong><br>
-                    <small>{{ Str::limit($dossier->affaire ?? 'N/A', 30) }}</small>
-                </td>
-                <td>{{ $document->type_label }}</td>
-                <td>{{ Str::limit($document->description, 40) ?? '-' }}</td>
-                <td>{{ $document->scanneur->name ?? '-' }}</td>
-                <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y H:i') : '-' }}</td>
-                <td>{{ $document->nombre_pages ?? '-' }}</td>
+                <td class="dossier-cell" title="{{ $dossier->numero_dossier ?? 'N/A' }} - {{ $dossier->affaire ?? 'N/A' }}">
+                    <strong>{{ $dossier->numero_dossier ?? 'N/A' }}</strong>
+                    <small>{{ Str::limit($dossier->affaire ?? 'N/A', 25) }}</small>
+                </div>
+                <td class="partie-adverse-cell" title="{{ $partieAdverseText }}">
+                    {{ Str::limit($partieAdverseText, 30) }}
+                </div>
+                <td>{{ $document->type_label }}</div>
+                <td>{{ Str::limit($document->description, 35) ?? '-' }}</div>
+                <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y H:i') : '-' }}</div>
+                <td>{{ $document->nombre_pages ?? '-' }}</div>
                 <td class="statut-cell">
                     @if($document->statut_document === 'soumis')
-                        <span class="badge-soumis">En attente</span>
+                        <span class="badge-soumis">
+                            <i class="fas fa-clock"></i> En attente
+                        </span>
                     @elseif($document->statut_document === 'valide')
-                        <span class="badge-valide">Valide</span>
+                        <span class="badge-valide">
+                            <i class="fas fa-check-circle"></i> Validé
+                        </span>
                     @elseif($document->statut_validation === 'rejete')
-                        <span class="badge-rejete">Rejete</span>
-                        @if($document->commentaire_validation)
+                        <span class="badge-rejete">
+                            <i class="fas fa-times-circle"></i> Rejeté
+                        </span>
+                        @if($document->commentaire_validation || $document->motif_rejet)
                             <div class="motif-rejet">
-                                <small>Motif: {{ Str::limit($document->commentaire_validation, 50) }}</small>
+                                <small><i class="fas fa-comment"></i> {{ Str::limit($document->commentaire_validation ?? $document->motif_rejet, 40) }}</small>
                             </div>
                         @endif
                     @else
-                        <span class="badge-scanne">Scanne</span>
+                        <span class="badge-scanne">
+                            <i class="fas fa-scanner"></i> Scanné
+                        </span>
                     @endif
-                </td>
+                </div>
                 <td class="action-group">
                     @if($document->chemin_fichier)
                         <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-view">
-                            Voir
+                            <i class="fas fa-eye"></i> Voir
                         </a>
                     @endif
                     
@@ -321,18 +371,19 @@
                         <form action="{{ route('scan.rescanner', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
                             @csrf
                             <label class="btn-rescanner" style="cursor: pointer;">
-                                Rescanner
+                                <i class="fas fa-redo-alt"></i> Rescanner
                                 <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
                             </label>
                         </form>
                     @endif
-                </td>
+                </div>
             </tr>
             @empty
             <tr>
                 <td colspan="8" class="empty-row">
+                    <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
                     Aucun historique de scan
-                </td>
+                </div>
             </tr>
             @endforelse
         </tbody>
@@ -346,14 +397,14 @@
 </div>
 
 <script>
-    // Auto-submit du formulaire quand un fichier est selectionne
     document.querySelectorAll('.file-input').forEach(input => {
         input.addEventListener('change', function() {
             if (this.files.length > 0) {
                 const form = this.closest('form');
                 const btn = form.querySelector('.btn-rescanner');
                 if (btn) {
-                    btn.innerHTML = 'Upload en cours...';
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload...';
                     btn.style.opacity = '0.7';
                 }
                 form.submit();

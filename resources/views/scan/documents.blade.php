@@ -145,6 +145,11 @@
         color: #065f46;
     }
     
+    .badge-rejete {
+        background: #fee2e2;
+        color: #991b1b;
+    }
+    
     .btn-icon {
         padding: 6px 12px;
         border-radius: 6px;
@@ -172,6 +177,11 @@
         color: white;
     }
     
+    .btn-rescanner {
+        background: #f59e0b;
+        color: white;
+    }
+    
     .file-input {
         display: none;
     }
@@ -187,6 +197,13 @@
         gap: 8px;
         flex-wrap: wrap;
         align-items: center;
+    }
+    
+    .motif-rejet {
+        margin-top: 5px;
+        font-size: 0.65rem;
+        color: #991b1b;
+        max-width: 200px;
     }
     
     @media (max-width: 768px) {
@@ -216,6 +233,19 @@
     <div>
         <h2><i class="fas fa-folder-open"></i> Dossier : {{ $dossier->numero_dossier }}</h2>
         <p><strong>Affaire :</strong> {{ $dossier->affaire }}</p>
+        @php
+            $partieAdverseText = '';
+            if ($dossier->partie_adverse_id && $dossier->partieAdverse) {
+                $partieAdverseText = $dossier->partieAdverse->nom_client;
+            } elseif ($dossier->partie_adverse_nom && !empty($dossier->partie_adverse_nom)) {
+                $partieAdverseText = $dossier->partie_adverse_nom;
+            } elseif ($dossier->partie_adverse_infos && !empty($dossier->partie_adverse_infos)) {
+                $partieAdverseText = $dossier->partie_adverse_infos;
+            } else {
+                $partieAdverseText = 'Non spécifié';
+            }
+        @endphp
+        <p><strong>Partie adverse :</strong> {{ $partieAdverseText }}</p>
         <p><strong>Avocat :</strong> {{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecté' }}</p>
         <p><strong>Créé par :</strong> {{ $dossier->createur->name ?? 'N/A' }}</p>
     </div>
@@ -274,6 +304,7 @@
             <th>Description</th>
             <th>Pages</th>
             <th>Statut</th>
+            <th>Motif rejet</th>
             <th>Date ajout</th>
             <th>Actions</th>
         </tr>
@@ -281,9 +312,9 @@
     <tbody>
         @forelse($dossier->documents as $document)
         <tr>
-            <td>{{ $document->type_label }}</td>
-            <td>{{ $document->description ?? '-' }}</td>
-            <td>{{ $document->nombre_pages ?? '-' }}</td>
+            <td>{{ $document->type_label }}</div>
+            <td>{{ $document->description ?? '-' }}</div>
+            <td>{{ $document->nombre_pages ?? '-' }}</div>
             <td>
                 @if($document->statut_document === 'brouillon')
                     <span class="badge badge-brouillon">
@@ -297,10 +328,29 @@
                     <span class="badge badge-valide">
                         <i class="fas fa-check-circle"></i> Validé
                     </span>
+                @elseif($document->statut_validation === 'rejete')
+                    <span class="badge badge-rejete">
+                        <i class="fas fa-times-circle"></i> Rejeté
+                    </span>
                 @endif
-            </td>
-            <td>{{ $document->created_at->format('d/m/Y H:i') }}</td>
+             </div>
+            <td class="motif-rejet">
+                @if($document->motif_rejet || $document->commentaire_validation)
+                    <small><i class="fas fa-comment"></i> {{ $document->motif_rejet ?? $document->commentaire_validation }}</small>
+                @else
+                    -
+                @endif
+             </div>
+            <td>{{ $document->created_at->format('d/m/Y H:i') }}</div>
             <td class="action-group">
+                <!-- Bouton VOIR (si fichier existe) -->
+                @if($document->chemin_fichier)
+                    <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-icon btn-view">
+                        <i class="fas fa-eye"></i> Voir
+                    </a>
+                @endif
+                
+                <!-- Bouton SCANNER (si document en brouillon) -->
                 @if($document->statut_document === 'brouillon')
                     <form action="{{ route('scan.scanDocument', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
                         @csrf
@@ -309,29 +359,37 @@
                             <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
                         </label>
                     </form>
-                @else
-                    <a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-icon btn-view">
-                        <i class="fas fa-eye"></i> Voir
-                    </a>
                 @endif
                 
-                @if($document->statut_document !== 'valide')
-                <form action="{{ route('scan.deleteDocument', $document->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Supprimer ce document ?')">
-                    @csrf
-                    @method('DELETE')
-                    <button type="submit" class="btn-icon btn-delete">
-                        <i class="fas fa-trash-alt"></i>
-                    </button>
-                </form>
+                <!-- Bouton RESCANNER (si document rejeté) -->
+                @if($document->statut_validation === 'rejete')
+                    <form action="{{ route('scan.rescanner', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                        @csrf
+                        <label class="btn-icon btn-rescanner" style="cursor: pointer;">
+                            <i class="fas fa-redo-alt"></i> Rescanner
+                            <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
+                        </label>
+                    </form>
                 @endif
-            </td>
+                
+                <!-- Bouton SUPPRIMER (sauf pour les documents validés) -->
+                @if($document->statut_document !== 'valide')
+                    <form action="{{ route('scan.deleteDocument', $document->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Supprimer ce document ?')">
+                        @csrf
+                        @method('DELETE')
+                        <button type="submit" class="btn-icon btn-delete">
+                            <i class="fas fa-trash-alt"></i> Supprimer
+                        </button>
+                    </form>
+                @endif
+             </div>
         </tr>
         @empty
         <tr>
-            <td colspan="6" class="empty-state">
+            <td colspan="7" class="empty-state">
                 <i class="fas fa-folder-open" style="font-size: 2rem; display: block; margin-bottom: 10px;"></i>
                 Aucun document pour ce dossier
-            </td>
+             </div>
         </tr>
         @endforelse
     </tbody>
@@ -342,10 +400,11 @@
         input.addEventListener('change', function() {
             if (this.files.length > 0) {
                 const form = this.closest('form');
-                const submitBtn = form.querySelector('button[type="submit"]');
-                if (submitBtn) {
-                    submitBtn.disabled = true;
-                    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload...';
+                const btn = form.querySelector('.btn-upload, .btn-rescanner');
+                if (btn) {
+                    const originalText = btn.innerHTML;
+                    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload...';
+                    btn.style.opacity = '0.7';
                 }
                 form.submit();
             }

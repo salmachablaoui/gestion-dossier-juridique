@@ -12,7 +12,7 @@ class ScanController extends Controller
 {
     public function index()
     {
-        $dossiers = Dossier::with(['documents', 'avocat', 'createur'])
+        $dossiers = Dossier::with(['documents', 'avocat', 'createur', 'partieAdverse'])
             ->orderBy('created_at', 'desc')
             ->paginate(10);
         
@@ -30,7 +30,7 @@ class ScanController extends Controller
     {
         $dossier = Dossier::with(['documents' => function($q) {
             $q->orderBy('created_at', 'desc');
-        }, 'avocat', 'createur'])->findOrFail($dossierId);
+        }, 'avocat', 'createur', 'partieAdverse'])->findOrFail($dossierId);
         
         $typesDocument = [
             'lettre_designation' => 'Lettre de désignation',
@@ -68,7 +68,7 @@ class ScanController extends Controller
             'date_scan' => now()
         ]);
         
-        return redirect()->back()->with('success', 'Document ajoute');
+        return redirect()->back()->with('success', 'Document ajouté avec succès');
     }
     
     public function scanDocument(Request $request, $documentId)
@@ -92,16 +92,18 @@ class ScanController extends Controller
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'statut' => 'scanne',
-            'statut_document' => 'soumis',
+            'statut_document' => 'soumis',  // ← Passe en "soumis" (en attente validation)
             'statut_validation' => 'en_attente',
             'commentaire_validation' => null,
             'motif_rejet' => null,
             'rejecteur_id' => null,
             'date_rejet' => null,
+            'date_validation' => null,
+            'valide_par' => null,
             'date_scan' => now()
         ]);
         
-        return redirect()->back()->with('success', 'Document rescanné et soumis à validation');
+        return redirect()->back()->with('success', 'Document scanné et soumis à validation');
     }
     
     public function deleteDocument($documentId)
@@ -114,12 +116,12 @@ class ScanController extends Controller
         
         $document->delete();
         
-        return redirect()->back()->with('success', 'Document supprime');
+        return redirect()->back()->with('success', 'Document supprimé avec succès');
     }
     
     public function historique()
     {
-        $documents = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur'])
+        $documents = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur', 'dossier.partieAdverse'])
             ->orderBy('created_at', 'desc')
             ->paginate(15);
         
@@ -134,7 +136,7 @@ class ScanController extends Controller
     }
     
     /**
-     * Rescanner un document rejete directement avec upload
+     * Rescanner un document rejeté - Le remet en état "soumis" pour re-validation
      */
     public function rescanner(Request $request, $documentId)
     {
@@ -153,12 +155,13 @@ class ScanController extends Controller
         $filename = time() . '_' . $document->id . '_' . $file->getClientOriginalName();
         $path = $file->storeAs('documents/' . $document->dossier_id, $filename, 'public');
         
+        // Remettre le document en état "soumis" pour que le juriste puisse le re-valider
         $document->update([
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'statut' => 'scanne',
-            'statut_document' => 'soumis',
-            'statut_validation' => 'en_attente',
+            'statut_document' => 'soumis',        // ← Important: redevient "soumis"
+            'statut_validation' => 'en_attente',  // ← En attente de validation
             'commentaire_validation' => null,
             'motif_rejet' => null,
             'rejecteur_id' => null,
@@ -168,6 +171,6 @@ class ScanController extends Controller
             'date_scan' => now()
         ]);
         
-        return redirect()->back()->with('success', 'Document rescanné et soumis à validation');
+        return redirect()->back()->with('success', 'Document rescanné et soumis à nouvelle validation');
     }
 }
