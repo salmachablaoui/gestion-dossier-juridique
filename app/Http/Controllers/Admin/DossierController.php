@@ -14,26 +14,24 @@ class DossierController extends Controller
 {
     public function index(Request $request)
     {
-        $query = Dossier::with(['avocat', 'createur']);
+        $query = Dossier::with(['avocat', 'createur', 'stades', 'partieAdverse']);
         
+        // Filtre par statut
         if ($request->has('statut') && $request->statut != '') {
-            if ($request->statut === 'cloture') {
-                $query->where('statut', 'cloture');
-            } elseif ($request->statut === 'en_cours') {
-                $query->where('statut', 'en_cours');
-            } elseif ($request->statut === 'suspendu') {
-                $query->where('statut', 'suspendu');
-            }
+            $query->where('statut', $request->statut);
         }
         
+        // Filtre par recherche
         if ($request->has('search') && $request->search != '') {
             $search = $request->search;
             $query->where(function($q) use ($search) {
                 $q->where('numero_dossier', 'like', "%{$search}%")
-                  ->orWhere('affaire', 'like', "%{$search}%");
+                  ->orWhere('affaire', 'like', "%{$search}%")
+                  ->orWhere('objet_litige', 'like', "%{$search}%");
             });
         }
         
+        // Filtre par date
         if ($request->has('date_debut') && $request->date_debut != '') {
             $query->whereDate('date_creation', '>=', $request->date_debut);
         }
@@ -43,6 +41,7 @@ class DossierController extends Controller
         
         $dossiers = $query->orderBy('created_at', 'desc')->paginate(15);
         
+        // Statistiques globales
         $stats = [
             'total' => Dossier::count(),
             'en_cours' => Dossier::where('statut', 'en_cours')->count(),
@@ -51,14 +50,21 @@ class DossierController extends Controller
         ];
         
         $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
-        $statutActuel = $request->statut ?? 'tous';
         
-        return view('admin.dossiers.index', compact('dossiers', 'stats', 'avocats', 'statutActuel'));
+        return view('admin.dossiers.index', compact('dossiers', 'stats', 'avocats'));
     }
     
     public function show($id)
     {
-        $dossier = Dossier::with(['avocat', 'createur', 'documents', 'honoraires', 'stades.seances'])->findOrFail($id);
+        $dossier = Dossier::with([
+            'avocat', 
+            'createur', 
+            'documents', 
+            'honoraires', 
+            'stades.seances',
+            'partieAdverse'
+        ])->findOrFail($id);
+        
         return view('admin.dossiers.show', compact('dossier'));
     }
     
@@ -71,11 +77,7 @@ class DossierController extends Controller
         
         // Appliquer les mêmes filtres que l'affichage
         if ($request->has('statut') && $request->statut != '') {
-            if ($request->statut === 'cloture') {
-                $query->where('statut', 'cloture');
-            } elseif ($request->statut === 'en_cours') {
-                $query->where('statut', 'en_cours');
-            }
+            $query->where('statut', $request->statut);
         }
         
         if ($request->has('search') && $request->search != '') {
@@ -91,7 +93,6 @@ class DossierController extends Controller
         // Statistiques pour le rapport
         $stats = [
             'total' => $dossiers->count(),
-            'total_montant' => $dossiers->sum('enjeu_financier'),
             'date_generation' => now()->format('d/m/Y H:i'),
             'filtres' => [
                 'statut' => $request->statut ?? 'Tous',

@@ -13,52 +13,19 @@ class DossierSeeder extends Seeder
     public function run(): void
     {
         $avocats = Avocat::all();
+        
+        // CORRECTION : Utiliser le bon nom de rôle 'juriste' au lieu de 'jurist'
         $adminId = User::where('role', 'admin')->first()->id ?? 1;
-        $juristId = User::where('role', 'jurist')->first()->id ?? 1;
+        $juristeId = User::where('role', 'juriste')->first()->id ?? 1;
+        
+        // Afficher les IDs pour debug
+        $this->command->info("Admin ID: {$adminId}");
+        $this->command->info("Juriste ID: {$juristeId}");
 
         $dossiers = [
-            [
-                'numero_dossier' => 'DOS-2024-0001',
-                'affaire' => 'Litige foncier port de Casablanca',
-                'objet_litige' => 'Conflit relatif à la propriété d\'un terrain de 5000m² dans la zone industrielle du port',
-                'enjeu_financier' => '15 000 000 DH',
-                'statut' => 'en_cours',
-                'avocat_id' => $avocats[0]->id ?? null,
-                'created_by' => $adminId,
-                'date_creation' => Carbon::create(2024, 1, 15),
-                'date_cloture' => null,
-                'motif_cloture' => null,
-                'decision_finale' => null,
-                'notes' => 'Audience prévue en appel. Constitution d\'un nouvel avocat.'
-            ],
-            [
-                'numero_dossier' => 'DOS-2024-0002',
-                'affaire' => 'Contestation marché public',
-                'objet_litige' => 'Contestation des résultats de l\'appel d\'offres pour l\'extension du port',
-                'enjeu_financier' => '45 000 000 DH',
-                'statut' => 'en_cours',
-                'avocat_id' => $avocats[1]->id ?? null,
-                'created_by' => $adminId,
-                'date_creation' => Carbon::create(2024, 2, 10),
-                'date_cloture' => null,
-                'motif_cloture' => null,
-                'decision_finale' => null,
-                'notes' => 'En cours de médiation entre les parties'
-            ],
-            [
-                'numero_dossier' => 'DOS-2024-0003',
-                'affaire' => 'Non-paiement prestations',
-                'objet_litige' => 'Litige commercial concernant le non-paiement de prestations de manutention',
-                'enjeu_financier' => '2 500 000 DH',
-                'statut' => 'suspendu',
-                'avocat_id' => $avocats[2]->id ?? null,
-                'created_by' => $adminId,
-                'date_creation' => Carbon::create(2024, 3, 5),
-                'date_cloture' => null,
-                'motif_cloture' => null,
-                'decision_finale' => null,
-                'notes' => 'Procédure suspendue suite à demande de conciliation'
-            ],
+        
+            
+            // DOSSIERS CRÉÉS PAR LE JURISTE (3 dossiers)
             [
                 'numero_dossier' => 'DOS-2024-0004',
                 'affaire' => 'Accident du travail',
@@ -66,26 +33,16 @@ class DossierSeeder extends Seeder
                 'enjeu_financier' => '850 000 DH',
                 'statut' => 'cloture',
                 'avocat_id' => $avocats[3]->id ?? null,
-                'created_by' => $juristId,
+                'created_by' => $juristeId,  // ← ICI : créé par le JURISTE
                 'date_creation' => Carbon::create(2024, 1, 20),
                 'date_cloture' => Carbon::create(2024, 5, 15),
                 'motif_cloture' => 'Transaction à l\'amiable',
                 'decision_finale' => 'Indemnisation accordée à l\'agent',
-                'notes' => 'Dossier clôturé suite à accord transactionnel'
-            ],
-            [
-                'numero_dossier' => 'DOS-2024-0005',
-                'affaire' => 'Litige douanier',
-                'objet_litige' => 'Contestation des droits de douane sur marchandises importées',
-                'enjeu_financier' => '3 200 000 DH',
-                'statut' => 'en_cours',
-                'avocat_id' => $avocats[4]->id ?? null,
-                'created_by' => $adminId,
-                'date_creation' => Carbon::create(2024, 4, 12),
-                'date_cloture' => null,
-                'motif_cloture' => null,
-                'decision_finale' => null,
-                'notes' => 'En attente de décision du tribunal administratif'
+                'notes' => 'Dossier clôturé suite à accord transactionnel',
+                // Partie adverse : Client existant
+                'partie_adverse_id' => 3,
+                'partie_adverse_nom' => null,
+                'partie_adverse_infos' => null,
             ],
             [
                 'numero_dossier' => 'DOS-2024-0006',
@@ -94,19 +51,47 @@ class DossierSeeder extends Seeder
                 'enjeu_financier' => '1 200 000 DH',
                 'statut' => 'en_cours',
                 'avocat_id' => $avocats[0]->id ?? null,
-                'created_by' => $juristId,
+                'created_by' => $juristeId,  // ← ICI : créé par le JURISTE
                 'date_creation' => Carbon::create(2024, 5, 8),
                 'date_cloture' => null,
                 'motif_cloture' => null,
                 'decision_finale' => null,
-                'notes' => 'Expertise judiciaire en cours'
-            ]
+                'notes' => 'Expertise judiciaire en cours',
+                // Partie adverse : Nouveau client
+                'partie_adverse_id' => null,
+                'partie_adverse_nom' => 'M. Rachid El Mansouri',
+                'partie_adverse_infos' => null,
+            ],
+            [
+                'numero_dossier' => 'DOS-2024-0007',
+                'affaire' => 'Retard de paiement fournisseur',
+                'objet_litige' => 'Non-respect des délais de paiement par un fournisseur de services',
+                'enjeu_financier' => '4 500 000 DH',
+                'statut' => 'en_cours',
+                'avocat_id' => $avocats[1]->id ?? null,
+                'created_by' => $juristeId,  // ← ICI : créé par le JURISTE
+                'date_creation' => Carbon::create(2024, 6, 2),
+                'date_cloture' => null,
+                'motif_cloture' => null,
+                'decision_finale' => null,
+                'notes' => 'Mise en demeure envoyée. Délai de réponse : 15 jours',
+                // Partie adverse : Partie externe
+                'partie_adverse_id' => null,
+                'partie_adverse_nom' => null,
+                'partie_adverse_infos' => 'Société Marine Logistique SA - Représentée par Me Dupont',
+            ],
         ];
 
         foreach ($dossiers as $dossier) {
             Dossier::create($dossier);
         }
 
-        $this->command->info('✅ 6 dossiers créés avec succès !');
+        $this->command->info('✅ 7 dossiers créés avec succès !');
+        $this->command->info('   - Dossiers JURISTE : 3');
+        $this->command->info('');
+        $this->command->info('📊 Types de partie adverse :');
+        $this->command->info('   - Client existant : DOS-2024-0001, DOS-2024-0003, DOS-2024-0004');
+        $this->command->info('   - Nouveau client : DOS-2024-0002, DOS-2024-0006');
+        $this->command->info('   - Partie externe : DOS-2024-0005, DOS-2024-0007');
     }
 }

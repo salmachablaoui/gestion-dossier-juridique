@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Facades\Auth;
 
 class Dossier extends Model
 {
@@ -14,23 +15,27 @@ class Dossier extends Model
         'affaire',
         'objet_litige',
         'enjeu_financier',
-        // 'stade', // SUPPRIMÉ
-        'statut',
+                'statut',
         'avocat_id',
         'created_by',
         'date_creation',
         'date_cloture',
         'motif_cloture',
         'decision_finale',
-        'notes'
+        'notes',
+        'partie_adverse_id',
+        'partie_adverse_nom',
+        'partie_adverse_type',
+        'partie_adverse_infos',
     ];
 
     protected $casts = [
-        'enjeu_financier' => 'string', // Changé de decimal à string
+        'enjeu_financier' => 'string',
         'date_creation' => 'date',
-        'date_cloture' => 'date'
+        'date_cloture' => 'date',
     ];
 
+// Relations
     public function avocat()
     {
         return $this->belongsTo(Avocat::class);
@@ -61,14 +66,29 @@ class Dossier extends Model
         return $this->hasMany(Document::class);
     }
 
-    // Accesseur pour formater l'enjeu financier (optionnel maintenant car texte)
+    public function partieAdverse()
+    {
+        return $this->belongsTo(Client::class, 'partie_adverse_id');
+    }
+
+    // Accesseurs
+    public function getPartieAdverseLabelAttribute()
+    {
+        if ($this->partie_adverse_id && $this->partieAdverse) {
+            return $this->partieAdverse->nom_client;
+        }
+        if ($this->partie_adverse_nom) {
+            return $this->partie_adverse_nom . ' (Nouveau)';
+        }
+        return 'Non renseigné';
+    }
+
     public function getEnjeuFormateAttribute()
     {
-        // Si c'est un nombre, le formater, sinon retourner le texte
-        if (is_numeric($this->enjeu_financier)) {
+                if (is_numeric($this->enjeu_financier)) {
             return number_format($this->enjeu_financier, 2) . ' DH';
         }
-        return $this->enjeu_financier;
+        return $this->enjeu_financier ?: '-';
     }
 
     public function getStatutBadgeAttribute()
@@ -81,19 +101,44 @@ class Dossier extends Model
         return $badges[$this->statut] ?? '';
     }
 
-    // MÉTHODE getStadeLabelAttribute SUPPRIMÉE car le champ n'existe plus
-    // Le stade vient maintenant de la relation stades()
-    
-    // Nouvel accesseur pour récupérer le stade actuel depuis la relation
-    public function getStadeActuelAttribute()
+        public function getStadeActuelAttribute()
     {
-        $stadeActuel = $this->stades()->where('est_actuel', true)->first();
+        $stadeActuel = $this->stades()->where('statut', 'en_cours')->first();
         if ($stadeActuel) {
-            return $stadeActuel->nom;
+            return $stadeActuel->type_label;
         }
-        
-        // Fallback: prendre le dernier stade créé
-        $dernierStade = $this->stades()->latest()->first();
-        return $dernierStade ? $dernierStade->nom : 'Non défini';
+                $dernierStade = $this->stades()->latest()->first();
+        return $dernierStade ? $dernierStade->type_label : 'Non défini';
     }
+
+    // Méthodes de permissions
+public function canBeModifiedBy($user)
+{
+    return $user->role === 'admin' || ($user->role === 'juriste' && $this->created_by === $user->id);
+}
+
+public function canBeDeletedBy($user)
+    {
+        return $user->role === 'admin' || ($user->role === 'juriste' && $this->created_by === $user->id);
+    }
+
+    public function canBeViewedBy($user)
+{
+    if ($user->role === 'admin') return true;
+        if ($user->role === 'juriste') return $this->created_by === $user->id;
+        if ($user->role === 'resposcan') return true;
+        return false;
+    }
+    
+    // Scopes
+    public function scopeVisibleByUser($query, $user)
+    {
+        if ($user->role === 'admin') {
+        return $query;
+        }
+        if ($user->role === 'juriste') {
+            return $query->where('created_by', $user->id);
+    }
+    return $query;
+}
 }

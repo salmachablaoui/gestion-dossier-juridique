@@ -5,6 +5,7 @@
 
 @section('content')
 @vite('resources/css/dossiers.css')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <div class="form-container">
     <div class="form-header">
@@ -38,7 +39,7 @@
             <div class="row">
                 <div class="form-group">
                     <label>Enjeu financier</label>
-                    <input type="text" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier') }}" placeholder="Ex: 500 000 DH, A determiner, Non specifie...">
+                    <input type="text" name="enjeu_financier" class="form-control @error('enjeu_financier') is-invalid @enderror" value="{{ old('enjeu_financier') }}" placeholder="Ex: 500 000 DH, A determiner...">
                     <div class="help-text">Vous pouvez saisir un montant ou du texte</div>
                     @error('enjeu_financier')<small class="error-text">{{ $message }}</small>@enderror
                 </div>
@@ -55,6 +56,41 @@
                     </select>
                     @error('avocat_id')<small class="error-text">{{ $message }}</small>@enderror
                 </div>
+            </div>
+            
+            <!-- SECTION PARTIE ADVERSE -->
+            <div class="form-section">
+                <h3><i class="fas fa-gavel"></i> Partie adverse</h3>
+            </div>
+            
+            <div class="form-group">
+                <label>Type de partie adverse <span class="required">*</span></label>
+                <select name="partie_adverse_type" id="partieAdverseType" class="form-control" required>
+                    <option value="client_existant">Selectionner un client existant</option>
+                    <option value="nouveau">Ajouter une nouvelle partie adverse</option>
+                    <option value="autre">Autre</option>
+                </select>
+            </div>
+            
+            <div id="clientExistantDiv" class="form-group" style="display: none;">
+                <label>Selectionner un client</label>
+                <select name="partie_adverse_id" class="form-control">
+                    <option value="">Choisir un client...</option>
+                    @foreach($clients ?? [] as $client)
+                        <option value="{{ $client->id }}">{{ $client->nom_client }} ({{ $client->port->nom ?? 'Sans port' }})</option>
+                    @endforeach
+                </select>
+            </div>
+            
+            <div id="nouveauDiv" class="form-group" style="display: none;">
+                <label>Nom de la partie adverse</label>
+                <input type="text" name="partie_adverse_nom" class="form-control" placeholder="Nom complet">
+            </div>
+            
+            <div id="autreDiv" class="form-group" style="display: none;">
+                <label>Informations partie adverse</label>
+                <textarea name="partie_adverse_infos" class="form-control" rows="2" placeholder="Decrivez la partie adverse..."></textarea>
+                <input type="hidden" name="partie_adverse_nom" value="Partie adverse externe">
             </div>
             
             <div class="row">
@@ -80,4 +116,32 @@
         </div>
     </form>
 </div>
+
+<script>
+    const typeSelect = document.getElementById('partieAdverseType');
+    const clientDiv = document.getElementById('clientExistantDiv');
+    const nouveauDiv = document.getElementById('nouveauDiv');
+    const autreDiv = document.getElementById('autreDiv');
+    
+    function togglePartieAdverse() {
+        clientDiv.style.display = 'none';
+        nouveauDiv.style.display = 'none';
+        autreDiv.style.display = 'none';
+        
+        switch(typeSelect.value) {
+            case 'client_existant':
+                clientDiv.style.display = 'block';
+                break;
+            case 'nouveau':
+                nouveauDiv.style.display = 'block';
+                break;
+            case 'autre':
+                autreDiv.style.display = 'block';
+                break;
+        }
+    }
+    
+    typeSelect.addEventListener('change', togglePartieAdverse);
+    togglePartieAdverse();
+</script>
 @endsection

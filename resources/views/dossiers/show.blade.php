@@ -5,6 +5,8 @@
 
 @section('content')
 @vite('resources/css/dossiers.css')
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 <div class="details-container">
     <div class="details-card">
         <div class="details-header">
@@ -18,17 +20,24 @@
             <div class="info-field"><label>Objet du litige</label><p>{{ $dossier->objet_litige }}</p></div>
             <div class="info-field"><label>Enjeu financier</label><p>{{ $dossier->enjeu_financier ?? 'Non specifie' }}</p></div>
             <div class="info-field"><label>Avocat</label><p>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecte' }}</p></div>
+            <div class="info-field"><label>Partie adverse</label><p>{{ $dossier->partie_adverse_label }}</p></div>
             <div class="info-field">
                 <label>Stade actuel</label>
                 <p>
                     @php $stadeActuel = $dossier->stades->sortByDesc('created_at')->first(); @endphp
-                    <x-badges.status-badge type="stade" :value="$stadeActuel ? $stadeActuel->type : null" />
-                    @if($stadeActuel && $stadeActuel->date_debut)
-                    <small style="color: #64748b; margin-left: 8px;">depuis {{ \Carbon\Carbon::parse($stadeActuel->date_debut)->format('d/m/Y') }}</small>
+                    @if($stadeActuel)
+                        <span class="badge stade-{{ $stadeActuel->type }}">
+                            {{ $stadeActuel->type_label }}
+                        </span>
+                        @if($stadeActuel->date_debut)
+                        <small style="color: #64748b; margin-left: 8px;">depuis {{ \Carbon\Carbon::parse($stadeActuel->date_debut)->format('d/m/Y') }}</small>
+                        @endif
+                    @else
+                        <span class="badge stade-indefini">Non défini</span>
                     @endif
                 </p>
             </div>
-            <div class="info-field"><label>Statut</label><p><x-badges.status-badge type="statut" :value="$dossier->statut" /></p></div>
+            <div class="info-field"><label>Statut</label><p><span class="badge statut-{{ $dossier->statut }}">{{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Cloturé') }}</span></p></div>
             <div class="info-field"><label>Date de creation</label><p>{{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}</p></div>
             @if($dossier->date_cloture)<div class="info-field"><label>Date de cloture</label><p>{{ \Carbon\Carbon::parse($dossier->date_cloture)->format('d/m/Y') }}</p></div>@endif
             @if($dossier->notes)<div class="info-field" style="grid-column: span 2;"><label>Notes</label><p>{{ $dossier->notes }}</p></div>@endif
@@ -90,17 +99,25 @@
                     <td>{{ $document->type_label }}</td>
                     <td>{{ $document->description ?? '-' }}</td>
                     <td>{{ $document->nombre_pages ?? '-' }}</td>
-                    <td><x-badges.status-badge type="document" :value="$document->statut_document ?? $document->statut ?? 'soumis'" /></td>
+                    <td>
+                        @if($document->statut_document === 'valide')
+                            <span class="badge badge-validated">Valide</span>
+                        @elseif($document->statut_document === 'soumis')
+                            <span class="badge badge-pending">En attente</span>
+                        @else
+                            <span class="badge badge-scanned">Scanne</span>
+                        @endif
+                    </div>
                     <td>{{ $document->scanneur->name ?? '-' }}</td>
                     <td>{{ $document->date_scan ? $document->date_scan->format('d/m/Y') : '-' }}</td>
                     <td>
                         @if($document->chemin_fichier)<a href="{{ Storage::url($document->chemin_fichier) }}" target="_blank" class="btn-view">Voir</a>@endif
-                        @if(($document->statut_document === 'soumis' || $document->statut === 'soumis') && Auth::user()->role === 'juriste')
+                        @if(($document->statut_document === 'soumis') && Auth::user()->role === 'juriste')
                             <button class="btn-validate" onclick="validerDocument({{ $document->id }})">Valider</button>
                             <button class="btn-reject" onclick="ouvrirModalRejet({{ $document->id }})">Rejeter</button>
                         @endif
                         @if($document->commentaire_validation || $document->motif_rejet)<div style="font-size: 0.7rem; color: #ef4444; margin-top: 5px;"><strong>Motif:</strong> {{ $document->commentaire_validation ?? $document->motif_rejet }}</div>@endif
-                    </td>
+                    </div>
                 </tr>
                 @endforeach
             </tbody>
