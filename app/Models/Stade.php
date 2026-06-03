@@ -15,12 +15,13 @@ class Stade extends Model
         'statut',
         'date_debut',
         'date_fin',
-        'observations'
+        'observations',
+        'ordre'
     ];
 
     protected $casts = [
         'date_debut' => 'date',
-        'date_fin' => 'date'
+        'date_fin' => 'date',
     ];
 
     public function dossier()
@@ -40,6 +41,36 @@ class Stade extends Model
             'appel' => 'Appel',
             'cassation' => 'Cassation'
         ];
-        return $labels[$this->type] ?? '';
+        return $labels[$this->type] ?? $this->type;
+    }
+
+    public function getStatutLabelAttribute()
+    {
+        $labels = [
+            'en_attente' => 'En attente',
+            'en_cours' => 'En cours',
+            'termine' => 'Terminé'
+        ];
+        return $labels[$this->statut] ?? $this->statut;
+    }
+
+    public function getStatutBadgeAttribute()
+    {
+        $badges = [
+            'en_attente' => '<span class="stade-badge stade-badge-en_attente">En attente</span>',
+            'en_cours' => '<span class="stade-badge stade-badge-en_cours">En cours</span>',
+            'termine' => '<span class="stade-badge stade-badge-termine">Terminé</span>'
+        ];
+        return $badges[$this->statut] ?? '';
+    }
+
+    public function getOrdreValueAttribute()
+    {
+        $order = [
+            'premiere_instance' => 1,
+            'appel' => 2,
+            'cassation' => 3
+        ];
+        return $order[$this->type] ?? 0;
     }
 }

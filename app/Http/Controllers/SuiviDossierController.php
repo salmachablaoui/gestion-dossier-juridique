@@ -10,20 +10,30 @@ use Illuminate\Support\Facades\Auth;
 
 class SuiviDossierController extends Controller
 {
-    public function index()
+    public function index(Request $request)
     {
         $user = Auth::user();
         
-        if ($user->role === 'admin') {
-            $dossiers = Dossier::with(['avocat', 'stades'])->orderBy('created_at', 'desc')->paginate(10);
-        } elseif ($user->role === 'juriste') {
-            $dossiers = Dossier::where('created_by', $user->id)
-                ->with(['avocat', 'stades'])
-                ->orderBy('created_at', 'desc')
-                ->paginate(10);
-        } else {
-            $dossiers = Dossier::with(['avocat', 'stades'])->orderBy('created_at', 'desc')->paginate(10);
+        $query = Dossier::with(['avocat', 'stades']);
+        
+        if ($user->role === 'juriste') {
+            $query->where('created_by', $user->id);
         }
+        
+        // Filtres
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->statut);
+        }
+        
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('numero_dossier', 'like', "%{$search}%")
+                  ->orWhere('affaire', 'like', "%{$search}%");
+            });
+        }
+        
+        $dossiers = $query->orderBy('created_at', 'desc')->paginate(15);
         
         return view('suivi.index', compact('dossiers'));
     }
@@ -32,63 +42,70 @@ class SuiviDossierController extends Controller
     {
         $dossier = Dossier::with(['avocat', 'stades.seances'])->findOrFail($id);
         
-        // Reinitialiser les stades si necessaire
-        $this->initializeStades($dossier);
+        // Initialiser ou mettre à jour les stades
+        $this->initializeOrUpdateStades($dossier);
         $dossier->load(['avocat', 'stades.seances']);
         
-        // Recuperer le stade actuel (le dernier cree)
-        $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
-        
+        // Organiser les stades par type
         $stades = [
             'premiere_instance' => $dossier->stades->where('type', 'premiere_instance')->first(),
             'appel' => $dossier->stades->where('type', 'appel')->first(),
             'cassation' => $dossier->stades->where('type', 'cassation')->first()
         ];
         
+        // Déterminer le stade actuel (le premier non terminé)
+        $stadeActuel = $dossier->stades->where('statut', 'en_cours')->first();
+        if (!$stadeActuel && $dossier->statut !== 'cloture') {
+            $stadeActuel = $dossier->stades->where('statut', 'en_attente')->first();
+        }
+        
         return view('suivi.show', compact('dossier', 'stades', 'stadeActuel'));
     }
     
-    private function initializeStades($dossier)
+    private function initializeOrUpdateStades($dossier)
     {
-        $stadesTypes = ['premiere_instance', 'appel', 'cassation'];
+        $stadesTypes = [
+            'premiere_instance' => ['ordre' => 1, 'label' => 'Première instance'],
+            'appel' => ['ordre' => 2, 'label' => 'Appel'],
+            'cassation' => ['ordre' => 3, 'label' => 'Cassation']
+        ];
         
-        // Recharger la relation stades pour s'assurer d'avoir les donnees a jour
-        $dossier->load('stades');
+        $existingStades = $dossier->stades()->get()->keyBy('type');
         
-        // Recuperer le dernier stade cree pour ce dossier
-        $dernierStade = $dossier->stades->sortByDesc('created_at')->first();
-        
-        // Si aucun stade n'existe, on cree le stade premiere_instance par defaut
-        if (!$dernierStade) {
-            // Creer le stade initial
-            Stade::create([
-                'dossier_id' => $dossier->id,
-                'type' => 'premiere_instance',
-                'statut' => 'en_cours',
-                'date_debut' => $dossier->date_creation ?? now(),
-                'observations' => 'Stade initial - Premiere instance'
-            ]);
-            
-            // Recharger la relation
-            $dossier->load('stades');
-            $dernierStade = $dossier->stades->sortByDesc('created_at')->first();
+        // Déterminer le stade à activer
+        $stadeActif = null;
+        foreach ($stadesTypes as $type => $info) {
+            $stade = $existingStades->get($type);
+            if ($stade && $stade->statut === 'en_cours') {
+                $stadeActif = $type;
+                break;
+            }
+            if (!$stade && !$stadeActif) {
+                $stadeActif = $type;
+                break;
+            }
+            if ($stade && $stade->statut !== 'termine' && !$stadeActif) {
+                $stadeActif = $type;
+                break;
+            }
         }
         
-        $currentStade = $dernierStade ? $dernierStade->type : 'premiere_instance';
-        
-        foreach ($stadesTypes as $type) {
-            $existingStade = $dossier->stades()->where('type', $type)->first();
+        // Créer ou mettre à jour les stades
+        foreach ($stadesTypes as $type => $info) {
+            $existing = $existingStades->get($type);
             
-            if (!$existingStade) {
+            if (!$existing) {
+                // Créer le stade
                 $statut = 'en_attente';
                 $date_debut = null;
                 
-                if ($type === $currentStade) {
+                if ($type === $stadeActif) {
                     $statut = 'en_cours';
                     $date_debut = now();
-                } elseif ($this->isStadePrecedent($type, $currentStade)) {
+                } elseif ($this->isStadePrecedent($type, $stadeActif)) {
                     $statut = 'termine';
-                    $date_debut = now()->subDays(30);
+                    $date_debut = $dossier->date_creation;
+                    $date_fin = now();
                 }
                 
                 Stade::create([
@@ -96,7 +113,9 @@ class SuiviDossierController extends Controller
                     'type' => $type,
                     'statut' => $statut,
                     'date_debut' => $date_debut,
-                    'date_fin' => ($statut === 'termine') ? now() : null
+                    'date_fin' => ($statut === 'termine') ? now() : null,
+                    'observations' => $statut === 'en_cours' ? "Stade {$info['label']} démarré" : null,
+                    'ordre' => $info['ordre']
                 ]);
             }
         }
@@ -115,7 +134,7 @@ class SuiviDossierController extends Controller
 
     public function getSeanceData($seanceId)
     {
-        $seance = Seance::findOrFail($seanceId);
+        $seance = Seance::with('stade')->findOrFail($seanceId);
         return response()->json(['seance' => $seance]);
     }
 
@@ -125,26 +144,30 @@ class SuiviDossierController extends Controller
             'date_seance' => 'required|date',
             'description' => 'required|string',
             'decision' => 'nullable|string',
-            'notes' => 'nullable|string'
+            'notes' => 'nullable|string',
+            'lieu' => 'nullable|string',
+            'heure' => 'nullable|string'
         ]);
         
         $stade = Stade::findOrFail($stadeId);
         
         if ($stade->statut !== 'en_cours') {
-            return redirect()->back()->with('error', 'Ce stade n\'est pas en cours. Vous ne pouvez pas ajouter de seance.');
+            return redirect()->back()->with('error', 'Ce stade n\'est pas en cours.');
         }
         
         Seance::create([
             'stade_id' => $stadeId,
             'dossier_id' => $stade->dossier_id,
             'date_seance' => $request->date_seance,
+            'heure' => $request->heure,
+            'lieu' => $request->lieu,
             'description' => $request->description,
             'decision' => $request->decision,
             'notes' => $request->notes,
             'statut' => 'programmee'
         ]);
         
-        return redirect()->back()->with('success', 'Seance ajoutee avec succes');
+        return redirect()->back()->with('success', 'Séance ajoutée avec succès');
     }
 
     public function updateSeance(Request $request, $seanceId)
@@ -156,18 +179,22 @@ class SuiviDossierController extends Controller
             'description' => 'required|string',
             'decision' => 'nullable|string',
             'notes' => 'nullable|string',
+            'lieu' => 'nullable|string',
+            'heure' => 'nullable|string',
             'statut' => 'required|in:programmee,realisee,reportee'
         ]);
         
         $seance->update([
             'date_seance' => $request->date_seance,
+            'heure' => $request->heure,
+            'lieu' => $request->lieu,
             'description' => $request->description,
             'decision' => $request->decision,
             'notes' => $request->notes,
             'statut' => $request->statut
         ]);
         
-        return redirect()->back()->with('success', 'Seance mise a jour avec succes');
+        return redirect()->back()->with('success', 'Séance mise à jour avec succès');
     }
     
     public function deleteSeance($seanceId)
@@ -175,7 +202,7 @@ class SuiviDossierController extends Controller
         $seance = Seance::findOrFail($seanceId);
         $seance->delete();
         
-        return redirect()->back()->with('success', 'Seance supprimee avec succes');
+        return response()->json(['success' => true]);
     }
     
     public function completeStade($stadeId)
@@ -183,31 +210,28 @@ class SuiviDossierController extends Controller
         $stade = Stade::findOrFail($stadeId);
         $dossier = $stade->dossier;
         
-        // Recharger la relation stades
-        $dossier->load('stades');
-        
-        // Verifier que c'est le stade actuel (le dernier cree)
-        $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
-        
-        if ($stadeActuel->id !== $stade->id) {
-            return response()->json(['success' => false, 'message' => 'Ce n\'est pas le stade actuel'], 400);
+        if ($stade->statut !== 'en_cours') {
+            return response()->json(['success' => false, 'message' => 'Ce stade n\'est pas en cours']);
         }
         
+        // Terminer le stade actuel
         $stade->update([
             'statut' => 'termine',
             'date_fin' => now()
         ]);
         
+        // Passer au stade suivant
         $nextStade = $this->getNextStade($stade->type);
         if ($nextStade) {
             $nextStadeObj = $dossier->stades()->where('type', $nextStade)->first();
-            if ($nextStadeObj) {
+            if ($nextStadeObj && $nextStadeObj->statut === 'en_attente') {
                 $nextStadeObj->update([
                     'statut' => 'en_cours',
                     'date_debut' => now()
                 ]);
             }
         } else {
+            // Si c'était le dernier stade, clôturer le dossier
             $dossier->update([
                 'statut' => 'cloture',
                 'date_cloture' => now()
@@ -224,8 +248,37 @@ class SuiviDossierController extends Controller
             'appel' => 'cassation',
             'cassation' => null
         ];
-        
         return $order[$currentStade] ?? null;
+    }
+
+    public function suspendreDossier(Request $request, $id)
+    {
+        $dossier = Dossier::findOrFail($id);
+        
+        $request->validate([
+            'motif_suspension' => 'required|string'
+        ]);
+        
+        $dossier->update([
+            'statut' => 'suspendu',
+            'notes' => ($dossier->notes ? $dossier->notes . "\n\n" : '') . 
+                       "[SUSPENSION] " . now()->format('d/m/Y H:i') . " - Motif: " . $request->motif_suspension
+        ]);
+        
+        return redirect()->route('suivi.show', $dossier->id)
+            ->with('success', 'Dossier suspendu avec succès');
+    }
+    
+    public function reprendreDossier($id)
+    {
+        $dossier = Dossier::findOrFail($id);
+        
+        $dossier->update([
+            'statut' => 'en_cours'
+        ]);
+        
+        return redirect()->route('suivi.show', $dossier->id)
+            ->with('success', 'Dossier repris avec succès');
     }
 
     public function cloturer(Request $request, $id)
@@ -245,11 +298,9 @@ class SuiviDossierController extends Controller
             'decision_finale' => $request->decision_finale
         ]);
         
-        // Recharger la relation stades
-        $dossier->load('stades');
-        $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
-        
-        if ($stadeActuel && $stadeActuel->statut !== 'termine') {
+        // Terminer le stade actuel s'il existe
+        $stadeActuel = $dossier->stades()->where('statut', 'en_cours')->first();
+        if ($stadeActuel) {
             $stadeActuel->update([
                 'statut' => 'termine',
                 'date_fin' => now()
@@ -257,6 +308,33 @@ class SuiviDossierController extends Controller
         }
         
         return redirect()->route('suivi.show', $dossier->id)
-            ->with('success', 'Dossier cloture avec succes');
+            ->with('success', 'Dossier clôturé avec succès');
+    }
+    
+    public function reouvrir($id)
+    {
+        $dossier = Dossier::findOrFail($id);
+        
+        $dossier->update([
+            'statut' => 'en_cours',
+            'date_cloture' => null,
+            'motif_cloture' => null
+        ]);
+        
+        // Réactiver le dernier stade non terminé
+        $dernierStadeNonTermine = $dossier->stades()
+            ->where('statut', '!=', 'termine')
+            ->orderBy('ordre', 'desc')
+            ->first();
+            
+        if ($dernierStadeNonTermine) {
+            $dernierStadeNonTermine->update([
+                'statut' => 'en_cours',
+                'date_fin' => null
+            ]);
+        }
+        
+        return redirect()->route('suivi.show', $dossier->id)
+            ->with('success', 'Dossier réouvert avec succès');
     }
 }

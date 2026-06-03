@@ -48,10 +48,20 @@ class Seance extends Model
     public function getStatutLabelAttribute()
     {
         $labels = [
-            'programmee' => 'Prévue',
-            'realisee' => 'Tenue',
+            'programmee' => 'Programmée',
+            'realisee' => 'Réalisée',
             'reportee' => 'Reportée'
         ];
-        return $labels[$this->statut] ?? 'Prévue';
+        return $labels[$this->statut] ?? 'Programmée';
+    }
+    
+    public function getStatutBadgeAttribute()
+    {
+        $badges = [
+            'programmee' => '<span class="badge badge-warning">Programmée</span>',
+            'realisee' => '<span class="badge badge-success">Réalisée</span>',
+            'reportee' => '<span class="badge badge-danger">Reportée</span>'
+        ];
+        return $badges[$this->statut] ?? '<span class="badge badge-secondary">Inconnu</span>';
     }
 }

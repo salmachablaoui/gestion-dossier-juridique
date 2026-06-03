@@ -20,13 +20,18 @@ use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ClientController;
 
+/*
+|--------------------------------------------------------------------------
+| Web Routes
+|--------------------------------------------------------------------------
+*/
 
-// Routes publiques
+// ==================== ROUTES PUBLIQUES ====================
 Route::get('/', function () {
     return view('landing');
 })->name('landing');
 
-// Routes d'authentification
+// ==================== ROUTES D'AUTHENTIFICATION ====================
 Route::middleware('guest')->group(function () {
     Route::get('/login', [AuthController::class, 'showLoginForm'])->name('login');
     Route::post('/login', [AuthController::class, 'login'])->name('login.submit');
@@ -40,18 +45,18 @@ Route::middleware('guest')->group(function () {
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout')->middleware('auth');
 
-// Routes protégées (Authentification requise)
+// ==================== ROUTES PROTEGEES (AUTHENTIFICATION REQUISE) ====================
 Route::middleware(['auth'])->group(function () {
     
-    // Dashboard
+    // Dashboard principal
     Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
     
-    // Profil
+    // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
     Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
     
-    // Redirections par rôle
+    // Redirections par rôle (compatibilité)
     Route::get('/admin/dashboard', function () {
         return redirect()->route('dashboard');
     })->middleware('role:admin');
@@ -64,12 +69,12 @@ Route::middleware(['auth'])->group(function () {
         return redirect()->route('dashboard');
     })->middleware('role:responsable_scan');
     
-    // Dossiers
-    Route::get('/dossiers/debug', [DossierController::class, 'debug'])->middleware('auth');
+    // ==================== ROUTES DOSSIERS (Juriste) ====================
+    Route::get('/dossiers/debug', [DossierController::class, 'debug'])->name('dossiers.debug');
     Route::resource('dossiers', DossierController::class);
 });
 
-// Routes Admin (Rôle admin requis)
+// ==================== ROUTES ADMIN (RÔLE ADMIN REQUIS) ====================
 Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->group(function () {
     
     // Gestion des utilisateurs
@@ -77,6 +82,9 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     
     // Gestion des avocats
     Route::resource('avocats', AvocatController::class);
+    
+    // Gestion des clients
+    Route::resource('clients', ClientController::class);
     
     // Gestion des dossiers pour admin
     Route::get('/dossiers', [AdminDossierController::class, 'index'])->name('dossiers.index');
@@ -86,24 +94,30 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Gestion des honoraires pour admin (CONSULTATION UNIQUEMENT)
     Route::get('/honoraires', [AdminHonoraireController::class, 'index'])->name('honoraires.index');
     Route::get('/honoraires/{id}', [AdminHonoraireController::class, 'show'])->name('honoraires.show');
-    
-    Route::resource('clients', ClientController::class);
-
 });
 
-// Routes Suivi des dossiers
+// ==================== ROUTES SUIVI DES DOSSIERS ====================
 Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () {
     Route::get('/', [SuiviDossierController::class, 'index'])->name('index');
     Route::get('/{id}', [SuiviDossierController::class, 'show'])->name('show');
+    
+    // Routes pour les séances
     Route::get('/seances/{seanceId}/data', [SuiviDossierController::class, 'getSeanceData'])->name('seances.data');
     Route::post('/stades/{stadeId}/seances', [SuiviDossierController::class, 'addSeance'])->name('addSeance');
     Route::put('/seances/{seanceId}', [SuiviDossierController::class, 'updateSeance'])->name('updateSeance');
     Route::delete('/seances/{seanceId}', [SuiviDossierController::class, 'deleteSeance'])->name('deleteSeance');
+    
+    // Routes pour les stades
     Route::post('/stades/{stadeId}/complete', [SuiviDossierController::class, 'completeStade'])->name('completeStade');
+    
+    // Routes pour le dossier
+    Route::post('/dossier/{id}/suspendre', [SuiviDossierController::class, 'suspendreDossier'])->name('dossier.suspendre');
+    Route::post('/dossier/{id}/reprendre', [SuiviDossierController::class, 'reprendreDossier'])->name('dossier.reprendre');
     Route::put('/dossier/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])->name('dossier.cloturer');
+    Route::post('/dossier/{id}/reouvrir', [SuiviDossierController::class, 'reouvrir'])->name('dossier.reouvrir');
 });
 
-// Routes Documents (consultation et validation)
+// ==================== ROUTES DOCUMENTS ====================
 Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(function () {
     Route::get('/', [DocumentController::class, 'index'])->name('index');
     Route::get('/{id}', [DocumentController::class, 'show'])->name('show');
@@ -111,7 +125,7 @@ Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(func
     Route::post('/{id}/rejeter', [DocumentController::class, 'rejeter'])->name('rejeter');
 });
 
-// Routes Honoraires
+// ==================== ROUTES HONORAIRES (Juriste) ====================
 Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(function () {
     Route::get('/', [HonoraireController::class, 'index'])->name('index');
     Route::get('/suivi', [HonoraireController::class, 'suivi'])->name('suivi');
@@ -127,20 +141,18 @@ Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(fu
     Route::post('/{id}/payer-tranche-2', [HonoraireController::class, 'payerTranche2'])->name('payer.tranche2');
 });
 
-// Routes Scan (Responsable scan)
-Route::middleware(['auth'])->prefix('scan')->name('scan.')->group(function () {
+// ==================== ROUTES SCAN (Responsable scan) ====================
+Route::middleware(['auth', 'role:responsable_scan'])->prefix('scan')->name('scan.')->group(function () {
     Route::get('/', [ScanController::class, 'index'])->name('index');
     Route::get('/historique', [ScanController::class, 'historique'])->name('historique');
     Route::get('/documents/{dossierId}', [ScanController::class, 'dossierDocuments'])->name('documents');
     Route::post('/documents/{dossierId}/add', [ScanController::class, 'addDocument'])->name('addDocument');
     Route::post('/document/{documentId}/scan', [ScanController::class, 'scanDocument'])->name('scanDocument');
     Route::delete('/document/{documentId}', [ScanController::class, 'deleteDocument'])->name('deleteDocument');
-    
-    // Route pour rescanner un document rejete (POST pour l'upload)
     Route::post('/document/{documentId}/rescanner', [ScanController::class, 'rescanner'])->name('rescanner');
 });
 
-// Routes Système (accessibles à tous les rôles)
+// ==================== ROUTES SYSTEME ====================
 Route::middleware(['auth'])->prefix('system')->name('system.')->group(function () {
     Route::get('/settings', [SystemController::class, 'settings'])->name('settings');
     Route::post('/settings/update', [SystemController::class, 'updateSettings'])->name('settings.update');
@@ -148,13 +160,13 @@ Route::middleware(['auth'])->prefix('system')->name('system.')->group(function (
     Route::post('/help/send', [SystemController::class, 'sendSupportMessage'])->name('help.send');
 });
 
-// Routes Juriste - Calendrier
+// ==================== ROUTES CALENDRIER (Juriste) ====================
 Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendrier.')->group(function () {
     Route::get('/', [CalendrierController::class, 'index'])->name('index');
     Route::get('/seance/{id}', [CalendrierController::class, 'getSeanceDetails'])->name('seance.details');
 });
 
-// Routes pour les notifications (pour tous les utilisateurs connectés)
+// ==================== ROUTES NOTIFICATIONS ====================
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
