@@ -63,7 +63,7 @@
         box-shadow: 0 0 0 3px rgba(30,58,110,0.1);
     }
     
-    .form-control[disabled] {
+    .form-control[disabled], .form-control[readonly] {
         background: #f1f5f9;
         cursor: not-allowed;
     }
@@ -129,7 +129,6 @@
         color: #dc2626;
     }
     
-    /* Section des tranches */
     .tranches-section {
         margin: 24px 0;
     }
@@ -296,7 +295,6 @@
         background: #e2e8f0;
     }
     
-    /* Modal */
     .modal {
         position: fixed;
         top: 0;
@@ -322,11 +320,23 @@
         margin-bottom: 20px;
         padding-bottom: 10px;
         border-bottom: 1px solid #e2e8f0;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
     }
     
     .modal-header h3 {
         font-size: 1.1rem;
         color: #1e293b;
+        margin: 0;
+    }
+    
+    .modal-close {
+        background: none;
+        border: none;
+        font-size: 1.3rem;
+        cursor: pointer;
+        color: #94a3b8;
     }
     
     .modal-footer {
@@ -425,10 +435,13 @@
             <div class="row">
                 <div class="form-group">
                     <label>Dossier <span class="required">*</span></label>
-                    <select name="dossier_id" class="form-control @error('dossier_id') is-invalid @enderror" required>
+                    <select name="dossier_id" id="dossier_id" class="form-control @error('dossier_id') is-invalid @enderror" required>
                         <option value="">Sélectionner un dossier</option>
                         @foreach($dossiers as $dossier)
-                            <option value="{{ $dossier->id }}" {{ old('dossier_id', $honoraire->dossier_id) == $dossier->id ? 'selected' : '' }}>
+                            <option value="{{ $dossier->id }}" 
+                                data-avocat-id="{{ $dossier->avocat_id }}"
+                                data-avocat-nom="{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '' }}"
+                                {{ old('dossier_id', $honoraire->dossier_id) == $dossier->id ? 'selected' : '' }}>
                                 {{ $dossier->numero_dossier }} - {{ Str::limit($dossier->affaire, 50) }}
                             </option>
                         @endforeach
@@ -440,14 +453,8 @@
                 
                 <div class="form-group">
                     <label>Avocat</label>
-                    <select name="avocat_id" class="form-control @error('avocat_id') is-invalid @enderror">
-                        <option value="">Sélectionner un avocat</option>
-                        @foreach($avocats as $avocat)
-                            <option value="{{ $avocat->id }}" {{ old('avocat_id', $honoraire->avocat_id) == $avocat->id ? 'selected' : '' }}>
-                                {{ $avocat->prenom }} {{ $avocat->nom }} - {{ $avocat->specialite ?? 'Généraliste' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="avocat_id" id="avocat_id" value="{{ $honoraire->avocat_id }}">
+                    <input type="text" id="avocat_nom" class="form-control" readonly style="background: #f8fafc; cursor: not-allowed;" value="{{ $honoraire->avocat ? $honoraire->avocat->prenom . ' ' . $honoraire->avocat->nom : '' }}">
                     @error('avocat_id')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -465,7 +472,7 @@
                 
                 <div class="form-group">
                     <label>Paiement</label>
-                    <input type="text" class="form-control" value="2 tranches égales" disabled>
+                    <input type="text" class="form-control" value="2 tranches égales" readonly>
                     <small>Le paiement se fait toujours en 2 tranches égales</small>
                 </div>
             </div>
@@ -603,6 +610,7 @@
     <div class="modal-content">
         <div class="modal-header">
             <h3 id="modalTitle"><i class="fas fa-money-bill-wave"></i> Enregistrer un paiement</h3>
+            <button class="modal-close" onclick="closeModal()">&times;</button>
         </div>
         <form id="payerForm" method="POST">
             @csrf
@@ -641,110 +649,95 @@
     let currentHonoraireId = {{ $honoraire->id }};
     let currentTranche = null;
     
-    function openPayerModal(tranche, honoraireId, reste) {
-        currentTranche = tranche;
-        currentHonoraireId = honoraireId;
+    // Mise à jour automatique de l'avocat
+    const dossierSelect = document.getElementById('dossier_id');
+    const avocatIdInput = document.getElementById('avocat_id');
+    const avocatNomInput = document.getElementById('avocat_nom');
+    
+    function updateAvocat() {
+        const selectedOption = dossierSelect.options[dossierSelect.selectedIndex];
+        const avocatId = selectedOption ? selectedOption.dataset.avocatId : null;
+        const avocatNom = selectedOption ? selectedOption.dataset.avocatNom : null;
         
-        const modal = document.getElementById('payerModal');
-        const form = document.getElementById('payerForm');
-        const montantInput = document.getElementById('montant');
-        const montantMaxSpan = document.getElementById('montantMax');
-        const modalTitle = document.getElementById('modalTitle');
-        
-        if (tranche === 'tranche1') {
-            form.action = `/honoraires/${honoraireId}/payer-tranche-1`;
-            modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 1ère tranche';
+        if (selectedOption && selectedOption.value && avocatId && avocatNom) {
+            avocatIdInput.value = avocatId;
+            avocatNomInput.value = avocatNom;
         } else {
-            form.action = `/honoraires/${honoraireId}/payer-tranche-2`;
-            modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 2ème tranche';
+            avocatIdInput.value = '';
+            avocatNomInput.value = '';
         }
-        
-        montantInput.value = reste;
-        montantInput.max = reste;
-        montantMaxSpan.innerText = reste.toFixed(2);
-        
-        modal.style.display = 'flex';
     }
     
-    // Soumission AJAX
-    document.getElementById('payerForm').addEventListener('submit', function(e) {
-        e.preventDefault();
-        
-        const form = e.target;
-        const formData = new FormData(form);
-        const montant = parseFloat(document.getElementById('montant').value);
-        const montantMax = parseFloat(document.getElementById('montant').max);
-        
-        if (montant > montantMax) {
-            alert('Le montant saisi dépasse le montant restant');
-            return;
-        }
-        
-        if (montant <= 0) {
-            alert('Veuillez saisir un montant valide');
-            return;
-        }
-        
-        const submitBtn = form.querySelector('button[type="submit"]');
-        const originalText = submitBtn.innerHTML;
-        submitBtn.disabled = true;
-        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Traitement...';
-        
-        fetch(form.action, {
-            method: 'POST',
-            headers: {
-                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
-                'Accept': 'application/json'
-            },
-            body: formData
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                showNotification('success', data.message);
-                closeModal();
-                setTimeout(() => {
-                    location.reload();
-                }, 1000);
-            } else {
-                showNotification('error', data.message);
-                submitBtn.disabled = false;
-                submitBtn.innerHTML = originalText;
-            }
-        })
-        .catch(error => {
-            console.error('Erreur:', error);
-            showNotification('error', 'Erreur lors du paiement');
+    if (dossierSelect) {
+        dossierSelect.addEventListener('change', updateAvocat);
+    }
+    
+    function openPayerModal(tranche, honoraireId, reste) {
+    currentTranche = tranche;
+    currentHonoraireId = honoraireId;
+    
+    const modal = document.getElementById('payerModal');
+    const form = document.getElementById('payerForm');
+    const montantInput = document.getElementById('montant');
+    const montantMaxSpan = document.getElementById('montantMax');
+    const modalTitle = document.getElementById('modalTitle');
+    
+    if (tranche === 'tranche1') {
+        form.action = `/honoraires/${honoraireId}/payer-tranche-1`;
+        modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 1ère tranche';
+    } else {
+        form.action = `/honoraires/${honoraireId}/payer-tranche-2`;
+        modalTitle.innerHTML = '<i class="fas fa-money-bill-wave"></i> Payer la 2ème tranche';
+    }
+    
+    montantInput.value = reste;
+    montantInput.max = reste;
+    montantMaxSpan.innerText = reste.toFixed(2);
+    
+    modal.style.display = 'flex';
+}
+
+document.getElementById('payerForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const form = e.target;
+    const formData = new FormData(form);
+    const montant = parseFloat(document.getElementById('montant').value);
+    const montantMax = parseFloat(document.getElementById('montant').max);
+    
+    if (montant > montantMax || montant <= 0) {
+        return;
+    }
+    
+    const submitBtn = form.querySelector('button[type="submit"]');
+    const originalText = submitBtn.innerHTML;
+    submitBtn.disabled = true;
+    submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    
+    fetch(form.action, {
+        method: 'POST',
+        headers: {
+            'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').getAttribute('content'),
+            'Accept': 'application/json'
+        },
+        body: formData
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            closeModal();
+            location.reload();
+        } else {
             submitBtn.disabled = false;
             submitBtn.innerHTML = originalText;
-        });
+        }
+    })
+    .catch(error => {
+        console.error('Erreur:', error);
+        submitBtn.disabled = false;
+        submitBtn.innerHTML = originalText;
     });
-    
-    function showNotification(type, message) {
-        const notification = document.createElement('div');
-        notification.className = `notification notification-${type}`;
-        notification.innerHTML = `
-            <i class="fas ${type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle'}"></i>
-            <span>${message}</span>
-        `;
-        notification.style.cssText = `
-            position: fixed;
-            top: 20px;
-            right: 20px;
-            padding: 12px 20px;
-            background: ${type === 'success' ? '#10b981' : '#ef4444'};
-            color: white;
-            border-radius: 8px;
-            z-index: 9999;
-            animation: slideIn 0.3s ease;
-            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        `;
-        document.body.appendChild(notification);
-        
-        setTimeout(() => {
-            notification.remove();
-        }, 3000);
-    }
+});
     
     function closeModal() {
         document.getElementById('payerModal').style.display = 'none';
@@ -757,7 +750,6 @@
         const total = parseFloat(montantTotal?.value) || 0;
         const moitie = total / 2;
         
-        // Mettre à jour l'affichage des tranches
         const tranche1Montant = document.querySelector('.tranche-card:first-child .tranche-montant');
         const tranche2Montant = document.querySelector('.tranche-card:last-child .tranche-montant');
         
@@ -774,21 +766,5 @@
             closeModal();
         }
     }
-    
-    // Animation CSS
-    const style = document.createElement('style');
-    style.textContent = `
-        @keyframes slideIn {
-            from {
-                transform: translateX(100%);
-                opacity: 0;
-            }
-            to {
-                transform: translateX(0);
-                opacity: 1;
-            }
-        }
-    `;
-    document.head.appendChild(style);
 </script>
 @endsection

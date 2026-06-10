@@ -5,8 +5,10 @@ namespace App\Http\Controllers;
 use App\Models\Dossier;
 use App\Models\Stade;
 use App\Models\Seance;
+use App\Models\Avocat;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Storage;
 
 class SuiviDossierController extends Controller
 {
@@ -16,15 +18,22 @@ class SuiviDossierController extends Controller
         
         $query = Dossier::with(['avocat', 'stades']);
         
+        // Restriction pour les juristes
         if ($user->role === 'juriste') {
             $query->where('created_by', $user->id);
         }
         
-        // Filtres
+        // Filtre par avocat
+        if ($request->filled('avocat_id')) {
+            $query->where('avocat_id', $request->avocat_id);
+        }
+        
+        // Filtre par statut
         if ($request->filled('statut')) {
             $query->where('statut', $request->statut);
         }
         
+        // Filtre par recherche (numéro dossier ou affaire)
         if ($request->filled('search')) {
             $search = $request->search;
             $query->where(function($q) use ($search) {
@@ -35,25 +44,28 @@ class SuiviDossierController extends Controller
         
         $dossiers = $query->orderBy('created_at', 'desc')->paginate(15);
         
-        return view('suivi.index', compact('dossiers'));
+        // Conserver les paramètres de filtre dans la pagination
+        $dossiers->appends($request->all());
+        
+        // Récupérer la liste des avocats pour le filtre
+        $avocats = Avocat::orderBy('nom')->get();
+        
+        return view('suivi.index', compact('dossiers', 'avocats'));
     }
 
     public function show($id)
     {
         $dossier = Dossier::with(['avocat', 'stades.seances'])->findOrFail($id);
         
-        // Initialiser ou mettre à jour les stades
         $this->initializeOrUpdateStades($dossier);
         $dossier->load(['avocat', 'stades.seances']);
         
-        // Organiser les stades par type
         $stades = [
             'premiere_instance' => $dossier->stades->where('type', 'premiere_instance')->first(),
             'appel' => $dossier->stades->where('type', 'appel')->first(),
             'cassation' => $dossier->stades->where('type', 'cassation')->first()
         ];
         
-        // Déterminer le stade actuel (le premier non terminé)
         $stadeActuel = $dossier->stades->where('statut', 'en_cours')->first();
         if (!$stadeActuel && $dossier->statut !== 'cloture') {
             $stadeActuel = $dossier->stades->where('statut', 'en_attente')->first();
@@ -61,7 +73,24 @@ class SuiviDossierController extends Controller
         
         return view('suivi.show', compact('dossier', 'stades', 'stadeActuel'));
     }
-    
+
+    public function createSeance($stadeId)
+    {
+        $stade = Stade::with('dossier')->findOrFail($stadeId);
+        
+        if ($stade->statut !== 'en_cours') {
+            return redirect()->back()->with('error', 'Ce stade n\'est pas en cours.');
+        }
+        
+        return view('suivi.seances.create', compact('stade'));
+    }
+
+    public function editSeance($seanceId)
+    {
+        $seance = Seance::with(['stade.dossier'])->findOrFail($seanceId);
+        return view('suivi.seances.edit', compact('seance'));
+    }
+
     private function initializeOrUpdateStades($dossier)
     {
         $stadesTypes = [
@@ -72,7 +101,6 @@ class SuiviDossierController extends Controller
         
         $existingStades = $dossier->stades()->get()->keyBy('type');
         
-        // Déterminer le stade à activer
         $stadeActif = null;
         foreach ($stadesTypes as $type => $info) {
             $stade = $existingStades->get($type);
@@ -90,12 +118,10 @@ class SuiviDossierController extends Controller
             }
         }
         
-        // Créer ou mettre à jour les stades
         foreach ($stadesTypes as $type => $info) {
             $existing = $existingStades->get($type);
             
             if (!$existing) {
-                // Créer le stade
                 $statut = 'en_attente';
                 $date_debut = null;
                 
@@ -115,7 +141,6 @@ class SuiviDossierController extends Controller
                     'date_debut' => $date_debut,
                     'date_fin' => ($statut === 'termine') ? now() : null,
                     'observations' => $statut === 'en_cours' ? "Stade {$info['label']} démarré" : null,
-                    'ordre' => $info['ordre']
                 ]);
             }
         }
@@ -152,7 +177,8 @@ class SuiviDossierController extends Controller
         $stade = Stade::findOrFail($stadeId);
         
         if ($stade->statut !== 'en_cours') {
-            return redirect()->back()->with('error', 'Ce stade n\'est pas en cours.');
+            return redirect()->route('suivi.show', $stade->dossier_id)
+                ->with('error', 'Ce stade n\'est pas en cours.');
         }
         
         Seance::create([
@@ -167,42 +193,118 @@ class SuiviDossierController extends Controller
             'statut' => 'programmee'
         ]);
         
-        return redirect()->back()->with('success', 'Séance ajoutée avec succès');
+        return redirect()->route('suivi.show', $stade->dossier_id)
+            ->with('success', 'Séance ajoutée avec succès');
     }
 
     public function updateSeance(Request $request, $seanceId)
     {
-        $seance = Seance::findOrFail($seanceId);
-        
-        $request->validate([
+        // Charger la séance avec sa relation stade pour récupérer dossier_id
+        $seance = Seance::with('stade')->findOrFail($seanceId);
+
+        // Validation selon le statut
+        $rules = [
             'date_seance' => 'required|date',
             'description' => 'required|string',
-            'decision' => 'nullable|string',
-            'notes' => 'nullable|string',
-            'lieu' => 'nullable|string',
-            'heure' => 'nullable|string',
-            'statut' => 'required|in:programmee,realisee,reportee'
-        ]);
-        
-        $seance->update([
-            'date_seance' => $request->date_seance,
-            'heure' => $request->heure,
-            'lieu' => $request->lieu,
-            'description' => $request->description,
-            'decision' => $request->decision,
-            'notes' => $request->notes,
-            'statut' => $request->statut
-        ]);
-        
-        return redirect()->back()->with('success', 'Séance mise à jour avec succès');
+            'statut'      => 'required|in:programmee,realisee,reportee',
+        ];
+
+        if ($request->statut === 'realisee') {
+            $rules['jugement']         = 'required|string|min:10';
+            $rules['pieces_jointes.*'] = 'nullable|file|mimes:pdf,jpg,jpeg,png|max:5120';
+
+        } elseif ($request->statut === 'reportee') {
+            $rules['nouvelle_date'] = 'required|date|after:today';
+            $rules['motif_report']  = 'required|string|min:3';
+
+        } else {
+            // programmee
+            $rules['lieu']     = 'nullable|string|max:255';
+            $rules['heure']    = 'nullable|string';
+            $rules['decision'] = 'nullable|string';
+            $rules['notes']    = 'nullable|string';
+        }
+
+        $request->validate($rules);
+
+        // Récupérer dossier_id de façon sûre
+        $dossierId = $seance->dossier_id
+            ?? optional($seance->stade)->dossier_id;
+
+        if (!$dossierId) {
+            return redirect()->route('suivi.index')
+                ->with('error', 'Impossible de retrouver le dossier associé.');
+        }
+
+        try {
+            $updateData = [
+                'description' => $request->description,
+                'statut'      => $request->statut,
+            ];
+
+            // Statut : REALISEE
+            if ($request->statut === 'realisee') {
+
+                $updateData['jugement']         = $request->jugement;
+                $updateData['date_realisation'] = now();
+                $updateData['date_seance']      = $request->date_seance;
+
+                // Conserver les anciennes pièces + ajouter les nouvelles
+                if ($request->hasFile('pieces_jointes')) {
+                    $piecesJointes = $seance->pieces_jointes ?? [];
+                    foreach ($request->file('pieces_jointes') as $file) {
+                        $path = $file->store(
+                            'pieces_jointes/seances/' . $seanceId,
+                            'public'
+                        );
+                        if ($path) {
+                            $piecesJointes[] = $path;
+                        }
+                    }
+                    $updateData['pieces_jointes'] = $piecesJointes;
+                }
+
+            // Statut : REPORTEE
+            } elseif ($request->statut === 'reportee') {
+
+                $updateData['date_seance']         = $request->nouvelle_date;
+                $updateData['motif_report']        = $request->motif_report;
+                $updateData['motif_report_detail'] = $request->motif_report_detail ?? null;
+                $updateData['date_report']         = now();
+                $updateData['reporte_par']         = Auth::id();
+
+            // Statut : PROGRAMMEE
+            } else {
+
+                $updateData['date_seance'] = $request->date_seance;
+                $updateData['lieu']        = $request->lieu;
+                $updateData['heure']       = $request->heure;
+                $updateData['decision']    = $request->decision;
+                $updateData['notes']       = $request->notes;
+            }
+
+            $seance->update($updateData);
+
+            return redirect()->route('suivi.show', $dossierId)
+                ->with('success', 'Séance mise à jour avec succès.');
+
+        } catch (\Exception $e) {
+            \Log::error('Erreur updateSeance [ID=' . $seanceId . ']: ' . $e->getMessage());
+
+            return redirect()->back()
+                ->with('error', 'Erreur lors de la mise à jour : ' . $e->getMessage())
+                ->withInput();
+        }
     }
     
     public function deleteSeance($seanceId)
     {
         $seance = Seance::findOrFail($seanceId);
+        $dossierId = $seance->dossier_id;
         $seance->delete();
         
-        return response()->json(['success' => true]);
+        return redirect()->route('suivi.show', $dossierId)
+            ->with('success', 'Séance supprimée avec succès');
     }
     
     public function completeStade($stadeId)
@@ -214,13 +316,11 @@ class SuiviDossierController extends Controller
             return response()->json(['success' => false, 'message' => 'Ce stade n\'est pas en cours']);
         }
         
-        // Terminer le stade actuel
         $stade->update([
             'statut' => 'termine',
             'date_fin' => now()
         ]);
         
-        // Passer au stade suivant
         $nextStade = $this->getNextStade($stade->type);
         if ($nextStade) {
             $nextStadeObj = $dossier->stades()->where('type', $nextStade)->first();
@@ -231,7 +331,6 @@ class SuiviDossierController extends Controller
                 ]);
             }
         } else {
-            // Si c'était le dernier stade, clôturer le dossier
             $dossier->update([
                 'statut' => 'cloture',
                 'date_cloture' => now()
@@ -261,8 +360,8 @@ class SuiviDossierController extends Controller
         
         $dossier->update([
             'statut' => 'suspendu',
-            'notes' => ($dossier->notes ? $dossier->notes . "\n\n" : '') . 
-                       "[SUSPENSION] " . now()->format('d/m/Y H:i') . " - Motif: " . $request->motif_suspension
+            'motif_suspension' => $request->motif_suspension,
+            'date_suspension' => now()
         ]);
         
         return redirect()->route('suivi.show', $dossier->id)
@@ -274,7 +373,9 @@ class SuiviDossierController extends Controller
         $dossier = Dossier::findOrFail($id);
         
         $dossier->update([
-            'statut' => 'en_cours'
+            'statut' => 'en_cours',
+            'motif_suspension' => null,
+            'date_suspension' => null
         ]);
         
         return redirect()->route('suivi.show', $dossier->id)
@@ -298,7 +399,6 @@ class SuiviDossierController extends Controller
             'decision_finale' => $request->decision_finale
         ]);
         
-        // Terminer le stade actuel s'il existe
         $stadeActuel = $dossier->stades()->where('statut', 'en_cours')->first();
         if ($stadeActuel) {
             $stadeActuel->update([
@@ -321,10 +421,9 @@ class SuiviDossierController extends Controller
             'motif_cloture' => null
         ]);
         
-        // Réactiver le dernier stade non terminé
         $dernierStadeNonTermine = $dossier->stades()
             ->where('statut', '!=', 'termine')
-            ->orderBy('ordre', 'desc')
+            ->orderBy('created_at', 'desc')
             ->first();
             
         if ($dernierStadeNonTermine) {
@@ -336,5 +435,27 @@ class SuiviDossierController extends Controller
         
         return redirect()->route('suivi.show', $dossier->id)
             ->with('success', 'Dossier réouvert avec succès');
+    }
+
+    public function deletePieceJointe($seanceId, $index)
+    {
+        $seance = Seance::findOrFail($seanceId);
+        $pieces = $seance->pieces_jointes ?? [];
+        
+        if (isset($pieces[$index])) {
+            // Supprimer le fichier physique
+            if (Storage::disk('public')->exists($pieces[$index])) {
+                Storage::disk('public')->delete($pieces[$index]);
+            }
+            
+            // Supprimer de la liste
+            unset($pieces[$index]);
+            $seance->pieces_jointes = array_values($pieces);
+            $seance->save();
+            
+            return response()->json(['success' => true]);
+        }
+        
+        return response()->json(['success' => false, 'message' => 'Pièce jointe non trouvée'], 404);
     }
 }

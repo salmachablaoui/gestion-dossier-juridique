@@ -119,21 +119,56 @@ class ScanController extends Controller
         return redirect()->back()->with('success', 'Document supprimé avec succès');
     }
     
-    public function historique()
-    {
-        $documents = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur', 'dossier.partieAdverse'])
-            ->orderBy('created_at', 'desc')
-            ->paginate(15);
-        
-        $stats = [
-            'total' => Document::count(),
-            'soumis' => Document::where('statut_document', 'soumis')->count(),
-            'valides' => Document::where('statut_document', 'valide')->count(),
-            'rejetes' => Document::where('statut_validation', 'rejete')->count(),
-        ];
-        
-        return view('scan.historique', compact('documents', 'stats'));
+    public function historique(Request $request)
+{
+    $query = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur', 'dossier.partieAdverse'])
+        ->orderBy('created_at', 'desc');
+    
+    // Filtre par dossier
+    if ($request->filled('dossier_id')) {
+        $query->where('dossier_id', $request->dossier_id);
     }
+    
+    // Filtre par type de document
+    if ($request->filled('type_document')) {
+        $query->where('type_document', $request->type_document);
+    }
+    
+    // Filtre par statut
+    if ($request->filled('statut')) {
+        if ($request->statut === 'soumis') {
+            $query->where('statut_document', 'soumis');
+        } elseif ($request->statut === 'valide') {
+            $query->where('statut_document', 'valide');
+        } elseif ($request->statut === 'rejete') {
+            $query->where('statut_validation', 'rejete');
+        } elseif ($request->statut === 'scanne') {
+            $query->where('statut', 'scanne');
+        }
+    }
+    
+    // Filtre par date
+    if ($request->filled('date_debut')) {
+        $query->whereDate('date_scan', '>=', $request->date_debut);
+    }
+    if ($request->filled('date_fin')) {
+        $query->whereDate('date_scan', '<=', $request->date_fin);
+    }
+    
+    $documents = $query->paginate(15);
+    
+    // Liste des dossiers pour le filtre
+    $dossiersList = Dossier::orderBy('numero_dossier')->get();
+    
+    $stats = [
+        'total' => Document::count(),
+        'soumis' => Document::where('statut_document', 'soumis')->count(),
+        'valides' => Document::where('statut_document', 'valide')->count(),
+        'rejetes' => Document::where('statut_validation', 'rejete')->count(),
+    ];
+    
+    return view('scan.historique', compact('documents', 'stats', 'dossiersList'));
+}
     
     /**
      * Rescanner un document rejeté - Le remet en état "soumis" pour re-validation

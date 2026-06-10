@@ -4,199 +4,95 @@
 @section('page-title', 'Suivi des dossiers')
 
 @section('content')
-<style>
-    .dossiers-container {
-        background: white;
-        border-radius: 16px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.05);
-        border: 1px solid #e2e8f0;
-        overflow: hidden;
-    }
-    
-    .section-header {
-        padding: 20px 24px;
-        background: linear-gradient(135deg, #f8fafc 0%, #ffffff 100%);
-        border-bottom: 1px solid #e2e8f0;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 16px;
-    }
-    
-    .section-title {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-    }
-    
-    .section-icon {
-        width: 40px;
-        height: 40px;
-        background: rgba(30,58,110,0.1);
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 1.2rem;
-    }
-    
-    .section-title h2 {
-        font-size: 1.2rem;
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0;
-    }
-    
-    .dossiers-table {
-        width: 100%;
-        border-collapse: collapse;
-    }
-    
-    .dossiers-table th {
-        text-align: left;
-        padding: 16px 20px;
-        background: #f8fafc;
-        color: #475569;
-        font-size: 0.75rem;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        border-bottom: 1px solid #e2e8f0;
-    }
-    
-    .dossiers-table td {
-        padding: 16px 20px;
-        color: #334155;
-        font-size: 0.85rem;
-        border-bottom: 1px solid #f1f5f9;
-        vertical-align: middle;
-    }
-    
-    .dossiers-table tr:hover {
-        background: #f8fafc;
-    }
-    
-    .stade-badge {
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        display: inline-block;
-    }
-    
-    .stade-pending {
-        background: #fef3c7;
-        color: #92400e;
-    }
-    
-    .stade-current {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .stade-completed {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .stade-cloture {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-    
-    .progress-bar {
-        width: 150px;
-        background: #e2e8f0;
-        border-radius: 10px;
-        height: 6px;
-        overflow: hidden;
-    }
-    
-    .progress-fill {
-        background: #1e3a6e;
-        border-radius: 10px;
-        height: 100%;
-        transition: width 0.3s ease;
-    }
-    
-    .progress-fill.cloture {
-        background: #ef4444;
-    }
-    
-    .btn-suivi {
-        background: linear-gradient(135deg, #1e3a6e, #2952a3);
-        color: white;
-        padding: 8px 16px;
-        border-radius: 8px;
-        text-decoration: none;
-        font-size: 0.75rem;
-        font-weight: 500;
-        transition: all 0.3s ease;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .btn-suivi:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(30,58,110,0.3);
-        color: white;
-    }
-    
-    .badge-cloture {
-        background: #ef4444;
-        color: white;
-        padding: 4px 10px;
-        border-radius: 20px;
-        font-size: 0.7rem;
-        font-weight: 600;
-        display: inline-block;
-    }
-    
-    .empty-row {
-        text-align: center;
-        padding: 40px !important;
-        color: #94a3b8;
-    }
-    
-    .pagination {
-        padding: 16px 20px;
-        display: flex;
-        justify-content: flex-end;
-        border-top: 1px solid #e2e8f0;
-    }
-    
-    @media (max-width: 768px) {
-        .dossiers-table {
-            display: block;
-            overflow-x: auto;
-        }
-        
-        .progress-bar {
-            width: 100px;
-        }
-        
-        .section-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
-    }
-</style>
+@vite('resources/css/suivi-dossiers.css')
+<link rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <div class="dossiers-container">
+
+    {{-- Header --}}
     <div class="section-header">
         <div class="section-title">
             <div class="section-icon">
                 <i class="fas fa-chart-line"></i>
             </div>
             <div>
-                <h2>Évolution des dossiers</h2>
-                <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
+                <h2>Evolution des dossiers</h2>
+                <span class="section-badge">
+                    {{ $dossiers->total() }} dossier(s)
+                </span>
             </div>
         </div>
     </div>
-    
+
+    {{-- Barre de filtres --}}
+    <div class="filters-bar">
+        <form method="GET" action="{{ route('suivi.index') }}" class="filters-form">
+            <div class="filters-row">
+                {{-- Filtre par recherche --}}
+                <div class="filter-group">
+                    <label for="search">
+                        <i class="fas fa-search"></i> Rechercher
+                    </label>
+                    <input type="text" 
+                           name="search" 
+                           id="search" 
+                           class="filter-input" 
+                           placeholder="N° dossier ou affaire..."
+                           value="{{ request('search') }}">
+                </div>
+
+                {{-- Filtre par avocat --}}
+                <div class="filter-group">
+                    <label for="avocat_id">
+                        <i class="fas fa-user"></i> Avocat
+                    </label>
+                    <select name="avocat_id" id="avocat_id" class="filter-select">
+                        <option value="">Tous les avocats</option>
+                        @foreach($avocats as $avocat)
+                            <option value="{{ $avocat->id }}" 
+                                {{ request('avocat_id') == $avocat->id ? 'selected' : '' }}>
+                                {{ $avocat->prenom }} {{ $avocat->nom }}
+                            </option>
+                        @endforeach
+                    </select>
+                </div>
+
+                {{-- Filtre par statut --}}
+                <div class="filter-group">
+                    <label for="statut">
+                        <i class="fas fa-chart-simple"></i> Statut
+                    </label>
+                    <select name="statut" id="statut" class="filter-select">
+                        <option value="">Tous les statuts</option>
+                        <option value="en_cours" {{ request('statut') == 'en_cours' ? 'selected' : '' }}>
+                            En cours
+                        </option>
+                        <option value="suspendu" {{ request('statut') == 'suspendu' ? 'selected' : '' }}>
+                            Suspendu
+                        </option>
+                        <option value="cloture" {{ request('statut') == 'cloture' ? 'selected' : '' }}>
+                            Cloture
+                        </option>
+                    </select>
+                </div>
+
+                {{-- Boutons d'action --}}
+                <div class="filter-actions">
+                    <button type="submit" class="btn-filter">
+                        <i class="fas fa-filter"></i> Filtrer
+                    </button>
+                    @if(request()->anyFilled(['search', 'avocat_id', 'statut']))
+                        <a href="{{ route('suivi.index') }}" class="btn-reset">
+                            <i class="fas fa-undo-alt"></i> Reinitialiser
+                        </a>
+                    @endif
+                </div>
+            </div>
+        </form>
+    </div>
+
+    {{-- Tableau --}}
     <table class="dossiers-table">
         <thead>
             <tr>
@@ -212,88 +108,114 @@
         <tbody>
             @forelse($dossiers as $dossier)
             @php
+                $isCloture  = ($dossier->statut === 'cloture');
+                $isSuspendu = ($dossier->statut === 'suspendu');
+
+                $stadeActuel = $dossier->stades
+                    ->where('statut', 'en_cours')->first();
+                $stadeType   = $stadeActuel->type ?? null;
+
                 $stadeLabels = [
-                    'premiere_instance' => '1ère instance',
-                    'appel' => 'Appel', 
-                    'cassation' => 'Cassation'
+                    'premiere_instance' => '1ere instance',
+                    'appel'             => 'Appel',
+                    'cassation'         => 'Cassation',
                 ];
-                
-                $isCloture = ($dossier->statut === 'cloture');
-                $stadeClass = 'stade-current';
-                $progress = 0;
-                
-                if ($isCloture) {
-                    $stadeClass = 'stade-cloture';
-                    $progress = 100;
-                } elseif ($dossier->stade === 'premiere_instance') {
-                    $progress = 33;
-                } elseif ($dossier->stade === 'appel') {
-                    $progress = 66;
-                } elseif ($dossier->stade === 'cassation') {
-                    $progress = 100;
-                }
-                
-                $progressClass = $isCloture ? 'cloture' : '';
+
+                $progress = match($stadeType) {
+                    'premiere_instance' => 33,
+                    'appel'             => 66,
+                    'cassation'         => 90,
+                    default             => $isCloture ? 100 : 10,
+                };
+                if ($isCloture)  $progress = 100;
+                if ($isSuspendu) $progress = $progress;
+
+                $progressClass = $isCloture  ? 'cloture'
+                               : ($isSuspendu ? 'suspendu' : '');
             @endphp
+
             <tr>
+                {{-- N° Dossier --}}
                 <td><strong>{{ $dossier->numero_dossier }}</strong></td>
-                <td>{{ $dossier->affaire }}</td>
-                <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecté' }}</td>
+
+                {{-- Affaire --}}
+                <td>
+                    <span title="{{ $dossier->affaire }}">
+                        {{ Str::limit($dossier->affaire, 40) }}
+                    </span>
+                </td>
+
+                {{-- Avocat --}}
+                <td>
+                    @if($dossier->avocat)
+                        {{ $dossier->avocat->prenom }} {{ $dossier->avocat->nom }}
+                    @else
+                        <span class="text-muted">Non affecte</span>
+                    @endif
+                </td>
+
+                {{-- Statut --}}
                 <td>
                     @if($isCloture)
-                        <span class="badge-cloture">
-                            <i class="fas fa-ban"></i> Clôturé
-                        </span>
+                        <span class="badge-cloture">Cloture</span>
+                    @elseif($isSuspendu)
+                        <span class="stade-badge stade-suspendu">Suspendu</span>
                     @else
-                        <span class="stade-badge {{ $stadeClass }}">
-                            {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Actif') }}
-                        </span>
+                        <span class="stade-badge stade-current">En cours</span>
                     @endif
                 </td>
+
+                {{-- Stade actuel --}}
                 <td>
-                    @if(!$isCloture)
-                        <span class="stade-badge {{ $stadeClass }}">
-                            {{ $stadeLabels[$dossier->stade] ?? $dossier->stade }}
+                    @if($isCloture)
+                        <span class="stade-badge stade-cloture">Termine</span>
+                    @elseif($stadeType)
+                        <span class="stade-badge stade-current">
+                            {{ $stadeLabels[$stadeType] ?? $stadeType }}
                         </span>
                     @else
-                        <span class="stade-badge stade-cloture">
-                            Dossier terminé
-                        </span>
+                        <span class="text-muted">Non defini</span>
                     @endif
                 </td>
+
+                {{-- Avancement --}}
                 <td>
-                    <div style="display: flex; align-items: center; gap: 8px;">
+                    <div class="progress-wrapper">
                         <div class="progress-bar">
-                            <div class="progress-fill {{ $progressClass }}" style="width: {{ $progress }}%;"></div>
+                            <div class="progress-fill {{ $progressClass }}"
+                                 style="width: {{ $progress }}%;"></div>
                         </div>
-                        <span style="font-size: 0.7rem; color: #64748b;">{{ $progress }}%</span>
+                        <span class="progress-label">{{ $progress }}%</span>
                     </div>
                 </td>
+
+                {{-- Actions --}}
                 <td>
-                    <a href="{{ route('suivi.show', $dossier->id) }}" class="btn-suivi">
-                        <i class="fas fa-eye"></i> 
-                        @if($isCloture)
-                            Consulter
-                        @else
-                            Suivre
-                        @endif
+                    <a href="{{ route('suivi.show', $dossier->id) }}"
+                       class="btn-suivi">
+                        <i class="fas fa-{{ $isCloture ? 'eye' : 'search-plus' }}"></i>
+                        {{ $isCloture ? 'Consulter' : 'Suivre' }}
                     </a>
                 </td>
             </tr>
+
             @empty
-                <tr>
-                    <td colspan="7" class="empty-row">
-                        <i class="fas fa-folder-open"></i> Aucun dossier trouvé
-                    </td>
-                </tr>
+            <tr>
+                <td colspan="7" class="empty-row">
+                    <i class="fas fa-folder-open"></i>
+                    Aucun dossier trouve
+                </td>
+            </tr>
             @endforelse
         </tbody>
     </table>
-    
+
+    {{-- Pagination --}}
     @if($dossiers->hasPages())
-    <div class="pagination">
+    <div class="pagination-wrapper">
         {{ $dossiers->links() }}
     </div>
     @endif
+
 </div>
 @endsection

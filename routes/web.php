@@ -19,6 +19,7 @@ use App\Http\Controllers\Admin\HonoraireController as AdminHonoraireController;
 use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ClientController;
+use Illuminate\Support\Facades\Log;
 
 /*
 |--------------------------------------------------------------------------
@@ -98,23 +99,57 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
 
 // ==================== ROUTES SUIVI DES DOSSIERS ====================
 Route::middleware(['auth'])->prefix('suivi')->name('suivi.')->group(function () {
+
+    // ── Index ──────────────────────────────────────────────────────────
     Route::get('/', [SuiviDossierController::class, 'index'])->name('index');
+
+    // ==================== SÉANCES ====================
+    // ⚠️ Toutes les routes spécifiques AVANT /{id}
+
+    // Formulaire de création
+    Route::get('/stades/{stadeId}/seances/create', [SuiviDossierController::class, 'createSeance'])
+        ->name('seances.create');
+
+    // Enregistrement
+    Route::post('/stades/{stadeId}/seances', [SuiviDossierController::class, 'addSeance'])
+        ->name('seances.store');
+
+    // Formulaire d'édition
+    Route::get('/seances/{seanceId}/edit', [SuiviDossierController::class, 'editSeance'])
+        ->name('seances.edit');
+
+    // ✅ Mise à jour — PUT + PATCH pour compatibilité @method('PUT')
+    Route::match(['PUT', 'PATCH'], '/seances/{seanceId}', [SuiviDossierController::class, 'updateSeance'])
+        ->name('seances.update');
+
+    // Suppression séance
+    Route::delete('/seances/{seanceId}', [SuiviDossierController::class, 'deleteSeance'])
+        ->name('seances.delete');
+
+    // Suppression pièce jointe
+    Route::delete('/seances/{seanceId}/pieces/{index}', [SuiviDossierController::class, 'deletePieceJointe'])
+        ->name('seances.pieces.delete');
+
+    // Données séance (API interne)
+    Route::get('/seances/{seanceId}/data', [SuiviDossierController::class, 'getSeanceData'])
+        ->name('seances.data');
+
+    // ==================== STADES ====================
+    Route::post('/stades/{stadeId}/complete', [SuiviDossierController::class, 'completeStade'])
+        ->name('stades.complete');
+
+    // ==================== ACTIONS DOSSIER ====================
+    Route::post('/dossiers/{id}/suspendre', [SuiviDossierController::class, 'suspendreDossier'])
+        ->name('dossiers.suspendre');
+    Route::post('/dossiers/{id}/reprendre', [SuiviDossierController::class, 'reprendreDossier'])
+        ->name('dossiers.reprendre');
+    Route::post('/dossiers/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])
+        ->name('dossiers.cloturer');
+    Route::post('/dossiers/{id}/reouvrir', [SuiviDossierController::class, 'reouvrir'])
+        ->name('dossiers.reouvrir');
+
+    // ── Show dossier — EN DERNIER car /{id} est un catch-all ──────────
     Route::get('/{id}', [SuiviDossierController::class, 'show'])->name('show');
-    
-    // Routes pour les séances
-    Route::get('/seances/{seanceId}/data', [SuiviDossierController::class, 'getSeanceData'])->name('seances.data');
-    Route::post('/stades/{stadeId}/seances', [SuiviDossierController::class, 'addSeance'])->name('addSeance');
-    Route::put('/seances/{seanceId}', [SuiviDossierController::class, 'updateSeance'])->name('updateSeance');
-    Route::delete('/seances/{seanceId}', [SuiviDossierController::class, 'deleteSeance'])->name('deleteSeance');
-    
-    // Routes pour les stades
-    Route::post('/stades/{stadeId}/complete', [SuiviDossierController::class, 'completeStade'])->name('completeStade');
-    
-    // Routes pour le dossier
-    Route::post('/dossier/{id}/suspendre', [SuiviDossierController::class, 'suspendreDossier'])->name('dossier.suspendre');
-    Route::post('/dossier/{id}/reprendre', [SuiviDossierController::class, 'reprendreDossier'])->name('dossier.reprendre');
-    Route::put('/dossier/{id}/cloturer', [SuiviDossierController::class, 'cloturer'])->name('dossier.cloturer');
-    Route::post('/dossier/{id}/reouvrir', [SuiviDossierController::class, 'reouvrir'])->name('dossier.reouvrir');
 });
 
 // ==================== ROUTES DOCUMENTS ====================

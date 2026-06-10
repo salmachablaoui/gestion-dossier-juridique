@@ -863,3 +863,51 @@ textarea.form-control {
         text-align: center;
     }
 }
+
+
+/* ==================== BADGES UNIFIÉS SANS ÉMOJIS ==================== */
+.badge {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 20px;
+    font-size: 0.7rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+/* ========== STATUTS - Avec underscore ========== */
+.statut-en_cours { 
+    background: #DBEAFE; 
+    color: #1E40AF;
+}
+
+.statut-suspendu { 
+    background: #FEF3C7; 
+    color: #92400E;
+}
+
+.statut-cloture { 
+    background: #D1FAE5; 
+    color: #065F46;
+}
+
+/* ========== STADES - Nom complet ========== */
+.stade-premiere_instance { 
+    background: #DBEAFE; 
+    color: #1E40AF;
+}
+
+.stade-appel { 
+    background: #FEF3C7; 
+    color: #92400E;
+}
+
+.stade-cassation { 
+    background: #D1FAE5; 
+    color: #065F46;
+}
+
+.stade-indefini { 
+    background: #E2E8F0; 
+    color: #475569;
+}

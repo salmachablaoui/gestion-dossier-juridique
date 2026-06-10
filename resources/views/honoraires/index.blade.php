@@ -66,6 +66,7 @@
             @endphp
             <tr>
                 <td data-label="Dossier">
+                    <i class="fas fa-file-alt"></i>
                     <strong>{{ $honoraire->dossier->numero_dossier }}</strong><br>
                     <small>{{ Str::limit($honoraire->dossier->affaire, 30) }}</small>
                  </div>
@@ -94,7 +95,7 @@
                         <a href="{{ route('honoraires.edit', $honoraire->id) }}" class="btn-action btn-edit" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form action="{{ route('honoraires.destroy', $honoraire->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Supprimer cet honoraire ?')">
+                        <form action="{{ route('honoraires.destroy', $honoraire->id) }}" method="POST" style="display: inline;" >
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-action btn-delete" title="Supprimer">

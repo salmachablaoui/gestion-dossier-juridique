@@ -1,0 +1,605 @@
+/* ============================================================
+   CALENDRIER DES SÉANCES — CSS ISOLÉ v3
+   ============================================================ */
+
+:root {
+    --primary       : #1e3a6e;
+    --primary-light : #2952a3;
+    --border        : #e2e8f0;
+    --bg-soft       : #f8fafc;
+    --text-main     : #1e293b;
+    --text-muted    : #64748b;
+    --text-label    : #334155;
+    --programmee-bg : #fef3c7;
+    --programmee    : #92400e;
+    --realisee-bg   : #d1fae5;
+    --realisee      : #065f46;
+    --reportee-bg   : #fee2e2;
+    --reportee      : #991b1b;
+    --radius        : 16px;
+    --shadow-sm     : 0 1px 3px rgba(0,0,0,0.06);
+    --shadow-md     : 0 8px 24px rgba(30,58,110,0.10);
+    --panel-width   : 310px;
+    --transition    : 0.38s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+/* ── Statistiques ──────────────────────────────────────────── */
+.stats-calendar {
+    display               : grid;
+    grid-template-columns : repeat(5, 1fr);
+    gap                   : 14px;
+    margin-bottom         : 24px;
+}
+
+.stat-card {
+    background    : white;
+    border-radius : 14px;
+    padding       : 16px 18px;
+    text-align    : center;
+    border        : 1px solid var(--border);
+    transition    : all 0.25s ease;
+    position      : relative;
+    overflow      : hidden;
+}
+
+.stat-card::before {
+    content    : '';
+    position   : absolute;
+    top: 0; left: 0; right: 0;
+    height     : 3px;
+    background : linear-gradient(90deg, var(--primary), var(--primary-light));
+}
+
+.stat-card:hover {
+    transform  : translateY(-3px);
+    box-shadow : var(--shadow-md);
+}
+
+.stat-card h3 {
+    font-size      : 0.68rem;
+    color          : var(--text-muted);
+    margin-bottom  : 6px;
+    font-weight    : 600;
+    text-transform : uppercase;
+    letter-spacing : 0.5px;
+}
+
+.stat-card .number {
+    font-size   : 1.8rem;
+    font-weight : 700;
+    color       : var(--primary);
+    line-height : 1;
+}
+
+.stat-card .stat-icon {
+    position  : absolute;
+    top       : 12px;
+    right     : 14px;
+    font-size : 1.2rem;
+    opacity   : 0.08;
+    color     : var(--primary);
+}
+
+/* ── Wrapper global ────────────────────────────────────────── */
+.calendrier-page {
+    background    : white;
+    border-radius : var(--radius);
+    border        : 1px solid var(--border);
+    box-shadow    : var(--shadow-sm);
+    overflow      : hidden;
+}
+
+/* ── Topbar ────────────────────────────────────────────────── */
+.calendrier-topbar {
+    padding         : 16px 24px;
+    background      : linear-gradient(135deg, var(--bg-soft) 0%, #ffffff 100%);
+    border-bottom   : 1px solid var(--border);
+    display         : flex;
+    align-items     : center;
+    justify-content : space-between;
+    gap             : 12px;
+}
+
+.calendrier-topbar-title {
+    display     : flex;
+    align-items : center;
+    gap         : 10px;
+}
+
+.calendrier-topbar-title .icon-box {
+    width           : 34px;
+    height          : 34px;
+    background      : rgba(30,58,110,0.08);
+    border-radius   : 9px;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    color           : var(--primary);
+    font-size       : 0.95rem;
+}
+
+.calendrier-topbar-title h2 {
+    font-size   : 0.98rem;
+    font-weight : 600;
+    color       : var(--text-main);
+    margin      : 0;
+}
+
+.calendrier-legend {
+    display     : flex;
+    align-items : center;
+    gap         : 14px;
+    flex-wrap   : wrap;
+}
+
+.legend-item {
+    display     : flex;
+    align-items : center;
+    gap         : 5px;
+    font-size   : 0.7rem;
+    color       : var(--text-muted);
+    font-weight : 500;
+}
+
+.legend-dot {
+    width         : 9px;
+    height        : 9px;
+    border-radius : 50%;
+    flex-shrink   : 0;
+}
+
+.legend-dot.programmee { background: #f59e0b; }
+.legend-dot.realisee   { background: #10b981; }
+.legend-dot.reportee   { background: #ef4444; }
+
+/* ══════════════════════════════════════════════════════════════
+   LAYOUT PRINCIPAL — flex row
+   Le calendrier rétrécit, le panneau apparaît à droite
+   ══════════════════════════════════════════════════════════════ */
+.calendrier-content {
+    display : flex;
+    gap     : 0;
+    align-items: stretch;
+}
+
+/* ── Wrapper calendrier ────────────────────────────────────── */
+.calendar-wrapper {
+    flex       : 1;
+    min-width  : 0;
+    padding    : 20px 24px 24px;
+    transition : padding var(--transition);
+
+    /* On prépare un max-width pour quand le panneau est ouvert */
+    max-width  : 100%;
+    transition : max-width var(--transition), padding var(--transition);
+}
+
+/* Quand le panneau est visible, le calendrier laisse la place */
+.calendrier-content.panel-open .calendar-wrapper {
+    max-width : calc(100% - var(--panel-width));
+}
+
+/* ── Panneau détail ────────────────────────────────────────── */
+.detail-panel {
+    width         : 0;
+    min-width     : 0;
+    overflow      : hidden;
+    border-left   : 0px solid var(--border);
+    background    : white;
+    display       : flex;
+    flex-direction: column;
+
+    /* Animation largeur */
+    transition    : width var(--transition),
+                    min-width var(--transition),
+                    border-left-width 0.1s var(--transition);
+    opacity       : 0;
+}
+
+.detail-panel.visible {
+    width         : var(--panel-width);
+    min-width     : var(--panel-width);
+    border-left   : 1px solid var(--border);
+    opacity       : 1;
+}
+
+/* Header panneau */
+.detail-panel-header {
+    padding    : 18px 18px 14px;
+    background : linear-gradient(135deg, var(--primary), var(--primary-light));
+    color      : white;
+    flex-shrink: 0;
+}
+
+.detail-panel-header h3 {
+    font-size   : 0.88rem;
+    font-weight : 600;
+    margin      : 0 0 3px;
+    display     : flex;
+    align-items : center;
+    gap         : 7px;
+}
+
+.detail-panel-subtitle {
+    font-size : 0.7rem;
+    opacity   : 0.7;
+    margin    : 0;
+}
+
+/* Badge dossier */
+.detail-dossier-badge {
+    padding       : 13px 16px;
+    background    : var(--bg-soft);
+    border-bottom : 1px solid var(--border);
+    display       : flex;
+    align-items   : center;
+    gap           : 11px;
+    flex-shrink   : 0;
+}
+
+.dossier-icon {
+    width           : 34px;
+    height          : 34px;
+    background      : rgba(30,58,110,0.08);
+    border-radius   : 9px;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    color           : var(--primary);
+    font-size       : 0.9rem;
+    flex-shrink     : 0;
+}
+
+.dossier-info strong {
+    display     : block;
+    font-size   : 0.83rem;
+    color       : var(--text-main);
+    font-weight : 600;
+}
+
+.dossier-info span {
+    font-size   : 0.7rem;
+    color       : var(--text-muted);
+    line-height : 1.3;
+    display     : block;
+}
+
+/* Scroll lignes */
+.detail-rows {
+    flex       : 1;
+    overflow-y : auto;
+    padding    : 4px 0;
+}
+
+.detail-rows::-webkit-scrollbar { width: 3px; }
+.detail-rows::-webkit-scrollbar-thumb {
+    background    : var(--border);
+    border-radius : 4px;
+}
+
+/* Lignes */
+.detail-row {
+    display       : flex;
+    align-items   : flex-start;
+    gap           : 9px;
+    padding       : 9px 16px;
+    border-bottom : 1px solid #f1f5f9;
+    transition    : background 0.15s;
+}
+
+.detail-row:last-child { border-bottom: none; }
+.detail-row:hover      { background: var(--bg-soft); }
+
+.detail-row-icon {
+    width           : 26px;
+    height          : 26px;
+    background      : var(--bg-soft);
+    border-radius   : 7px;
+    display         : flex;
+    align-items     : center;
+    justify-content : center;
+    color           : var(--primary);
+    font-size       : 0.72rem;
+    flex-shrink     : 0;
+    margin-top      : 1px;
+}
+
+.detail-row-content { flex: 1; min-width: 0; }
+
+.detail-row-label {
+    font-size      : 0.63rem;
+    color          : var(--text-muted);
+    font-weight    : 600;
+    text-transform : uppercase;
+    letter-spacing : 0.4px;
+    margin-bottom  : 2px;
+}
+
+.detail-row-value {
+    font-size   : 0.78rem;
+    color       : var(--text-main);
+    word-break  : break-word;
+    line-height : 1.45;
+}
+
+.detail-row-value.empty {
+    color      : #94a3b8;
+    font-style : italic;
+}
+
+/* Badges statut */
+.status-badge {
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 4px;
+    padding       : 3px 10px;
+    border-radius : 20px;
+    font-size     : 0.68rem;
+    font-weight   : 600;
+}
+
+.status-programmee { background: var(--programmee-bg); color: var(--programmee); }
+.status-realisee   { background: var(--realisee-bg);   color: var(--realisee);   }
+.status-reportee   { background: var(--reportee-bg);   color: var(--reportee);   }
+
+/* Footer */
+.detail-panel-footer {
+    padding         : 12px 16px;
+    border-top      : 1px solid var(--border);
+    background      : var(--bg-soft);
+    display         : flex;
+    gap             : 8px;
+    justify-content : space-between;
+    align-items     : center;
+    flex-shrink     : 0;
+}
+
+.btn-voir-dossier {
+    background      : linear-gradient(135deg, var(--primary), var(--primary-light));
+    color           : white;
+    padding         : 7px 13px;
+    border-radius   : 8px;
+    text-decoration : none;
+    font-size       : 0.74rem;
+    font-weight     : 500;
+    display         : inline-flex;
+    align-items     : center;
+    gap             : 5px;
+    border          : none;
+    cursor          : pointer;
+    transition      : all 0.2s;
+}
+
+.btn-voir-dossier:hover {
+    transform  : translateY(-1px);
+    box-shadow : 0 4px 10px rgba(30,58,110,0.3);
+    color      : white;
+}
+
+.btn-fermer-panel {
+    background    : transparent;
+    color         : var(--text-muted);
+    padding       : 7px 11px;
+    border-radius : 8px;
+    font-size     : 0.74rem;
+    font-weight   : 500;
+    border        : 1px solid var(--border);
+    cursor        : pointer;
+    transition    : all 0.2s;
+    display       : inline-flex;
+    align-items   : center;
+    gap           : 5px;
+}
+
+.btn-fermer-panel:hover {
+    background : var(--border);
+    color      : var(--text-main);
+}
+
+/* Placeholder */
+.detail-placeholder {
+    padding         : 40px 16px;
+    text-align      : center;
+    color           : #94a3b8;
+    flex            : 1;
+    display         : flex;
+    flex-direction  : column;
+    align-items     : center;
+    justify-content : center;
+}
+
+.detail-placeholder i {
+    font-size     : 2rem;
+    margin-bottom : 10px;
+    opacity       : 0.22;
+    display       : block;
+}
+
+.detail-placeholder p {
+    font-size   : 0.78rem;
+    margin      : 0;
+    line-height : 1.5;
+}
+
+/* Loader */
+.detail-loader {
+    padding         : 40px 16px;
+    text-align      : center;
+    color           : var(--text-muted);
+    font-size       : 0.8rem;
+    display         : flex;
+    flex-direction  : column;
+    align-items     : center;
+    gap             : 10px;
+}
+
+.detail-loader i {
+    font-size : 1.5rem;
+    animation : spin 0.8s linear infinite;
+    color     : var(--primary);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── FullCalendar overrides ────────────────────────────────── */
+.fc { font-family: inherit !important; }
+
+.fc .fc-button-primary {
+    background    : var(--primary) !important;
+    border-color  : var(--primary) !important;
+    font-size     : 0.76rem !important;
+    padding       : 6px 12px !important;
+    border-radius : 8px !important;
+    font-weight   : 500 !important;
+    box-shadow    : none !important;
+    transition    : all 0.2s !important;
+}
+
+.fc .fc-button-primary:hover {
+    background   : var(--primary-light) !important;
+    border-color : var(--primary-light) !important;
+    transform    : translateY(-1px) !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active,
+.fc .fc-button-primary:focus {
+    background   : #152c52 !important;
+    border-color : #152c52 !important;
+    box-shadow   : none !important;
+    transform    : none !important;
+}
+
+.fc .fc-toolbar { margin-bottom: 14px !important; }
+
+.fc .fc-toolbar-title {
+    font-size      : 1rem !important;
+    font-weight    : 700 !important;
+    color          : var(--text-main) !important;
+    letter-spacing : -0.2px !important;
+}
+
+.fc .fc-col-header-cell {
+    background  : var(--bg-soft) !important;
+    border-color: var(--border) !important;
+    padding     : 9px 0 !important;
+}
+
+.fc .fc-col-header-cell-cushion {
+    font-size      : 0.68rem !important;
+    font-weight    : 700 !important;
+    color          : var(--text-muted) !important;
+    text-transform : uppercase !important;
+    letter-spacing : 0.6px !important;
+    text-decoration: none !important;
+}
+
+.fc td, .fc th { border-color: var(--border) !important; }
+
+.fc .fc-daygrid-day-number {
+    font-size      : 0.76rem !important;
+    font-weight    : 500 !important;
+    color          : var(--text-label) !important;
+    padding        : 6px 8px !important;
+    text-decoration: none !important;
+}
+
+.fc-day-today { background: #fefce8 !important; }
+
+.fc-day-today .fc-daygrid-day-number {
+    background     : var(--primary) !important;
+    color          : white !important;
+    border-radius  : 50% !important;
+    width          : 24px !important;
+    height         : 24px !important;
+    display        : flex !important;
+    align-items    : center !important;
+    justify-content: center !important;
+    margin         : 4px !important;
+    padding        : 0 !important;
+}
+
+.fc-event {
+    cursor        : pointer !important;
+    border-radius : 5px !important;
+    border        : none !important;
+    padding       : 2px 6px !important;
+    font-size     : 0.7rem !important;
+    font-weight   : 500 !important;
+    transition    : transform 0.15s, box-shadow 0.15s, filter 0.15s !important;
+}
+
+.fc-event:hover {
+    transform  : translateY(-1px) scale(1.02) !important;
+    box-shadow : 0 4px 10px rgba(0,0,0,0.16) !important;
+    filter     : brightness(1.07) !important;
+    z-index    : 10 !important;
+}
+
+.fc-event.selected-event {
+    box-shadow : 0 0 0 2px white,
+                 0 0 0 4px var(--primary) !important;
+    transform  : scale(1.03) !important;
+    z-index    : 20 !important;
+}
+
+.fc .fc-daygrid-more-link {
+    font-size  : 0.68rem !important;
+    color      : var(--primary) !important;
+    font-weight: 600 !important;
+}
+
+/* ── Responsive ────────────────────────────────────────────── */
+@media (max-width: 900px) {
+    :root { --panel-width: 260px; }
+}
+
+@media (max-width: 768px) {
+    .stats-calendar {
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+    }
+
+    /* Sur mobile : colonne au lieu de ligne */
+    .calendrier-content {
+        flex-direction: column;
+    }
+
+    .calendrier-content.panel-open .calendar-wrapper {
+        max-width: 100%;
+    }
+
+    .detail-panel {
+        width     : 100% !important;
+        min-width : 0 !important;
+        max-height: 0;
+        border-left  : none !important;
+        border-top   : 0px solid var(--border);
+        transition   : max-height var(--transition),
+                       opacity    var(--transition),
+                       border-top-width 0.1s;
+    }
+
+    .detail-panel.visible {
+        width      : 100% !important;
+        min-width  : 0 !important;
+        max-height : 600px;
+        border-top : 1px solid var(--border);
+        opacity    : 1;
+    }
+
+    .calendrier-topbar {
+        flex-direction: column;
+        align-items   : flex-start;
+        gap           : 10px;
+        padding       : 14px 16px;
+    }
+
+    .calendar-wrapper { padding: 14px 16px 16px; }
+}
+
+@media (max-width: 480px) {
+    .stats-calendar { grid-template-columns: 1fr 1fr; }
+    .stat-card .number { font-size: 1.5rem; }
+    .stat-card { padding: 12px 14px; }
+}

@@ -139,17 +139,35 @@
         const portFilter = document.getElementById('portFilter');
         const clientSelect = document.getElementById('clientSelect');
         
-        // Stocker toutes les options clients
-        const allClientOptions = Array.from(clientSelect.options);
+        // Stocker toutes les options clients (sauvegarde initiale)
+        let allClientOptions = [];
+        
+        // Sauvegarder les options originales
+        function saveOriginalOptions() {
+            allClientOptions = [];
+            const originalOptions = clientSelect.querySelectorAll('option:not([value=""])');
+            originalOptions.forEach(opt => {
+                if (opt.value !== '') {
+                    allClientOptions.push({
+                        value: opt.value,
+                        text: opt.textContent,
+                        portId: opt.getAttribute('data-port')
+                    });
+                }
+            });
+        }
         
         // Sauvegarder la valeur sélectionnée actuelle
-        const currentSelectedClientId = clientSelect.value;
+        const currentSelectedClientId = clientSelect.value || '';
         
         function togglePartieAdverse() {
             if (typeSelect.value === 'client_existant') {
                 clientDiv.style.display = 'block';
                 externeDiv.style.display = 'none';
                 // Restaurer le filtre
+                if (allClientOptions.length === 0) {
+                    saveOriginalOptions();
+                }
                 filterClientsByPort();
             } else {
                 clientDiv.style.display = 'none';
@@ -158,24 +176,30 @@
         }
         
         function filterClientsByPort() {
+            if (!portFilter) return;
+            
             const selectedPortId = portFilter.value;
+            
+            // Sauvegarder la sélection actuelle avant de modifier
+            const currentSelection = clientSelect.value;
             
             // Vider le select
             clientSelect.innerHTML = '<option value="">Choisir un client...</option>';
             
+            // Si pas d'options sauvegardées, les sauvegarder
+            if (allClientOptions.length === 0 && clientSelect.options.length > 1) {
+                saveOriginalOptions();
+            }
+            
             // Filtrer et ajouter les options
             allClientOptions.forEach(option => {
-                if (option.value === '') return;
-                
-                const clientPortId = option.getAttribute('data-port');
-                
-                if (selectedPortId === '' || clientPortId === selectedPortId) {
+                if (selectedPortId === '' || option.portId === selectedPortId) {
                     const newOption = document.createElement('option');
                     newOption.value = option.value;
-                    newOption.textContent = option.textContent;
-                    newOption.setAttribute('data-port', clientPortId);
+                    newOption.textContent = option.text;
+                    newOption.setAttribute('data-port', option.portId || '');
                     
-                    if (option.value === currentSelectedClientId) {
+                    if (option.value === currentSelection || option.value === currentSelectedClientId) {
                         newOption.selected = true;
                     }
                     
@@ -184,23 +208,38 @@
             });
         }
         
-        function setPortFromSelectedClient() {
-            // Trouver le client sélectionné
-            const selectedOption = allClientOptions.find(opt => opt.value === currentSelectedClientId);
-            if (selectedOption && selectedOption.getAttribute('data-port')) {
-                const clientPortId = selectedOption.getAttribute('data-port');
-                if (clientPortId && portFilter.querySelector(`option[value="${clientPortId}"]`)) {
-                    portFilter.value = clientPortId;
+        function initializeFilter() {
+            // Trouver le client sélectionné pour définir le port
+            if (currentSelectedClientId) {
+                const selectedOption = Array.from(clientSelect.options).find(opt => opt.value === currentSelectedClientId);
+                if (selectedOption && selectedOption.getAttribute('data-port')) {
+                    const clientPortId = selectedOption.getAttribute('data-port');
+                    if (clientPortId && portFilter) {
+                        // Définir la valeur du filtre port
+                        const portOption = portFilter.querySelector(`option[value="${clientPortId}"]`);
+                        if (portOption) {
+                            portFilter.value = clientPortId;
+                        }
+                    }
                 }
+            }
+            
+            // Sauvegarder les options
+            saveOriginalOptions();
+            
+            // Appliquer le filtre
+            if (typeSelect.value === 'client_existant') {
+                filterClientsByPort();
             }
         }
         
-        typeSelect.addEventListener('change', togglePartieAdverse);
-        portFilter.addEventListener('change', filterClientsByPort);
+        // Ajouter les écouteurs d'événements
+        if (typeSelect) typeSelect.addEventListener('change', togglePartieAdverse);
+        if (portFilter) portFilter.addEventListener('change', filterClientsByPort);
         
-        setPortFromSelectedClient();
+        // Initialiser
+        initializeFilter();
         togglePartieAdverse();
-        filterClientsByPort();
     });
 </script>
 @endsection

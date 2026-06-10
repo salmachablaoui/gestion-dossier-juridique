@@ -177,7 +177,10 @@
                     <select name="dossier_id" id="dossier_id" class="form-control @error('dossier_id') is-invalid @enderror" required>
                         <option value="">Sélectionner un dossier</option>
                         @foreach($dossiers as $dossier)
-                            <option value="{{ $dossier->id }}" {{ (isset($selectedDossier) && $selectedDossier->id == $dossier->id) ? 'selected' : '' }}>
+                            <option value="{{ $dossier->id }}" 
+                                data-avocat-id="{{ $dossier->avocat_id }}"
+                                data-avocat-nom="{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '' }}"
+                                {{ (isset($selectedDossier) && $selectedDossier->id == $dossier->id) ? 'selected' : '' }}>
                                 {{ $dossier->numero_dossier }} - {{ Str::limit($dossier->affaire, 50) }}
                             </option>
                         @endforeach
@@ -189,14 +192,8 @@
                 
                 <div class="form-group">
                     <label>Avocat</label>
-                    <select name="avocat_id" id="avocat_id" class="form-control @error('avocat_id') is-invalid @enderror">
-                        <option value="">Sélectionner un avocat</option>
-                        @foreach($avocats as $avocat)
-                            <option value="{{ $avocat->id }}">
-                                {{ $avocat->prenom }} {{ $avocat->nom }} - {{ $avocat->specialite ?? 'Généraliste' }}
-                            </option>
-                        @endforeach
-                    </select>
+                    <input type="hidden" name="avocat_id" id="avocat_id">
+                    <input type="text" id="avocat_nom" class="form-control" readonly style="background: #f8fafc; cursor: not-allowed;" value="">
                     @error('avocat_id')
                         <small style="color: #dc2626; font-size: 0.75rem;">{{ $message }}</small>
                     @enderror
@@ -257,6 +254,41 @@
 </div>
 
 <script>
+    // Éléments du DOM
+    const dossierSelect = document.getElementById('dossier_id');
+    const avocatIdInput = document.getElementById('avocat_id');
+    const avocatNomInput = document.getElementById('avocat_nom');
+    
+    // Fonction pour mettre à jour l'avocat selon le dossier sélectionné
+    function updateAvocat() {
+        const selectedOption = dossierSelect.options[dossierSelect.selectedIndex];
+        const avocatId = selectedOption ? selectedOption.dataset.avocatId : null;
+        const avocatNom = selectedOption ? selectedOption.dataset.avocatNom : null;
+        
+        if (selectedOption && selectedOption.value && avocatId && avocatNom) {
+            // Avocat trouvé
+            avocatIdInput.value = avocatId;
+            avocatNomInput.value = avocatNom;
+        } else if (selectedOption && selectedOption.value) {
+            // Pas d'avocat affecté au dossier
+            avocatIdInput.value = '';
+            avocatNomInput.value = '';
+        } else {
+            // Aucun dossier sélectionné
+            avocatIdInput.value = '';
+            avocatNomInput.value = '';
+        }
+    }
+    
+    // Écouteur d'événement
+    dossierSelect.addEventListener('change', updateAvocat);
+    
+    // Initialisation au chargement
+    if (dossierSelect.value) {
+        updateAvocat();
+    }
+    
+    // Gestion des tranches
     const montantTotal = document.getElementById('montant_total');
     const tranche1Montant = document.getElementById('tranche1_montant');
     const tranche2Montant = document.getElementById('tranche2_montant');

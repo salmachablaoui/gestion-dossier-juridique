@@ -68,50 +68,80 @@ class DossierController extends Controller
         return view('admin.dossiers.show', compact('dossier'));
     }
     
-    /**
-     * Exporter les dossiers en PDF
-     */
-    public function exportPDF(Request $request)
-    {
-        $query = Dossier::with(['avocat', 'createur']);
-        
-        // Appliquer les mêmes filtres que l'affichage
-        if ($request->has('statut') && $request->statut != '') {
-            $query->where('statut', $request->statut);
-        }
-        
-        if ($request->has('search') && $request->search != '') {
-            $search = $request->search;
-            $query->where(function($q) use ($search) {
-                $q->where('numero_dossier', 'like', "%{$search}%")
-                  ->orWhere('affaire', 'like', "%{$search}%");
-            });
-        }
-        
-        $dossiers = $query->orderBy('created_at', 'desc')->get();
-        
-        // Statistiques pour le rapport
-        $stats = [
-            'total' => $dossiers->count(),
-            'date_generation' => now()->format('d/m/Y H:i'),
-            'filtres' => [
-                'statut' => $request->statut ?? 'Tous',
-                'recherche' => $request->search ?? 'Aucun',
-            ]
-        ];
-        
-        $pdf = Pdf::loadView('admin.dossiers.export-pdf', compact('dossiers', 'stats'));
-        
-        // Configuration du PDF
-        $pdf->setPaper('A4', 'landscape');
-        $pdf->setOptions([
-            'defaultFont' => 'DejaVu Sans',
-            'isHtml5ParserEnabled' => true,
-            'isRemoteEnabled' => true
-        ]);
-        
-        $filename = 'rapport_dossiers_' . date('Y-m-d_His') . '.pdf';
-        
-        return $pdf->download($filename);
+   /**
+ * Exporter les dossiers en PDF
+ */
+public function exportPDF(Request $request)
+{
+    $query = Dossier::with(['avocat', 'createur', 'stades', 'partieAdverse']);
+    
+    // Appliquer les memes filtres que l'affichage
+    $filtreStatut = null;
+    $filtreSearch = null;
+    $filtreDateDebut = null;
+    $filtreDateFin = null;
+    
+    if ($request->has('statut') && $request->statut != '') {
+        $filtreStatut = $request->statut;
+        $query->where('statut', $request->statut);
     }
+    
+    if ($request->has('search') && $request->search != '') {
+        $filtreSearch = $request->search;
+        $search = $request->search;
+        $query->where(function($q) use ($search) {
+            $q->where('numero_dossier', 'like', "%{$search}%")
+              ->orWhere('affaire', 'like', "%{$search}%")
+              ->orWhere('objet_litige', 'like', "%{$search}%");
+        });
+    }
+    
+    if ($request->has('date_debut') && $request->date_debut != '') {
+        $filtreDateDebut = $request->date_debut;
+        $query->whereDate('date_creation', '>=', $request->date_debut);
+    }
+    
+    if ($request->has('date_fin') && $request->date_fin != '') {
+        $filtreDateFin = $request->date_fin;
+        $query->whereDate('date_creation', '<=', $request->date_fin);
+    }
+    
+    $dossiers = $query->orderBy('created_at', 'desc')->get();
+    
+    // Traduire le statut pour l'affichage
+    $statutLabel = 'Tous';
+    if ($filtreStatut) {
+        switch($filtreStatut) {
+            case 'en_cours':
+                $statutLabel = 'En cours';
+                break;
+            case 'suspendu':
+                $statutLabel = 'Suspendu';
+                break;
+            case 'cloture':
+                $statutLabel = 'Cloture';
+                break;
+        }
+    }
+    
+    $pdf = Pdf::loadView('admin.dossiers.export-pdf', [
+        'dossiers' => $dossiers,
+        'filtreStatut' => $statutLabel,
+        'filtreSearch' => $filtreSearch,
+        'filtreDateDebut' => $filtreDateDebut,
+        'filtreDateFin' => $filtreDateFin
+    ]);
+    
+    // Configuration du PDF
+    $pdf->setPaper('A4', 'landscape');
+    $pdf->setOptions([
+        'defaultFont' => 'DejaVu Sans',
+        'isHtml5ParserEnabled' => true,
+        'isRemoteEnabled' => true
+    ]);
+    
+    $filename = 'rapport_dossiers_' . date('Y-m-d_His') . '.pdf';
+    
+    return $pdf->download($filename);
+}
 }

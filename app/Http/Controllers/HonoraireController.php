@@ -35,13 +35,14 @@ class HonoraireController extends Controller
     }
 
     public function create($dossierId = null)
-    {
-        $dossiers = Dossier::orderBy('created_at', 'desc')->get();
-        $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
-        $selectedDossier = $dossierId ? Dossier::find($dossierId) : null;
-        
-        return view('honoraires.create', compact('dossiers', 'avocats', 'selectedDossier'));
-    }
+{
+    // Charger les dossiers avec leur relation avocat
+    $dossiers = Dossier::with('avocat')->orderBy('created_at', 'desc')->get();
+    $avocats = Avocat::where('statut', 'actif')->orderBy('nom')->get();
+    $selectedDossier = $dossierId ? Dossier::with('avocat')->find($dossierId) : null;
+    
+    return view('honoraires.create', compact('dossiers', 'avocats', 'selectedDossier'));
+}
 
     public function store(Request $request)
     {

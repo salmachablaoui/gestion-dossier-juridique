@@ -129,14 +129,9 @@
                         </span>
                     </div>
                     <td data-label="Actions">
-                        <x-buttons.action-buttons 
-                            :viewRoute="route('admin.honoraires.show', $honoraire->id)"
-                            :editRoute="route('admin.honoraires.edit', $honoraire->id)"
-                            :deleteRoute="route('admin.honoraires.destroy', $honoraire->id)"
-                            :showEdit="true"
-                            :showDelete="true"
-                            :canModify="true"
-                        />
+                        <a href="{{ route('admin.honoraires.show', $honoraire->id) }}" class="btn-action btn-view" title="Voir">
+    <i class="fas fa-eye"></i>
+</a>
                     </div>
                 </tr>
                 @empty

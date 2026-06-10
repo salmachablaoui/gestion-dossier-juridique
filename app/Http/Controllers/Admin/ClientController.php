@@ -94,10 +94,17 @@ class ClientController extends Controller
     }
 
     public function show(Client $client)
-    {
-        $client->load(['port', 'createur']);
-        return view('admin.clients.show', compact('client'));
-    }
+{
+    $client->load(['port', 'createur']);
+    
+    // Récupérer les dossiers où ce client est partie adverse
+    $dossiers = \App\Models\Dossier::where('partie_adverse_id', $client->id)
+        ->with(['avocat', 'stades'])
+        ->orderBy('created_at', 'desc')
+        ->paginate(10);
+    
+    return view('admin.clients.show', compact('client', 'dossiers'));
+}
 
     public function edit(Client $client)
     {

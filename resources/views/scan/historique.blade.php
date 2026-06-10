@@ -33,6 +33,101 @@
         color: #1e3a6e;
     }
     
+    /* Filtres */
+    .filters-bar {
+        background: white;
+        border-radius: 16px;
+        padding: 20px 24px;
+        margin-bottom: 24px;
+        border: 1px solid #e2e8f0;
+    }
+    
+    .filters-form {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        align-items: flex-end;
+    }
+    
+    .filter-group {
+        flex: 1;
+        min-width: 180px;
+    }
+    
+    .filter-group label {
+        display: block;
+        font-size: 0.7rem;
+        color: #64748b;
+        margin-bottom: 5px;
+        text-transform: uppercase;
+        font-weight: 600;
+        letter-spacing: 0.5px;
+    }
+    
+    .filter-group select,
+    .filter-group input {
+        width: 100%;
+        padding: 10px 12px;
+        border: 1px solid #e2e8f0;
+        border-radius: 8px;
+        font-size: 0.85rem;
+        transition: all 0.2s ease;
+        background: #f8fafc;
+    }
+    
+    .filter-group select:focus,
+    .filter-group input:focus {
+        outline: none;
+        border-color: #1e3a6e;
+        box-shadow: 0 0 0 3px rgba(30,58,110,0.1);
+        background: white;
+    }
+    
+    .filter-buttons {
+        display: flex;
+        gap: 10px;
+        align-items: center;
+    }
+    
+    .btn-filter {
+        background: linear-gradient(135deg, #1e3a6e, #2952a3);
+        color: white;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .btn-filter:hover {
+        background: linear-gradient(135deg, #152c52, #1e3a6e);
+        transform: translateY(-1px);
+    }
+    
+    .btn-reset {
+        background: #f1f5f9;
+        color: #475569;
+        border: none;
+        padding: 10px 24px;
+        border-radius: 8px;
+        cursor: pointer;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+        font-weight: 500;
+    }
+    
+    .btn-reset:hover {
+        background: #e2e8f0;
+        transform: translateY(-1px);
+    }
+    
     .historique-container {
         background: white;
         border-radius: 16px;
@@ -75,6 +170,16 @@
         font-weight: 600;
         color: #1e293b;
         margin: 0;
+    }
+    
+    .section-badge {
+        background: #e2e8f0;
+        color: #475569;
+        padding: 4px 10px;
+        border-radius: 20px;
+        font-size: 0.7rem;
+        margin-left: 10px;
+        display: inline-block;
     }
     
     .historique-table {
@@ -259,6 +364,19 @@
             flex-direction: column;
             align-items: flex-start;
         }
+        
+        .filters-form {
+            flex-direction: column;
+        }
+        
+        .filter-group {
+            width: 100%;
+        }
+        
+        .filter-buttons {
+            width: 100%;
+            justify-content: flex-end;
+        }
     }
 </style>
 
@@ -279,6 +397,58 @@
         <h3><i class="fas fa-times-circle"></i> Rejetés</h3>
         <div class="number">{{ $stats['rejetes'] ?? 0 }}</div>
     </div>
+</div>
+
+<!-- Barre de filtres -->
+<div class="filters-bar">
+    <form method="GET" action="{{ route('scan.historique') }}" class="filters-form">
+        <div class="filter-group">
+            <label><i class="fas fa-folder"></i> DOSSIER</label>
+            <select name="dossier_id">
+                <option value="">Tous les dossiers</option>
+                @foreach($dossiersList ?? [] as $dossierItem)
+                    <option value="{{ $dossierItem->id }}" {{ request('dossier_id') == $dossierItem->id ? 'selected' : '' }}>
+                        {{ $dossierItem->numero_dossier }} - {{ Str::limit($dossierItem->affaire, 40) }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label><i class="fas fa-file-alt"></i> TYPE DE DOCUMENT</label>
+            <select name="type_document">
+                <option value="">Tous les types</option>
+                <option value="lettre_designation" {{ request('type_document') == 'lettre_designation' ? 'selected' : '' }}>Lettre de désignation</option>
+                <option value="mise_en_demeure" {{ request('type_document') == 'mise_en_demeure' ? 'selected' : '' }}>Mise en demeure</option>
+                <option value="requete" {{ request('type_document') == 'requete' ? 'selected' : '' }}>Requête</option>
+                <option value="jugement" {{ request('type_document') == 'jugement' ? 'selected' : '' }}>Jugement</option>
+                <option value="detention_pv" {{ request('type_document') == 'detention_pv' ? 'selected' : '' }}>Détention PV</option>
+                <option value="devis" {{ request('type_document') == 'devis' ? 'selected' : '' }}>Devis</option>
+                <option value="facture" {{ request('type_document') == 'facture' ? 'selected' : '' }}>Facture</option>
+                <option value="acte_service" {{ request('type_document') == 'acte_service' ? 'selected' : '' }}>Acte de service</option>
+            </select>
+        </div>
+        
+        <div class="filter-group">
+            <label><i class="fas fa-tag"></i> STATUT</label>
+            <select name="statut">
+                <option value="">Tous les statuts</option>
+                <option value="soumis" {{ request('statut') == 'soumis' ? 'selected' : '' }}>En attente de validation</option>
+                <option value="valide" {{ request('statut') == 'valide' ? 'selected' : '' }}>Validé</option>
+                <option value="rejete" {{ request('statut') == 'rejete' ? 'selected' : '' }}>Rejeté</option>
+                <option value="scanne" {{ request('statut') == 'scanne' ? 'selected' : '' }}>Scanné</option>
+            </select>
+        </div>
+        
+        <div class="filter-buttons">
+            <button type="submit" class="btn-filter">
+                <i class="fas fa-search"></i> Filtrer
+            </button>
+            <a href="{{ route('scan.historique') }}" class="btn-reset">
+                <i class="fas fa-undo"></i> Réinitialiser
+            </a>
+        </div>
+    </form>
 </div>
 
 <div class="historique-container">

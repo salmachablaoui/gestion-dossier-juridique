@@ -352,23 +352,23 @@
                 
                 <!-- Bouton SCANNER (si document en brouillon) -->
                 @if($document->statut_document === 'brouillon')
-                    <form action="{{ route('scan.scanDocument', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                    <form action="{{ route('scan.scanDocument', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;" class="scan-form">
                         @csrf
-                        <label class="btn-icon btn-upload" style="cursor: pointer;">
+                        <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" data-document-id="{{ $document->id }}" style="display: none;">
+                        <button type="button" class="btn-icon btn-upload" onclick="triggerFileInput(this)">
                             <i class="fas fa-upload"></i> Scanner
-                            <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
-                        </label>
+                        </button>
                     </form>
                 @endif
                 
                 <!-- Bouton RESCANNER (si document rejeté) -->
                 @if($document->statut_validation === 'rejete')
-                    <form action="{{ route('scan.rescanner', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;">
+                    <form action="{{ route('scan.rescanner', $document->id) }}" method="POST" enctype="multipart/form-data" style="display: inline-block;" class="scan-form">
                         @csrf
-                        <label class="btn-icon btn-rescanner" style="cursor: pointer;">
+                        <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" data-document-id="{{ $document->id }}" style="display: none;">
+                        <button type="button" class="btn-icon btn-rescanner" onclick="triggerFileInput(this)">
                             <i class="fas fa-redo-alt"></i> Rescanner
-                            <input type="file" name="fichier" class="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="this.form.submit()">
-                        </label>
+                        </button>
                     </form>
                 @endif
                 
@@ -396,19 +396,23 @@
 </table>
 
 <script>
-    document.querySelectorAll('.file-input').forEach(input => {
-        input.addEventListener('change', function() {
-            if (this.files.length > 0) {
-                const form = this.closest('form');
-                const btn = form.querySelector('.btn-upload, .btn-rescanner');
-                if (btn) {
+    function triggerFileInput(buttonElement) {
+        const form = buttonElement.closest('form');
+        const fileInput = form.querySelector('.file-input');
+        
+        if (fileInput) {
+            fileInput.click();
+            
+            fileInput.onchange = function() {
+                if (this.files.length > 0) {
+                    const btn = form.querySelector('button');
                     const originalText = btn.innerHTML;
                     btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Upload...';
-                    btn.style.opacity = '0.7';
+                    btn.disabled = true;
+                    form.submit();
                 }
-                form.submit();
-            }
-        });
-    });
+            };
+        }
+    }
 </script>
 @endsection

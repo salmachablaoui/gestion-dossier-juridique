@@ -298,7 +298,7 @@
                 }
             @endphp
             <tr>
-                <td><strong>{{ $dossier->numero_dossier }}</strong></td>
+                <td> <i class="fas fa-file-alt"></i> <strong>{{ $dossier->numero_dossier }}</strong></td>
                 <td>{{ Str::limit($dossier->affaire, 35) }}</td>
                 <td class="partie-adverse-cell" title="{{ $partieAdverseText }}">
                     {{ Str::limit($partieAdverseText, 35) }}

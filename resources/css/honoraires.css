@@ -569,3 +569,58 @@
         height: 28px;
     }
 }
+/* ==================== STYLES POUR LES HONORAIRES ==================== */
+.info-tranches {
+    background: #f8fafc;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 20px 0;
+    border: 1px solid #e2e8f0;
+}
+
+.info-tranches h4 {
+    font-size: 0.9rem;
+    color: #1e3a6e;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.tranche-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid #e2e8f0;
+}
+
+.tranche-item:last-child {
+    border-bottom: none;
+}
+
+.tranche-montant {
+    font-weight: 700;
+    color: #1e3a6e;
+    font-size: 1rem;
+}
+
+.help-text {
+    font-size: 0.7rem;
+    color: #64748b;
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 5px;
+}
+
+.help-text i {
+    font-size: 0.65rem;
+}
+
+.error-text {
+    color: #dc2626;
+    font-size: 0.7rem;
+    margin-top: 6px;
+    display: block;
+}

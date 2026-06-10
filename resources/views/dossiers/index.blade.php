@@ -8,16 +8,30 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
 <div class="stats-cards">
-    <div class="stat-card"><h3>Total dossiers</h3><div class="number">{{ $stats['total'] }}</div></div>
-    <div class="stat-card"><h3>En cours</h3><div class="number">{{ $stats['encours'] }}</div></div>
-    <div class="stat-card"><h3>Suspendus</h3><div class="number">{{ $stats['suspendus'] }}</div></div>
-    <div class="stat-card"><h3>Clotures</h3><div class="number">{{ $stats['clotures'] }}</div></div>
+    <div class="stat-card">
+        <h3><i class="fas fa-folder"></i> Total dossiers</h3>
+        <div class="number">{{ $stats['total'] }}</div>
+    </div>
+    <div class="stat-card">
+        <h3><i class="fas fa-play-circle"></i> En cours</h3>
+        <div class="number">{{ $stats['encours'] }}</div>
+    </div>
+    <div class="stat-card">
+        <h3><i class="fas fa-pause-circle"></i> Suspendus</h3>
+        <div class="number">{{ $stats['suspendus'] }}</div>
+    </div>
+    <div class="stat-card">
+        <h3><i class="fas fa-check-circle"></i> Clôturés</h3>
+        <div class="number">{{ $stats['clotures'] }}</div>
+    </div>
 </div>
 
 <div class="dossiers-container">
     <div class="section-header">
         <div class="section-title">
-            <div class="section-icon">📁</div>
+            <div class="section-icon">
+                <i class="fas fa-folder-open"></i>
+            </div>
             <div>
                 <h2>Liste des dossiers juridiques</h2>
                 <span class="section-badge">{{ $dossiers->total() }} dossier(s)</span>
@@ -62,30 +76,104 @@
                 } else {
                     $partieAdverseText = 'Non spécifié';
                 }
+                
+                // Mapping des stades pour l'affichage
+                $stadeLabel = '';
+                $stadeIcon = '';
+                $stadeClass = '';
+                
+                switch($stadeType) {
+                    case 'premiere_instance':
+                        $stadeLabel = 'Première instance';
+                        $stadeIcon = 'gavel';
+                        $stadeClass = 'stade-premiere_instance';
+                        break;
+                    case 'appel':
+                        $stadeLabel = 'Appel';
+                        $stadeIcon = 'scale-balanced';
+                        $stadeClass = 'stade-appel';
+                        break;
+                    case 'cassation':
+                        $stadeLabel = 'Cassation';
+                        $stadeIcon = 'balance-scale';
+                        $stadeClass = 'stade-cassation';
+                        break;
+                    default:
+                        $stadeLabel = 'Non défini';
+                        $stadeIcon = 'question-circle';
+                        $stadeClass = 'stade-indefini';
+                }
+                
+                // Mapping des statuts pour l'affichage
+                $statutLabel = '';
+                $statutIcon = '';
+                $statutClass = '';
+                
+                switch($dossier->statut) {
+                    case 'en_cours':
+                        $statutLabel = 'En cours';
+                        $statutIcon = 'clock';
+                        $statutClass = 'statut-en_cours';
+                        break;
+                    case 'suspendu':
+                        $statutLabel = 'Suspendu';
+                        $statutIcon = 'pause';
+                        $statutClass = 'statut-suspendu';
+                        break;
+                    case 'cloture':
+                        $statutLabel = 'Clôturé';
+                        $statutIcon = 'check-circle';
+                        $statutClass = 'statut-cloture';
+                        break;
+                    default:
+                        $statutLabel = ucfirst($dossier->statut);
+                        $statutIcon = 'circle';
+                        $statutClass = 'statut-indefini';
+                }
             @endphp
             <tr>
-                <td><div class="numero-dossier">{{ $dossier->numero_dossier }}</div></td>
-                <td>{{ $dossier->affaire }}</td>
-                <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : 'Non affecté' }}</td>
-                <td>{{ $partieAdverseText }}</td>
                 <td>
-                    @if($stadeType)
-                        <span class="badge stade-{{ $stadeType }}">
-                            @if($stadeType == 'premiere_instance') 1ère instance
-                            @elseif($stadeType == 'appel') Appel
-                            @else Cassation
-                            @endif
-                        </span>
+                    <div class="numero-dossier">
+                        <i class="fas fa-file-alt"></i>
+                        {{ $dossier->numero_dossier }}
+                    </div>
+                </td>
+                <td>{{ $dossier->affaire }}</td>
+                <td>
+                    @if($dossier->avocat)
+                        {{ $dossier->avocat->prenom }} {{ $dossier->avocat->nom }}
                     @else
-                        <span class="badge stade-indefini">Non défini</span>
+                        <span style="color: #94A3B8;">
+                             Non affecté
+                        </span>
                     @endif
                 </td>
                 <td>
-                    <span class="badge statut-{{ $dossier->statut }}">
-                        {{ $dossier->statut === 'en_cours' ? 'En cours' : ($dossier->statut === 'suspendu' ? 'Suspendu' : 'Clôturé') }}
+                    
+                    {{ $partieAdverseText }}
+                </td>
+                <td>
+                    @if($stadeType)
+                        <span class="badge {{ $stadeClass }}">
+                            <i class="fas fa-{{ $stadeIcon }}"></i>
+                            {{ $stadeLabel }}
+                        </span>
+                    @else
+                        <span class="badge stade-indefini">
+                            <i class="fas fa-question-circle"></i>
+                            Non défini
+                        </span>
+                    @endif
+                </td>
+                <td>
+                    <span class="badge {{ $statutClass }}">
+                        <i class="fas fa-{{ $statutIcon }}"></i>
+                        {{ $statutLabel }}
                     </span>
                 </td>
-                <td>{{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}</td>
+                <td>
+                    {{ $dossier->date_creation instanceof \Carbon\Carbon ? $dossier->date_creation->format('d/m/Y') : \Carbon\Carbon::parse($dossier->date_creation)->format('d/m/Y') }}
+                </td>
                 <td>
                     <div class="action-buttons">
                         <a href="{{ route('dossiers.show', $dossier->id) }}" class="btn-action btn-view" title="Voir">
@@ -109,7 +197,8 @@
             @empty
             <tr>
                 <td colspan="8" class="empty-row">
-                    <i class="fas fa-folder-open"></i> Aucun dossier trouvé
+                    <i class="fas fa-folder-open"></i>
+                    <p>Aucun dossier trouvé</p>
                 </td>
             </tr>
             @endforelse

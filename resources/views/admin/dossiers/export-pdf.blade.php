@@ -13,39 +13,78 @@
         body {
             font-family: 'DejaVu Sans', 'Segoe UI', Arial, sans-serif;
             background: #ffffff;
-            padding: 30px 25px;
-            font-size: 10pt;
+            padding: 20px 25px;
+            font-size: 9pt;
             color: #1e293b;
             line-height: 1.4;
+            position: relative;
+            min-height: 100vh;
+        }
+        
+        /* Contenu principal */
+        .content {
+            padding-bottom: 60px;
         }
         
         /* ============================================
-           EN-TÊTE
+           EN-TETE
         ============================================ */
         .header {
-            text-align: center;
-            margin-bottom: 30px;
-            padding-bottom: 20px;
-            border-bottom: 2px solid #e2e8f0;
-            position: relative;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #1e3a6e;
         }
         
-        .logo {
-            max-width: 100px;
-            margin-bottom: 12px;
+        .header-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .header-table td {
+            padding: 5px;
+            vertical-align: middle;
+        }
+        
+        .company-name {
+            font-size: 11pt;
+            font-weight: 700;
+            color: #1e3a6e;
+        }
+        
+        .company-info {
+            font-size: 8pt;
+            color: #64748b;
+            margin-top: 3px;
         }
         
         .title {
-            font-size: 18pt;
+            font-size: 16pt;
             font-weight: 700;
             color: #1e3a6e;
             letter-spacing: 1px;
         }
         
         .subtitle {
-            font-size: 9pt;
+            font-size: 8pt;
             color: #64748b;
-            margin-top: 6px;
+            margin-top: 4px;
+        }
+        
+        .logo-placeholder {
+            width: 60px;
+            height: 60px;
+            background: #1e3a6e;
+            border-radius: 8px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            float: right;
+        }
+        
+        .logo-initials {
+            color: white;
+            font-size: 18pt;
+            font-weight: 700;
         }
         
         /* ============================================
@@ -53,37 +92,26 @@
         ============================================ */
         .report-info {
             background: #f8fafc;
-            padding: 15px 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
+            padding: 12px 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
             border: 1px solid #e2e8f0;
         }
         
-        .info-grid {
-            display: flex;
-            flex-wrap: wrap;
-            justify-content: space-between;
+        .info-line {
+            padding: 4px 0;
+            font-size: 9pt;
+            color: #334155;
         }
         
-        .info-item {
-            flex: 1;
-            min-width: 200px;
-            padding: 6px 0;
-        }
-        
-        .info-label {
-            font-weight: 600;
+        .info-line strong {
             color: #475569;
-            font-size: 8pt;
-            text-transform: uppercase;
-            letter-spacing: 0.5px;
-            margin-bottom: 4px;
+            font-weight: 600;
         }
         
-        .info-value {
-            font-weight: 500;
-            color: #1e293b;
-            font-size: 10pt;
+        .separator {
+            color: #cbd5e1;
+            margin: 0 12px;
         }
         
         /* ============================================
@@ -91,30 +119,28 @@
         ============================================ */
         .stats {
             display: flex;
-            justify-content: space-between;
-            gap: 15px;
-            margin-bottom: 30px;
+            gap: 12px;
+            margin-bottom: 25px;
         }
         
         .stat-card {
             flex: 1;
             background: #ffffff;
             border: 1px solid #e2e8f0;
-            border-radius: 10px;
-            padding: 15px 10px;
+            border-radius: 8px;
+            padding: 12px 8px;
             text-align: center;
-            box-shadow: 0 1px 2px rgba(0,0,0,0.03);
         }
         
         .stat-number {
-            font-size: 22pt;
+            font-size: 20pt;
             font-weight: 700;
             color: #1e3a6e;
-            margin-bottom: 5px;
+            margin-bottom: 4px;
         }
         
         .stat-label {
-            font-size: 8pt;
+            font-size: 7pt;
             color: #64748b;
             text-transform: uppercase;
             letter-spacing: 0.5px;
@@ -124,101 +150,70 @@
            TABLEAU
         ============================================ */
         .table-container {
-            margin-top: 25px;
+            margin-top: 20px;
             overflow-x: auto;
         }
         
         .dossiers-table {
             width: 100%;
             border-collapse: collapse;
-            font-size: 9pt;
+            font-size: 8pt;
         }
         
         .dossiers-table th {
             background: #1e3a6e;
             color: #ffffff;
-            padding: 12px 10px;
+            padding: 10px 8px;
             text-align: left;
             font-weight: 600;
-            font-size: 8pt;
+            font-size: 7pt;
             letter-spacing: 0.5px;
         }
         
         .dossiers-table td {
-            padding: 10px;
+            padding: 8px;
             border-bottom: 1px solid #e2e8f0;
             color: #334155;
+            vertical-align: top;
         }
         
         .dossiers-table tr:last-child td {
             border-bottom: none;
         }
         
-        .dossiers-table tr:hover {
-            background: #f8fafc;
-        }
-        
-        /* Badges de statut */
-        .statut-badge {
-            display: inline-block;
-            padding: 4px 10px;
-            border-radius: 20px;
-            font-size: 7pt;
-            font-weight: 600;
-        }
-        
-        .statut-encours {
-            background: #dbeafe;
-            color: #1e40af;
-        }
-        
-        .statut-suspendu {
-            background: #fef3c7;
-            color: #92400e;
-        }
-        
-        .statut-cloture {
-            background: #d1fae5;
-            color: #065f46;
-        }
-        
-        /* Stade badge */
-        .stade-badge {
-            display: inline-block;
-            padding: 4px 8px;
-            border-radius: 4px;
-            font-size: 7pt;
-            background: #f1f5f9;
-            color: #475569;
-        }
-        
         /* ============================================
-           PIED DE PAGE
+           PIED DE PAGE FIXE
         ============================================ */
+        @page {
+            margin: 20px 25px;
+            padding-bottom: 20px;
+        }
+        
         .footer {
-            margin-top: 35px;
-            padding-top: 20px;
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            width: 100%;
             text-align: center;
             font-size: 7pt;
             color: #94a3b8;
             border-top: 1px solid #e2e8f0;
+            padding-top: 10px;
+            margin-top: 20px;
+            background: white;
         }
         
         .footer p {
-            margin: 4px 0;
+            margin: 3px 0;
         }
         
-        /* ============================================
-           UTILITAIRES
-        ============================================ */
-        .text-right {
-            text-align: right;
+        /* Pour garantir que le footer est bien en bas sur la derniere page */
+        body {
+            margin-bottom: 80px;
         }
         
-        .text-center {
-            text-align: center;
-        }
-        
+        /* Utilitaires */
         .font-bold {
             font-weight: 700;
         }
@@ -226,107 +221,89 @@
         .text-muted {
             color: #64748b;
         }
-
-        /* Style pour la version en ligne */
-.info-line {
-    padding: 5px 0;
-    font-size: 9pt;
-    color: #334155;
-}
-
-.info-line strong {
-    color: #475569;
-    font-weight: 600;
-}
-
-.separator {
-    color: #cbd5e1;
-    margin: 0 15px;
-}
         
-        /* Impression */
         @media print {
             body {
                 padding: 0;
+                margin-bottom: 60px;
             }
             
-            .dossiers-table tr:hover {
-                background: none;
+            .footer {
+                position: fixed;
+                bottom: 0;
+                left: 0;
+                right: 0;
             }
         }
     </style>
 </head>
 <body>
-<!-- EN-TÊTE -->
-@php
-    $logoPath = public_path('images/anp-logo.jpeg');
-    $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
-@endphp
 
-<div class="header">
-    <!-- GAUCHE : Infos entreprise -->
-    <!-- EN-TÊTE -->
-@php
-    $logoPath = public_path('images/anp-logo.jpeg');
-    $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
-@endphp
+<!-- CONTENU PRINCIPAL -->
+<div class="content">
+    <!-- EN-TETE -->
+    @php
+        $logoPath = public_path('images/anp-logo.jpeg');
+        $logoBase64 = file_exists($logoPath) ? base64_encode(file_get_contents($logoPath)) : null;
+    @endphp
 
-<div class="header">
-    <table style="width: 100%; border-collapse: collapse;">
-        <tr>
-            <!-- Colonne gauche : Coordonnées de l'entreprise -->
-            <td style="width: 33%; text-align: left; vertical-align: middle;">
-                <div class="company-info">
+    <div class="header">
+        <table class="header-table">
+            <tr>
+                <td style="width: 40%; text-align: left;">
                     <div class="company-name">Agence Nationale des Ports</div>
-                    <div class="company-contact">Tel: +212 5XX XXX XXX</div>
-                    <div class="company-email">Email: contact@anp.ma</div>
-                </div>
-            </td>
-            
-            <!-- Colonne centre : Titre et sous-titre -->
-            <td style="width: 34%; text-align: center; vertical-align: middle;">
-                <div class="title">ANP Legal System</div>
-                <div class="subtitle">Rapport de gestion des dossiers juridiques</div>
-            </td>
-            
-            <!-- Colonne droite : Logo -->
-            <td style="width: 33%; text-align: right; vertical-align: middle;">
-                @if($logoBase64)
-                    <img src="data:image/jpeg;base64,{{ $logoBase64 }}" class="logo" alt="ANP">
-                @else
-                    <div class="logo-placeholder">
-                        <div class="logo-initials">ANP</div>
-                    </div>
-                @endif
-            </td>
-        </tr>
-    </table>
-</div>
-    
-   <!-- INFORMATIONS DU RAPPORT -->
-<div class="report-info">
-    <div class="info-line">
-        <strong>Date de génération :</strong> {{ $stats['date_generation'] }}
-        <span class="separator">|</span>
-        <strong>Statut filtré :</strong> {{ $stats['filtres']['statut'] }}
+                    <div class="company-info">Tel: +212 5XX XXX XXX</div>
+                    <div class="company-info">Email: contact@anp.ma</div>
+                </td>
+                <td style="width: 40%; text-align: center;">
+                    <div class="title">ANP Legal System</div>
+                    <div class="subtitle">Rapport de gestion des dossiers juridiques</div>
+                </td>
+                <td style="width: 30%; text-align: right;">
+                    @if($logoBase64)
+                        <img src="data:image/jpeg;base64,{{ $logoBase64 }}" style="max-width: 60px; max-height: 60px;" alt="ANP">
+                    @else
+                        <div class="logo-placeholder">
+                            <div class="logo-initials">ANP</div>
+                        </div>
+                    @endif
+                </td>
+            </tr>
+        </table>
     </div>
-    <div class="info-line">
-        <strong>Nombre total :</strong> {{ $stats['total'] }} dossier(s)
-        <span class="separator">|</span>
-        <strong>Montant total :</strong> {{ number_format($stats['total_montant'], 2) }} DH
+
+    <!-- INFORMATIONS DU RAPPORT -->
+    <div class="report-info">
+        <div class="info-line">
+            <strong>Date de generation :</strong> {{ now()->format('d/m/Y H:i:s') }}
+            <br>
+            <strong>Statut filtre :</strong> {{ $filtreStatut ?? 'Tous' }}
+            <br>
+            <strong>Nombre total :</strong> {{ $dossiers->count() }} dossier(s)
+        </div>
+        @if($filtreSearch)
+        <div class="info-line">
+            <strong>Recherche :</strong> {{ $filtreSearch }}
+        </div>
+        @endif
+        @if($filtreDateDebut || $filtreDateFin)
+        <div class="info-line">
+            <strong>Periode :</strong> 
+            @if($filtreDateDebut) Du {{ \Carbon\Carbon::parse($filtreDateDebut)->format('d/m/Y') }} @endif
+            @if($filtreDateFin) Au {{ \Carbon\Carbon::parse($filtreDateFin)->format('d/m/Y') }} @endif
+        </div>
+        @endif
     </div>
-</div>
-    
+
     <!-- STATISTIQUES -->
     @php
         $enCours = $dossiers->where('statut', 'en_cours')->count();
         $suspendus = $dossiers->where('statut', 'suspendu')->count();
         $clotures = $dossiers->where('statut', 'cloture')->count();
-        $montantMoyen = $dossiers->avg('enjeu_financier');
     @endphp
+
     
-    
-    
+
     <!-- TABLEAU DES DOSSIERS -->
     <div class="table-container">
         <table class="dossiers-table">
@@ -336,49 +313,93 @@
                     <th>Affaire</th>
                     <th>Avocat</th>
                     <th>Juriste</th>
+                    <th>Partie adverse</th>
                     <th>Stade</th>
                     <th>Statut</th>
-                    <th>Date création</th>
                 </tr>
             </thead>
             <tbody>
                 @forelse($dossiers as $dossier)
+                @php
+                    // Recuperer le stade actuel
+                    $stadeActuel = $dossier->stades->sortByDesc('created_at')->first();
+                    $stadeLabel = '';
+                    if ($stadeActuel) {
+                        switch($stadeActuel->type) {
+                            case 'premiere_instance':
+                                $stadeLabel = '1ere instance';
+                                break;
+                            case 'appel':
+                                $stadeLabel = 'Appel';
+                                break;
+                            case 'cassation':
+                                $stadeLabel = 'Cassation';
+                                break;
+                            default:
+                                $stadeLabel = 'Non defini';
+                        }
+                    } else {
+                        $stadeLabel = 'Non defini';
+                    }
+                    
+                    // Recuperer la partie adverse
+                    $partieAdverseText = '';
+                    if ($dossier->partie_adverse_id && $dossier->partieAdverse) {
+                        $partieAdverseText = $dossier->partieAdverse->nom_client;
+                    } elseif ($dossier->partie_adverse_nom && !empty($dossier->partie_adverse_nom)) {
+                        $partieAdverseText = $dossier->partie_adverse_nom;
+                    } elseif ($dossier->partie_adverse_infos && !empty($dossier->partie_adverse_infos)) {
+                        $partieAdverseText = $dossier->partie_adverse_infos;
+                    } else {
+                        $partieAdverseText = 'Non specifie';
+                    }
+                    
+                    // Statut texte
+                    $statutTexte = '';
+                    if ($dossier->statut === 'en_cours') {
+                        $statutTexte = 'En cours';
+                    } elseif ($dossier->statut === 'suspendu') {
+                        $statutTexte = 'Suspendu';
+                    } else {
+                        $statutTexte = 'Cloture';
+                    }
+                @endphp
                 <tr>
                     <td class="font-bold">{{ $dossier->numero_dossier }}</td>
-                    <td>{{ Str::limit($dossier->affaire, 45) }}</td>
+                    <td>{{ Str::limit($dossier->affaire, 50) }}</td>
                     <td>{{ $dossier->avocat ? $dossier->avocat->prenom . ' ' . $dossier->avocat->nom : '-' }}</td>
-                    <td>{{ $dossier->createur->name ?? '-' }}</td>
-                    <td>
-                        <span class="stade-badge">{{ $dossier->stade_label }}</span>
-                    </td>
-                    <td>
-                        <span class="statut-badge statut-{{ $dossier->statut }}">
-                            @if($dossier->statut === 'en_cours')
-                                En cours
-                            @elseif($dossier->statut === 'suspendu')
-                                Suspendu
-                            @else
-                                Clôturé
-                            @endif
-                        </span>
-                    </td>
-                    <td>{{ $dossier->date_creation->format('d/m/Y') }}</td>
+                    <td>{{ $dossier->createur ? $dossier->createur->name : '-' }}</td>
+                    <td>{{ $partieAdverseText }}</td>
+                    <td>{{ $stadeLabel }}</td>
+                    <td>{{ $statutTexte }}</td>
                 </tr>
                 @empty
                 <tr>
-                    <td colspan="8" style="text-align: center; padding: 40px; color: #94a3b8;">
-                        Aucun dossier trouvé pour cette période
+                    <td colspan="7" style="text-align: center; padding: 40px; color: #94a3b8;">
+                        Aucun dossier trouve pour cette periode
                     </td>
                 </tr>
                 @endforelse
             </tbody>
         </table>
     </div>
-    
-    <!-- PIED DE PAGE -->
-    <div class="footer">
-        <p>ANP Legal System - Agence Nationale des Ports du Maroc</p>
-        <p>Document généré automatiquement le {{ $stats['date_generation'] }} - Tous droits réservés</p>
-    </div>
+</div>
+
+<!-- PIED DE PAGE FIXE (s'affiche en bas de CHAQUE page) -->
+<div class="footer">
+    <p>ANP Legal System - Agence Nationale des Ports du Maroc</p>
+    <p>Document genere automatiquement le {{ now()->format('d/m/Y H:i:s') }} - Tous droits reserves</p>
+    <script type="text/php">
+        if (isset($pdf)) {
+            $x = 520;
+            $y = 780;
+            $text = "Page {PAGE_NUM} / {PAGE_COUNT}";
+            $font = $fontMetrics->get_font("DejaVu Sans", "normal");
+            $size = 8;
+            $pdf->page_text($x, $y, $text, $font, $size, array(0.58, 0.65, 0.72));
+        }
+    </script>
+</div>
+
 </body>
 </html>
