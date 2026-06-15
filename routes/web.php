@@ -95,6 +95,10 @@ Route::middleware(['auth', 'role:admin'])->prefix('admin')->name('admin.')->grou
     // Gestion des honoraires pour admin (CONSULTATION UNIQUEMENT)
     Route::get('/honoraires', [AdminHonoraireController::class, 'index'])->name('honoraires.index');
     Route::get('/honoraires/{id}', [AdminHonoraireController::class, 'show'])->name('honoraires.show');
+
+
+    Route::get('/calendrier', [App\Http\Controllers\Admin\CalendrierController::class, 'index'])->name('calendrier.index');
+    Route::get('/calendrier/seance/{id}', [App\Http\Controllers\Admin\CalendrierController::class, 'getSeanceDetails'])->name('calendrier.seance.details');
 });
 
 // ==================== ROUTES SUIVI DES DOSSIERS ====================
@@ -200,6 +204,8 @@ Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendr
     Route::get('/', [CalendrierController::class, 'index'])->name('index');
     Route::get('/seance/{id}', [CalendrierController::class, 'getSeanceDetails'])->name('seance.details');
 });
+
+
 
 // ==================== ROUTES NOTIFICATIONS ====================
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {

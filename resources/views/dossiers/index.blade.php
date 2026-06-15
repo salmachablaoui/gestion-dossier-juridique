@@ -183,7 +183,7 @@
                         <a href="{{ route('dossiers.edit', $dossier->id) }}" class="btn-action btn-edit" title="Modifier">
                             <i class="fas fa-edit"></i>
                         </a>
-                        <form action="{{ route('dossiers.destroy', $dossier->id) }}" method="POST" style="display: inline;" onsubmit="return confirm('Supprimer ce dossier ?')">
+                        <form action="{{ route('dossiers.destroy', $dossier->id) }}" method="POST" style="display: inline;">
                             @csrf
                             @method('DELETE')
                             <button type="submit" class="btn-action btn-delete" title="Supprimer">
