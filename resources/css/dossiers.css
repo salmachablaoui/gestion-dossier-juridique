@@ -911,3 +911,279 @@ textarea.form-control {
     background: #E2E8F0; 
     color: #475569;
 }
+
+
+
+/* ============================================
+   HONORAIRE CARD - STYLES
+   ============================================ */
+
+/* ── Carte honoraire ──────────────────────────────────────────────────────── */
+.honoraire-card {
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    border: 1px solid #e2e8f0;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.04);
+}
+
+/* ── En-tête ─────────────────────────────────────────────────────────────── */
+.honoraire-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 16px;
+    padding-bottom: 16px;
+    border-bottom: 2px solid #f1f5f9;
+}
+
+.honoraire-montant {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.honoraire-label {
+    font-size: 0.7rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.honoraire-valeur {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #1e293b;
+}
+
+.honoraire-statut {
+    flex-shrink: 0;
+}
+
+/* ── Barre de progression ────────────────────────────────────────────────── */
+.honoraire-progress {
+    margin: 16px 0 20px;
+}
+
+.progress-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 6px;
+}
+
+.progress-label {
+    font-size: 0.7rem;
+    color: #64748b;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.progress-percentage {
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: #1e3a6e;
+}
+
+.progress-bar-container {
+    background: #e2e8f0;
+    border-radius: 20px;
+    height: 8px;
+    overflow: hidden;
+    position: relative;
+}
+
+.progress-bar-fill {
+    background: linear-gradient(135deg, #1e3a6e, #2952a3);
+    border-radius: 20px;
+    height: 100%;
+    transition: width 0.8s ease;
+}
+
+/* ── Détails des paiements ───────────────────────────────────────────────── */
+.honoraire-details {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 16px;
+    padding: 16px 0;
+    border-top: 1px solid #f1f5f9;
+    border-bottom: 1px solid #f1f5f9;
+}
+
+.detail-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.detail-icon {
+    width: 32px;
+    height: 32px;
+    border-radius: 8px;
+    background: #f8fafc;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.detail-icon i {
+    font-size: 0.85rem;
+}
+
+.detail-item .detail-label {
+    display: block;
+    font-size: 0.6rem;
+    color: #94a3b8;
+    text-transform: uppercase;
+    letter-spacing: 0.3px;
+}
+
+.detail-item .detail-value {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #1e293b;
+}
+
+.detail-item .detail-value.paye {
+    color: #10b981;
+}
+
+.detail-item .detail-value.reste {
+    color: #dc2626;
+}
+
+/* ── Footer ───────────────────────────────────────────────────────────────── */
+.honoraire-footer {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-top: 16px;
+    padding-top: 4px;
+}
+
+.honoraire-notes {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.78rem;
+    color: #64748b;
+    background: #f8fafc;
+    padding: 8px 12px;
+    border-radius: 6px;
+    flex: 1;
+    min-width: 150px;
+}
+
+.honoraire-notes i {
+    color: #94a3b8;
+    font-size: 0.7rem;
+}
+
+.honoraire-actions {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.honoraire-actions .btn-action {
+    padding: 6px 14px;
+    border-radius: 6px;
+    font-size: 0.75rem;
+    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    transition: all 0.2s ease;
+}
+
+.honoraire-actions .btn-view {
+    background: #e0f2fe;
+    color: #0369a1;
+}
+
+.honoraire-actions .btn-view:hover {
+    background: #bae6fd;
+    transform: translateY(-2px);
+}
+
+.honoraire-actions .btn-edit {
+    background: #e2e8f0;
+    color: #475569;
+}
+
+.honoraire-actions .btn-edit:hover {
+    background: #cbd5e1;
+    transform: translateY(-2px);
+}
+
+/* ── État vide ───────────────────────────────────────────────────────────── */
+.honoraire-empty {
+    text-align: center;
+    padding: 40px 20px;
+    color: #94a3b8;
+}
+
+.honoraire-empty i {
+    font-size: 2.5rem;
+    color: #cbd5e1;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.honoraire-empty p {
+    font-size: 0.9rem;
+    margin-bottom: 4px;
+}
+
+.btn-add {
+    background: linear-gradient(135deg, #1e3a6e, #2952a3);
+    color: white;
+    border: none;
+    padding: 8px 18px;
+    border-radius: 8px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    cursor: pointer;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    transition: all 0.3s ease;
+    text-decoration: none;
+}
+
+.btn-add:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(30,58,110,0.3);
+    color: white;
+}
+
+/* ── Responsive ───────────────────────────────────────────────────────────── */
+@media (max-width: 640px) {
+    .honoraire-header {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+    
+    .honoraire-details {
+        grid-template-columns: 1fr;
+        gap: 10px;
+    }
+    
+    .honoraire-footer {
+        flex-direction: column;
+        align-items: stretch;
+    }
+    
+    .honoraire-actions {
+        justify-content: center;
+    }
+    
+    .honoraire-actions .btn-action {
+        flex: 1;
+        justify-content: center;
+    }
+}

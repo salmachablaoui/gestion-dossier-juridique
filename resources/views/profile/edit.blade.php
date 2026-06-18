@@ -173,7 +173,7 @@
     }
     
     .btn-change-password {
-        background: linear-gradient(135deg, #dc2626, #ef4444);
+        background: linear-gradient(135deg, #1e3a6e, #2952a3);
         color: white;
         border: none;
         padding: 12px 20px;
@@ -197,7 +197,7 @@
     
     .btn-change-password:hover {
         transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(220,38,38,0.3);
+        box-shadow: 0 4px 12px rgba(30,58,110,0.3);
     }
     
     /* Messages */
@@ -209,6 +209,17 @@
         margin-bottom: 20px;
         font-size: 0.85rem;
         border-left: 4px solid #10b981;
+        animation: slideDown 0.3s ease;
+    }
+    
+    .alert-danger {
+        background: #fee2e2;
+        color: #991b1b;
+        padding: 12px 15px;
+        border-radius: 12px;
+        margin-bottom: 20px;
+        font-size: 0.85rem;
+        border-left: 4px solid #ef4444;
         animation: slideDown 0.3s ease;
     }
     
@@ -447,7 +458,19 @@
 
 @if(session('success'))
     <div class="alert-success">
-        {{ session('success') }}
+        <i class="fas fa-check-circle"></i> {{ session('success') }}
+    </div>
+@endif
+
+@if(session('error'))
+    <div class="alert-danger">
+        <i class="fas fa-exclamation-circle"></i> {{ session('error') }}
+    </div>
+@endif
+
+@if(session('status'))
+    <div class="alert-success">
+        <i class="fas fa-check-circle"></i> {{ session('status') }}
     </div>
 @endif
 
@@ -480,7 +503,7 @@
             <!-- Formulaire infos -->
             <form id="profileForm" method="POST" action="{{ route('profile.update') }}">
                 @csrf
-                @method('PUT')
+                @method('PATCH')
                 
                 <div class="form-group">
                     <label>Nom complet</label>
@@ -536,7 +559,7 @@
         <div class="card-body">
             <form id="passwordForm" method="POST" action="{{ route('profile.password') }}">
                 @csrf
-                @method('PUT')
+                @method('PATCH')
                 
                 <div class="form-group">
                     <label>Mot de passe actuel</label>
@@ -597,15 +620,15 @@
     
     // Auto-fermeture des messages de succès après 5 secondes
     document.addEventListener('DOMContentLoaded', function() {
-        const alertSuccess = document.querySelector('.alert-success');
-        if (alertSuccess) {
+        const alerts = document.querySelectorAll('.alert-success, .alert-danger');
+        alerts.forEach(alert => {
             setTimeout(() => {
-                alertSuccess.style.opacity = '0';
+                alert.style.opacity = '0';
                 setTimeout(() => {
-                    if (alertSuccess.parentNode) alertSuccess.remove();
+                    if (alert.parentNode) alert.remove();
                 }, 300);
             }, 5000);
-        }
+        });
     });
 </script>
 @endsection

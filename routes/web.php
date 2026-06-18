@@ -54,13 +54,15 @@ Route::middleware(['auth'])->group(function () {
     
     // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-    
+Route::match(['PUT', 'PATCH'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+// Si ça ne fonctionne toujours pas, utilise ceci :
+Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+// ET
+Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');    
     // Redirections par rôle (compatibilité)
     Route::get('/admin/dashboard', function () {
         return redirect()->route('dashboard');
-    })->middleware('role:admin');
+        })->middleware('role:admin');
     
     Route::get('/juriste/dashboard', function () {
         return redirect()->route('dashboard');
@@ -166,18 +168,21 @@ Route::middleware(['auth'])->prefix('documents')->name('documents.')->group(func
 
 // ==================== ROUTES HONORAIRES (Juriste) ====================
 Route::middleware(['auth'])->prefix('honoraires')->name('honoraires.')->group(function () {
-    Route::get('/', [HonoraireController::class, 'index'])->name('index');
-    Route::get('/suivi', [HonoraireController::class, 'suivi'])->name('suivi');
-    Route::get('/create/{dossierId?}', [HonoraireController::class, 'create'])->name('create');
-    Route::post('/', [HonoraireController::class, 'store'])->name('store');
-    Route::get('/{id}', [HonoraireController::class, 'show'])->name('show');
-    Route::get('/{id}/edit', [HonoraireController::class, 'edit'])->name('edit');
-    Route::put('/{id}', [HonoraireController::class, 'update'])->name('update');
-    Route::delete('/{id}', [HonoraireController::class, 'destroy'])->name('destroy');
-    
-    // Paiement des 2 tranches
-    Route::post('/{id}/payer-tranche-1', [HonoraireController::class, 'payerTranche1'])->name('payer.tranche1');
-    Route::post('/{id}/payer-tranche-2', [HonoraireController::class, 'payerTranche2'])->name('payer.tranche2');
+    Route::get('/',                          [HonoraireController::class, 'index'])->name('index');
+    Route::get('/suivi',                     [HonoraireController::class, 'suivi'])->name('suivi');
+    Route::get('/create/{dossierId?}',       [HonoraireController::class, 'create'])->name('create');
+    Route::post('/',                         [HonoraireController::class, 'store'])->name('store');
+    Route::get('/{id}',                      [HonoraireController::class, 'show'])->name('show');
+    Route::get('/{id}/edit',                 [HonoraireController::class, 'edit'])->name('edit');
+    Route::put('/{id}',                      [HonoraireController::class, 'update'])->name('update');
+    Route::delete('/{id}',                   [HonoraireController::class, 'destroy'])->name('destroy');
+ 
+    // Paiements par stade (nouvelles routes adaptées)
+    Route::post('/{id}/payer-t1/{stade}',    [HonoraireController::class, 'payerT1'])->name('payer.t1');
+    Route::post('/{id}/payer-t2/{stade}',    [HonoraireController::class, 'payerT2'])->name('payer.t2');
+ 
+    // Activation d'un nouveau stade
+    Route::post('/{id}/activer-stade/{stade}', [HonoraireController::class, 'activerStade'])->name('activer.stade');
 });
 
 // ==================== ROUTES SCAN (Responsable scan) ====================

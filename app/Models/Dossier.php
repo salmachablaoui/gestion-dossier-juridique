@@ -56,10 +56,11 @@ class Dossier extends Model
         return $this->hasMany(Seance::class);
     }
     
-    public function honoraires()
+    public function honoraire()
     {
-        return $this->hasMany(Honoraire::class);
+        return $this->hasOne(Honoraire::class);
     }
+ 
     
     public function documents()
     {

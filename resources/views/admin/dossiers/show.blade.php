@@ -349,47 +349,120 @@
         </div>
     </div>
     
-    <!-- ==================== HONORAIRES ==================== -->
-    <div class="details-card">
-        <div class="section-title">
-            <i class="fas fa-hand-holding-usd"></i> Honoraires
-            <span style="float: right; font-size: 0.8rem; font-weight: normal;">
-                <i class="fas fa-chart-line"></i> Total: {{ $dossier->honoraires->count() }} facture(s)
-            </span>
+    <!-- ==================== HONORAIRE ==================== -->
+<div class="details-card">
+    <div class="section-title">
+        <div style="display: flex; align-items: center; gap: 10px;">
+            <i class="fas fa-hand-holding-usd" style="color: #1e3a6e;"></i>
+            <span>Honoraire</span>
+            @if($dossier->honoraire)
+                <span class="badge" style="background: #dbeafe; color: #1e40af; font-size: 0.65rem;">
+                    <i class="fas fa-check-circle"></i> Enregistré
+                </span>
+            @else
+                <span class="badge" style="background: #e2e8f0; color: #64748b; font-size: 0.65rem;">
+                    <i class="fas fa-minus-circle"></i> Non renseigné
+                </span>
+            @endif
         </div>
+        <span style="font-size: 0.75rem; color: #64748b;">
+            <i class="fas fa-calendar-alt"></i> 
+            @if($dossier->honoraire)
+                Créé le {{ $dossier->honoraire->created_at->format('d/m/Y') }}
+            @endif
+        </span>
+    </div>
+    
+    @if($dossier->honoraire)
+        @php 
+            $honoraire = $dossier->honoraire; 
+            $pourcentage = $honoraire->pourcentage_paye;
+            
+            $statutConfig = [
+                'paye' => ['label' => 'Payé', 'bg' => '#d1fae5', 'color' => '#065f46', 'icon' => 'fa-check-circle'],
+                'partiel' => ['label' => 'Partiel', 'bg' => '#fef3c7', 'color' => '#92400e', 'icon' => 'fa-chart-simple'],
+                'impaye' => ['label' => 'Impayé', 'bg' => '#fee2e2', 'color' => '#dc2626', 'icon' => 'fa-times-circle']
+            ];
+            $statutInfo = $statutConfig[$honoraire->statut] ?? $statutConfig['impaye'];
+        @endphp
         
-        @forelse($dossier->honoraires as $honoraire)
-        <div style="background: #f8fafc; border-radius: 8px; padding: 12px 16px; margin-bottom: 10px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px;">
-            <div>
-                <strong><i class="fas fa-money-bill-wave"></i> Montant: {{ number_format($honoraire->montant_total, 2) }} DH</strong>
-                <div style="font-size: 0.75rem; margin-top: 5px;">
-                    <i class="fas fa-check-circle" style="color: #10b981;"></i> Payé: {{ number_format($honoraire->montant_paye, 2) }} DH | 
-                    <i class="fas fa-clock" style="color: #f59e0b;"></i> Reste: {{ number_format($honoraire->reste_a_payer, 2) }} DH
+        <div class="honoraire-card">
+            <!-- Montant principal -->
+            <div class="honoraire-header">
+                <div class="honoraire-montant">
+                    <span class="honoraire-label">Montant total</span>
+                    <span class="honoraire-valeur">{{ number_format($honoraire->montant_total, 2) }} DH</span>
                 </div>
-                @if($honoraire->description)
-                <div style="font-size: 0.7rem; margin-top: 5px; color: #64748b;">
-                    {{ $honoraire->description }}
+                <div class="honoraire-statut">
+                    <span class="badge" style="background: {{ $statutInfo['bg'] }}; color: {{ $statutInfo['color'] }}; padding: 6px 14px; font-size: 0.75rem;">
+                        <i class="fas {{ $statutInfo['icon'] }}"></i> {{ $statutInfo['label'] }}
+                    </span>
+                </div>
+            </div>
+            
+            <!-- Barre de progression -->
+            <div class="honoraire-progress">
+                <div class="progress-header">
+                    <span class="progress-label">Avancement du paiement</span>
+                    <span class="progress-percentage">{{ $pourcentage }}%</span>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar-fill" style="width: {{ $pourcentage }}%;"></div>
+                </div>
+            </div>
+            
+            <!-- Détails des paiements -->
+            <div class="honoraire-details">
+                <div class="detail-item">
+                    <span class="detail-icon"><i class="fas fa-money-bill-wave" style="color: #10b981;"></i></span>
+                    <div>
+                        <span class="detail-label">Payé</span>
+                        <span class="detail-value paye">{{ number_format($honoraire->montant_paye, 2) }} DH</span>
+                    </div>
+                </div>
+                <div class="detail-item">
+                    <span class="detail-icon"><i class="fas fa-clock" style="color: #f59e0b;"></i></span>
+                    <div>
+                        <span class="detail-label">Reste à payer</span>
+                        <span class="detail-value reste">{{ number_format($honoraire->reste_a_payer, 2) }} DH</span>
+                    </div>
+                </div>
+                @if($honoraire->date_limite)
+                <div class="detail-item">
+                    <span class="detail-icon"><i class="fas fa-calendar-alt" style="color: #64748b;"></i></span>
+                    <div>
+                        <span class="detail-label">Date limite</span>
+                        <span class="detail-value">{{ $honoraire->date_limite->format('d/m/Y') }}</span>
+                    </div>
                 </div>
                 @endif
             </div>
-            <div>
-                <span class="badge" style="background: {{ $honoraire->statut == 'paye' ? '#d1fae5' : ($honoraire->statut == 'partiel' ? '#fef3c7' : '#fee2e2') }}; color: {{ $honoraire->statut == 'paye' ? '#065f46' : ($honoraire->statut == 'partiel' ? '#92400e' : '#dc2626') }};">
-                    @if($honoraire->statut === 'paye')
-                        <i class="fas fa-check-circle"></i> Payé
-                    @elseif($honoraire->statut === 'partiel')
-                        <i class="fas fa-chart-simple"></i> Partiel
-                    @else
-                        <i class="fas fa-times-circle"></i> Impayé
-                    @endif
-                </span>
+            
+            <!-- Ligne d'action et notes -->
+            <div class="honoraire-footer">
+                @if($honoraire->notes)
+                <div class="honoraire-notes">
+                    <i class="fas fa-comment"></i>
+                    <span>{{ $honoraire->notes }}</span>
+                </div>
+                @endif
+                <div class="honoraire-actions">
+                    <a href="{{ route('admin.honoraires.show', $honoraire->id) }}" class="btn-action btn-view">
+                        <i class="fas fa-eye"></i> Voir détails
+                    </a>
+                </div>
             </div>
         </div>
-        @empty
-        <div style="text-align: center; padding: 40px; color: #94a3b8;">
-            <i class="fas fa-chart-line"></i> Aucun honoraire
+    @else
+        <div class="honoraire-empty">
+            <i class="fas fa-coins"></i>
+            <p>Aucun honoraire n'a été enregistré pour ce dossier</p>
+            <a href="{{ route('honoraires.create', $dossier->id) }}" class="btn-add" style="margin-top: 10px; display: inline-flex;">
+                <i class="fas fa-plus"></i> Créer un honoraire
+            </a>
         </div>
-        @endforelse
-    </div>
+    @endif
+</div>
 </div>
 
 <style>

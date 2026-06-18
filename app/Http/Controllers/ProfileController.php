@@ -27,12 +27,13 @@ class ProfileController extends Controller
         
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email', 'max:255', 'unique:users,email,' . $user->id],
             'phone' => ['nullable', 'string', 'max:20'],
         ]);
 
         $user->update($validated);
 
-        return back()->with('status', 'Profil mis à jour avec succès.');
+        return back()->with('success', 'Profil mis à jour avec succès.');
     }
 
     /**
@@ -49,6 +50,6 @@ class ProfileController extends Controller
             'password' => Hash::make($request->password),
         ]);
 
-        return back()->with('password_status', 'Mot de passe mis à jour avec succès.');
+        return back()->with('success', 'Mot de passe mis à jour avec succès.');
     }
 }

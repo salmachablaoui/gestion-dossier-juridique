@@ -93,19 +93,7 @@
                         @endif
                     </a>
 
-            <!-- SECTION 5 : GESTION FINANCIÈRE -->
-            <a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
-                <div class="nav-icon">
-                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                        <path d="M3 6h18M9 6v12M15 6v12M5 18h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
-                    </svg>
-                </div>
-                <span class="nav-text">Honoraires</span>
-                            <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
-                @if(request()->routeIs('admin.honoraires.*'))
-                    <span class="nav-indicator"></span>
-                        @endif
-                    </a>
+            
 
             <!-- SECTION 3 : DOSSIERS JURIDIQUES -->
             <div class="nav-section">
@@ -175,6 +163,21 @@
         <span class="nav-indicator"></span>
     @endif
 </a>
+
+
+<!-- SECTION 5 : GESTION FINANCIÈRE -->
+            <a href="{{ route('admin.honoraires.index') }}" class="nav-item {{ request()->routeIs('admin.honoraires.*') ? 'active' : '' }}">
+                <div class="nav-icon">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                        <path d="M3 6h18M9 6v12M15 6v12M5 18h14a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2z"/>
+                    </svg>
+                </div>
+                <span class="nav-text">Honoraires</span>
+                            <span class="badge">{{ \App\Models\Honoraire::count() }}</span>
+                @if(request()->routeIs('admin.honoraires.*'))
+                    <span class="nav-indicator"></span>
+                        @endif
+                    </a>
         @endif
 
         <!-- =================================================== -->
@@ -198,7 +201,7 @@
                     </svg>
                 </div>
                 <span class="nav-text">Dossiers à scanner</span>
-                        <span class="badge">{{ \App\Models\Document::where('statut', 'en_attente')->count() }}</span>
+                       <!--- <span class="badge">{{ \App\Models\Document::where('statut', 'en_attente')->count() }}</span> -->
                 @if(request()->routeIs('scan.index'))
                     <span class="nav-indicator"></span>
                 @endif
