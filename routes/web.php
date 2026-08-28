@@ -20,6 +20,7 @@ use App\Http\Controllers\CalendrierController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Admin\ClientController;
 use Illuminate\Support\Facades\Log;
+use App\Http\Controllers\ChatbotController;
 
 /*
 |--------------------------------------------------------------------------
@@ -54,15 +55,14 @@ Route::middleware(['auth'])->group(function () {
     
     // Profil utilisateur
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-Route::match(['PUT', 'PATCH'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
-// Si ça ne fonctionne toujours pas, utilise ceci :
-Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
-// ET
-Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');    
+    Route::match(['PUT', 'PATCH'], '/profile', [ProfileController::class, 'update'])->name('profile.update');
+    Route::put('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    Route::patch('/profile/password', [ProfileController::class, 'updatePassword'])->name('profile.password');
+    
     // Redirections par rôle (compatibilité)
     Route::get('/admin/dashboard', function () {
         return redirect()->route('dashboard');
-        })->middleware('role:admin');
+    })->middleware('role:admin');
     
     Route::get('/juriste/dashboard', function () {
         return redirect()->route('dashboard');
@@ -198,11 +198,16 @@ Route::middleware(['auth', 'role:responsable_scan'])->prefix('scan')->name('scan
 
 // ==================== ROUTES SYSTEME ====================
 Route::middleware(['auth'])->prefix('system')->name('system.')->group(function () {
+    // Page unique : Paramètres & Aide (fusionnée)
     Route::get('/settings', [SystemController::class, 'settings'])->name('settings');
     Route::post('/settings/update', [SystemController::class, 'updateSettings'])->name('settings.update');
-    Route::get('/help', [SystemController::class, 'help'])->name('help');
     Route::post('/help/send', [SystemController::class, 'sendSupportMessage'])->name('help.send');
 });
+
+// Redirection de /help vers /settings pour compatibilité
+Route::get('/help', function () {
+    return redirect()->route('system.settings');
+})->name('system.help')->middleware('auth');
 
 // ==================== ROUTES CALENDRIER (Juriste) ====================
 Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendrier.')->group(function () {
@@ -210,11 +215,47 @@ Route::middleware(['auth', 'role:juriste'])->prefix('calendrier')->name('calendr
     Route::get('/seance/{id}', [CalendrierController::class, 'getSeanceDetails'])->name('seance.details');
 });
 
-
-
 // ==================== ROUTES NOTIFICATIONS ====================
 Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->group(function () {
     Route::get('/', [NotificationController::class, 'index'])->name('index');
     Route::post('/{id}/read', [NotificationController::class, 'markAsRead'])->name('mark-read');
     Route::post('/read-all', [NotificationController::class, 'markAllAsRead'])->name('read-all');
+    Route::delete('/{id}', [NotificationController::class, 'destroy'])->name('destroy');
+    Route::delete('/destroy-all', [NotificationController::class, 'destroyAll'])->name('destroy-all');
+});
+
+// ============================================
+// ROUTES CHATBOT (Juriste & Admin uniquement)
+// ============================================
+Route::middleware(['auth', 'role:juriste,admin'])->prefix('chatbot')->group(function () {
+    
+    // Envoyer un message
+    Route::post('/message', [ChatbotController::class, 'chat'])
+        ->name('chatbot.message');
+    
+    // Récupérer les suggestions
+    Route::get('/suggestions', [ChatbotController::class, 'suggestions'])
+        ->name('chatbot.suggestions');
+    
+    // Vérifier la santé du service
+    Route::get('/health', [ChatbotController::class, 'health'])
+        ->name('chatbot.health');
+});
+
+// Route test temporaire - à supprimer après debug
+Route::withoutMiddleware([\App\Http\Middleware\VerifyCsrfToken::class])->group(function () {
+    Route::post('/chatbot/test', function(\Illuminate\Http\Request $request) {
+        try {
+            $response = \Illuminate\Support\Facades\Http::timeout(30)
+                ->post('http://localhost:8001/chat', [
+                    'question' => $request->input('question', 'test'),
+                ]);
+            return response()->json([
+                'fastapi_status' => $response->status(),
+                'fastapi_response' => $response->json(),
+            ]);
+        } catch (\Exception $e) {
+            return response()->json(['error' => $e->getMessage()]);
+        }
+    });
 });

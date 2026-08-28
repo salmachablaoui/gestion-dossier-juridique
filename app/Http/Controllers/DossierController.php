@@ -6,12 +6,21 @@ use App\Models\Dossier;
 use App\Models\Avocat;
 use App\Models\Client;
 use App\Models\Stade;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use App\Models\Port;
 
 class DossierController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     public function index()
     {
         $user = Auth::user();
@@ -113,6 +122,11 @@ class DossierController extends Controller
             'observations' => 'Stade initial - Première instance',
         ]);
 
+        // ============================================================
+        // NOTIFICATION : Nouveau dossier créé
+        // ============================================================
+        $this->notificationService->notifyDossierCreated($dossier, Auth::user());
+
         return redirect()->route('dossiers.index')
             ->with('success', 'Dossier créé avec succès');
     }
@@ -155,7 +169,6 @@ class DossierController extends Controller
         return view('dossiers.edit', compact('dossier', 'avocats', 'clients', 'stadeActuel', 'ports'));
     }
 
-    // ✅ MÉTHODE AJOUTÉE — manquait et causait l'erreur 500
     public function update(Request $request, $id)
     {
         $dossier = Dossier::findOrFail($id);
@@ -166,9 +179,7 @@ class DossierController extends Controller
             abort(403, 'Vous n\'avez pas accès à ce dossier');
         }
 
-        // ── Validation ─────────────────────────────────────────
         $validated = $request->validate([
-            // ✅ unique mais en excluant le dossier actuel
             'numero_dossier'       => 'required|string|unique:dossiers,numero_dossier,' . $id,
             'affaire'              => 'required|string|max:255',
             'objet_litige'         => 'required|string',
@@ -182,7 +193,6 @@ class DossierController extends Controller
             'partie_adverse_infos' => 'nullable|string',
         ]);
 
-        // ── Gestion partie adverse ──────────────────────────────
         if ($validated['partie_adverse_type'] === 'client_existant') {
             $validated['partie_adverse_id']    = $request->partie_adverse_id;
             $validated['partie_adverse_nom']   = null;

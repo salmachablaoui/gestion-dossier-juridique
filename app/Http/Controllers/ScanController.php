@@ -4,12 +4,21 @@ namespace App\Http\Controllers;
 
 use App\Models\Dossier;
 use App\Models\Document;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class ScanController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     public function index()
     {
         $dossiers = Dossier::with(['documents', 'avocat', 'createur', 'partieAdverse'])
@@ -54,7 +63,7 @@ class ScanController extends Controller
             'nombre_pages' => 'nullable|integer|min:1'
         ]);
         
-        Document::create([
+        $document = Document::create([
             'dossier_id' => $dossierId,
             'nom_fichier' => '',
             'chemin_fichier' => '',
@@ -67,6 +76,11 @@ class ScanController extends Controller
             'scanne_par' => Auth::id(),
             'date_scan' => now()
         ]);
+
+        // ============================================================
+        // NOTIFICATION : Nouveau document à scanner
+        // ============================================================
+        $this->notificationService->notifyDocumentToScan($document);
         
         return redirect()->back()->with('success', 'Document ajouté avec succès');
     }
@@ -92,7 +106,7 @@ class ScanController extends Controller
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'statut' => 'scanne',
-            'statut_document' => 'soumis',  // ← Passe en "soumis" (en attente validation)
+            'statut_document' => 'soumis',
             'statut_validation' => 'en_attente',
             'commentaire_validation' => null,
             'motif_rejet' => null,
@@ -102,6 +116,11 @@ class ScanController extends Controller
             'valide_par' => null,
             'date_scan' => now()
         ]);
+
+        // ============================================================
+        // NOTIFICATION : Document à valider (pour les juristes)
+        // ============================================================
+        $this->notificationService->notifyDocumentToValidate($document);
         
         return redirect()->back()->with('success', 'Document scanné et soumis à validation');
     }
@@ -120,55 +139,55 @@ class ScanController extends Controller
     }
     
     public function historique(Request $request)
-{
-    $query = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur', 'dossier.partieAdverse'])
-        ->orderBy('created_at', 'desc');
-    
-    // Filtre par dossier
-    if ($request->filled('dossier_id')) {
-        $query->where('dossier_id', $request->dossier_id);
-    }
-    
-    // Filtre par type de document
-    if ($request->filled('type_document')) {
-        $query->where('type_document', $request->type_document);
-    }
-    
-    // Filtre par statut
-    if ($request->filled('statut')) {
-        if ($request->statut === 'soumis') {
-            $query->where('statut_document', 'soumis');
-        } elseif ($request->statut === 'valide') {
-            $query->where('statut_document', 'valide');
-        } elseif ($request->statut === 'rejete') {
-            $query->where('statut_validation', 'rejete');
-        } elseif ($request->statut === 'scanne') {
-            $query->where('statut', 'scanne');
+    {
+        $query = Document::with(['dossier', 'scanneur', 'valideur', 'rejecteur', 'dossier.partieAdverse'])
+            ->orderBy('created_at', 'desc');
+        
+        // Filtre par dossier
+        if ($request->filled('dossier_id')) {
+            $query->where('dossier_id', $request->dossier_id);
         }
+        
+        // Filtre par type de document
+        if ($request->filled('type_document')) {
+            $query->where('type_document', $request->type_document);
+        }
+        
+        // Filtre par statut
+        if ($request->filled('statut')) {
+            if ($request->statut === 'soumis') {
+                $query->where('statut_document', 'soumis');
+            } elseif ($request->statut === 'valide') {
+                $query->where('statut_document', 'valide');
+            } elseif ($request->statut === 'rejete') {
+                $query->where('statut_validation', 'rejete');
+            } elseif ($request->statut === 'scanne') {
+                $query->where('statut', 'scanne');
+            }
+        }
+        
+        // Filtre par date
+        if ($request->filled('date_debut')) {
+            $query->whereDate('date_scan', '>=', $request->date_debut);
+        }
+        if ($request->filled('date_fin')) {
+            $query->whereDate('date_scan', '<=', $request->date_fin);
+        }
+        
+        $documents = $query->paginate(15);
+        
+        // Liste des dossiers pour le filtre
+        $dossiersList = Dossier::orderBy('numero_dossier')->get();
+        
+        $stats = [
+            'total' => Document::count(),
+            'soumis' => Document::where('statut_document', 'soumis')->count(),
+            'valides' => Document::where('statut_document', 'valide')->count(),
+            'rejetes' => Document::where('statut_validation', 'rejete')->count(),
+        ];
+        
+        return view('scan.historique', compact('documents', 'stats', 'dossiersList'));
     }
-    
-    // Filtre par date
-    if ($request->filled('date_debut')) {
-        $query->whereDate('date_scan', '>=', $request->date_debut);
-    }
-    if ($request->filled('date_fin')) {
-        $query->whereDate('date_scan', '<=', $request->date_fin);
-    }
-    
-    $documents = $query->paginate(15);
-    
-    // Liste des dossiers pour le filtre
-    $dossiersList = Dossier::orderBy('numero_dossier')->get();
-    
-    $stats = [
-        'total' => Document::count(),
-        'soumis' => Document::where('statut_document', 'soumis')->count(),
-        'valides' => Document::where('statut_document', 'valide')->count(),
-        'rejetes' => Document::where('statut_validation', 'rejete')->count(),
-    ];
-    
-    return view('scan.historique', compact('documents', 'stats', 'dossiersList'));
-}
     
     /**
      * Rescanner un document rejeté - Le remet en état "soumis" pour re-validation
@@ -195,8 +214,8 @@ class ScanController extends Controller
             'nom_fichier' => $filename,
             'chemin_fichier' => $path,
             'statut' => 'scanne',
-            'statut_document' => 'soumis',        // ← Important: redevient "soumis"
-            'statut_validation' => 'en_attente',  // ← En attente de validation
+            'statut_document' => 'soumis',
+            'statut_validation' => 'en_attente',
             'commentaire_validation' => null,
             'motif_rejet' => null,
             'rejecteur_id' => null,
@@ -205,6 +224,11 @@ class ScanController extends Controller
             'valide_par' => null,
             'date_scan' => now()
         ]);
+
+        // ============================================================
+        // NOTIFICATION : Document rescanné - à valider à nouveau
+        // ============================================================
+        $this->notificationService->notifyDocumentToValidate($document);
         
         return redirect()->back()->with('success', 'Document rescanné et soumis à nouvelle validation');
     }

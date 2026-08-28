@@ -5,10 +5,20 @@ namespace App\Http\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Models\Client;
 use App\Models\Port;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ClientController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     public function index(Request $request)
     {
         $query = Client::with(['port', 'createur']);
@@ -86,7 +96,12 @@ class ClientController extends Controller
         $data = $request->all();
         $data['created_by'] = auth()->id();
 
-        Client::create($data);
+        $client = Client::create($data);
+
+        // ============================================================
+        // NOTIFICATION : Nouveau client ajouté (pour les juristes)
+        // ============================================================
+        $this->notificationService->notifyClientCreated($client, Auth::user());
 
         return redirect()
             ->route('admin.clients.index')
@@ -94,17 +109,17 @@ class ClientController extends Controller
     }
 
     public function show(Client $client)
-{
-    $client->load(['port', 'createur']);
-    
-    // Récupérer les dossiers où ce client est partie adverse
-    $dossiers = \App\Models\Dossier::where('partie_adverse_id', $client->id)
-        ->with(['avocat', 'stades'])
-        ->orderBy('created_at', 'desc')
-        ->paginate(10);
-    
-    return view('admin.clients.show', compact('client', 'dossiers'));
-}
+    {
+        $client->load(['port', 'createur']);
+        
+        // Récupérer les dossiers où ce client est partie adverse
+        $dossiers = \App\Models\Dossier::where('partie_adverse_id', $client->id)
+            ->with(['avocat', 'stades'])
+            ->orderBy('created_at', 'desc')
+            ->paginate(10);
+        
+        return view('admin.clients.show', compact('client', 'dossiers'));
+    }
 
     public function edit(Client $client)
     {

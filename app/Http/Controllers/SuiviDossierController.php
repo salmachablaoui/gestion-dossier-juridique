@@ -6,12 +6,21 @@ use App\Models\Dossier;
 use App\Models\Stade;
 use App\Models\Seance;
 use App\Models\Avocat;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
 
 class SuiviDossierController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     public function index(Request $request)
     {
         $user = Auth::user();
@@ -181,7 +190,7 @@ class SuiviDossierController extends Controller
                 ->with('error', 'Ce stade n\'est pas en cours.');
         }
         
-        Seance::create([
+        $seance = Seance::create([
             'stade_id' => $stadeId,
             'dossier_id' => $stade->dossier_id,
             'date_seance' => $request->date_seance,
@@ -192,6 +201,11 @@ class SuiviDossierController extends Controller
             'notes' => $request->notes,
             'statut' => 'programmee'
         ]);
+
+        // ============================================================
+        // NOTIFICATION : Nouvelle séance créée
+        // ============================================================
+        $this->notificationService->notifySeanceCreated($seance);
         
         return redirect()->route('suivi.show', $stade->dossier_id)
             ->with('success', 'Séance ajoutée avec succès');
@@ -284,6 +298,11 @@ class SuiviDossierController extends Controller
             }
 
             $seance->update($updateData);
+
+            // ============================================================
+            // NOTIFICATION : Séance modifiée
+            // ============================================================
+            $this->notificationService->notifySeanceUpdated($seance, Auth::user());
 
             return redirect()->route('suivi.show', $dossierId)
                 ->with('success', 'Séance mise à jour avec succès.');
@@ -406,6 +425,11 @@ class SuiviDossierController extends Controller
                 'date_fin' => now()
             ]);
         }
+
+        // ============================================================
+        // NOTIFICATION : Dossier clôturé
+        // ============================================================
+        $this->notificationService->notifyDossierClosed($dossier, Auth::user());
         
         return redirect()->route('suivi.show', $dossier->id)
             ->with('success', 'Dossier clôturé avec succès');

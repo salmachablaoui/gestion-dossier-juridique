@@ -374,7 +374,7 @@
                 
                 <!-- Bouton SUPPRIMER (sauf pour les documents validés) -->
                 @if($document->statut_document !== 'valide')
-                    <form action="{{ route('scan.deleteDocument', $document->id) }}" method="POST" style="display: inline-block;" onsubmit="return confirm('Supprimer ce document ?')">
+                    <form action="{{ route('scan.deleteDocument', $document->id) }}" method="POST" style="display: inline-block;" >
                         @csrf
                         @method('DELETE')
                         <button type="submit" class="btn-icon btn-delete">

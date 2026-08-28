@@ -50,8 +50,11 @@
                 <span>ADMINISTRATION</span>
             </div>
 
-            <a href="{{ route('admin.users.index') }}" class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
-                <div class="nav-icon">
+{{-- AVANT --}}
+<a href="{{ route('admin.users.index') }}" class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">
+
+{{-- APRÈS --}}
+<a href="{{ Route::has('admin.users.index') ? route('admin.users.index') : '#' }}" class="nav-item {{ request()->routeIs('admin.users.*') ? 'active' : '' }}">                <div class="nav-icon">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
                         <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/>
                         <circle cx="9" cy="7" r="4"/>
@@ -304,72 +307,59 @@
                     </a>
         @endif
 
-        <!-- =================================================== -->
-        <!-- SECTION NOTIFICATIONS (COMMUN À TOUS) -->
-        <!-- =================================================== -->
-        <div class="nav-section">
-            <span class="section-icon">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                </svg>
-            </span>
-            <span>NOTIFICATIONS</span>
-        </div>
+       <!-- =================================================== -->
+<!-- SECTION NOTIFICATIONS (COMMUN À TOUS) -->
+<!-- =================================================== -->
+<div class="nav-section">
+    <span class="section-icon">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
+    </span>
+    <span>NOTIFICATIONS</span>
+</div>
 
-        <a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
-            <div class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
-                    <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
-                </svg>
-            </div>
-            <span class="nav-text">Notifications</span>
-                    @if($notificationsCount > 0)
-                        <span class="badge notification-badge">{{ $notificationsCount }}</span>
-                    @endif
-            @if(request()->routeIs('notifications.*'))
-                <span class="nav-indicator"></span>
-            @endif
-                </a>
-
-        <!-- =================================================== -->
-        <!-- MENU COMMUN (Paramètres & Aide) -->
-        <!-- =================================================== -->
-        <div class="nav-section">
-            <span class="section-icon"></span>
-            <span>SYSTÈME</span>
-        </div>
-
-        <a href="{{ route('system.settings') }}" class="nav-item {{ request()->routeIs('system.settings') ? 'active' : '' }}">
-            <div class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="3"/>
-                    <path d="M19.4 15a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H5.78a1.65 1.65 0 0 0-1.51 1 1.65 1.65 0 0 0 .33 1.82l.03.03A10 10 0 0 0 12 17.66a10 10 0 0 0 6.37-2.63z"/>
-                    <path d="M16.5 9.4a4 4 0 1 0-9 0"/>
-                </svg>
-            </div>
-            <span class="nav-text">Paramètres</span>
-            @if(request()->routeIs('system.settings'))
-                <span class="nav-indicator"></span>
-            @endif
-        </a>
-
-        <a href="{{ route('system.help') }}" class="nav-item {{ request()->routeIs('system.help') ? 'active' : '' }}">
-            <div class="nav-icon">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
-                    <circle cx="12" cy="12" r="10"/>
-                    <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/>
-                    <line x1="12" y1="17" x2="12.01" y2="17"/>
-                </svg>
+<a href="{{ route('notifications.index') }}" class="nav-item {{ request()->routeIs('notifications.*') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/>
+            <path d="M13.73 21a2 2 0 0 1-3.46 0"/>
+        </svg>
     </div>
-            <span class="nav-text">Aide & Support</span>
-            @if(request()->routeIs('system.help'))
-                <span class="nav-indicator"></span>
-            @endif
-        </a>
-    </nav>
+    <span class="nav-text">Notifications</span>
+    @php
+        $unreadCount = Auth::user()->unreadSystemNotificationsCount();
+    @endphp
+    @if($unreadCount > 0)
+        <span class="badge notification-badge has-unread">{{ $unreadCount }}</span>
+    @endif
+    @if(request()->routeIs('notifications.*'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
 
+<!-- =================================================== -->
+<!-- MENU COMMUN (Paramètres & Aide) -->
+<!-- =================================================== -->
+<div class="nav-section">
+    <span class="section-icon"></span>
+    <span>SYSTÈME</span>
+</div>
+
+<a href="{{ route('system.settings') }}" class="nav-item {{ request()->routeIs('system.settings') ? 'active' : '' }}">
+    <div class="nav-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H5.78a1.65 1.65 0 0 0-1.51 1 1.65 1.65 0 0 0 .33 1.82l.03.03A10 10 0 0 0 12 17.66a10 10 0 0 0 6.37-2.63z"/>
+            <path d="M16.5 9.4a4 4 0 1 0-9 0"/>
+        </svg>
+    </div>
+    <span class="nav-text">Paramètres & Aide</span>
+    @if(request()->routeIs('system.settings'))
+        <span class="nav-indicator"></span>
+    @endif
+</a>
     <!-- =================================================== -->
     <!-- BOUTON DE DÉCONNEXION AMÉLIORÉ -->
     <!-- =================================================== -->

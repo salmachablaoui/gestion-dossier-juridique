@@ -16,38 +16,53 @@
     <div class="topbar-right">
         <!-- Notifications -->
         <div class="notifications-menu">
-            <div class="notifications-trigger">
+            <a href="{{ route('notifications.index') }}" class="notifications-trigger">
                 <i class="fas fa-bell"></i>
-                <span class="notifications-badge">3</span>
-            </div>
+                @php
+                    $unreadCount = Auth::user()->unreadSystemNotificationsCount();
+                @endphp
+                @if($unreadCount > 0)
+                    <span class="notifications-badge">{{ $unreadCount }}</span>
+                @endif
+            </a>
             <div class="notifications-dropdown">
                 <div class="dropdown-header">
                     <span>Notifications</span>
-                    <a href="#">Tout marquer lu</a>
+                    <a href="{{ route('notifications.read-all') }}" onclick="event.preventDefault(); document.getElementById('mark-all-read-form').submit();">Tout marquer lu</a>
+                    <form id="mark-all-read-form" method="POST" action="{{ route('notifications.read-all') }}" style="display: none;">
+                        @csrf
+                    </form>
                 </div>
-                <div class="notification-item">
-                    <i class="fas fa-file-pdf"></i>
+                
+                @php
+                    $latestNotifications = Auth::user()->systemNotifications()->limit(5)->get();
+                @endphp
+                
+                @forelse($latestNotifications as $notification)
+                <div class="notification-item {{ is_null($notification->read_at) ? 'unread' : '' }}" data-id="{{ $notification->id }}">
+                    <i class="fas {{ $notification->getIcon() }}"></i>
                     <div>
-                        <p>Nouveau document scanné</p>
-                        <small>Il y a 5 minutes</small>
+                        <p>{{ $notification->data['title'] ?? 'Notification' }}</p>
+                        <small>
+                            {{ $notification->created_at->diffForHumans() }}
+                            @if(is_null($notification->read_at))
+                                <span class="unread-dot">•</span>
+                            @endif
+                        </small>
                     </div>
                 </div>
+                @empty
                 <div class="notification-item">
-                    <i class="fas fa-gavel"></i>
+                    <i class="fas fa-check-circle"></i>
                     <div>
-                        <p>Dossier mis à jour</p>
-                        <small>Il y a 1 heure</small>
+                        <p style="color: #94a3b8;">Aucune notification</p>
+                        <small>Vous êtes à jour</small>
                     </div>
                 </div>
-                <div class="notification-item">
-                    <i class="fas fa-euro-sign"></i>
-                    <div>
-                        <p>Honoraire reçu</p>
-                        <small>Il y a 3 heures</small>
-                    </div>
-                </div>
+                @endforelse
+                
                 <div class="dropdown-footer">
-                    <a href="#">Voir toutes les notifications</a>
+                    <a href="{{ route('notifications.index') }}">Voir toutes les notifications</a>
                 </div>
             </div>
         </div>
@@ -85,16 +100,18 @@
                     <i class="fas fa-user-circle"></i>
                     <span>Mon profil</span>
                 </a>
-                <a href="#" class="dropdown-item">
+                <a href="{{ route('dashboard') }}" class="dropdown-item">
                     <i class="fas fa-chart-line"></i>
-                    <span>Statistiques</span>
+                    <span>Tableau de bord</span>
                 </a>
-                <a href="#" class="dropdown-item">
+                <a href="{{ route('notifications.index') }}" class="dropdown-item">
                     <i class="fas fa-bell"></i>
                     <span>Notifications</span>
-                    <span class="badge">3</span>
+                    @if($unreadCount > 0)
+                        <span class="badge">{{ $unreadCount }}</span>
+                    @endif
                 </a>
-                <a href="#" class="dropdown-item">
+                <a href="{{ route('system.settings') }}" class="dropdown-item">
                     <i class="fas fa-cog"></i>
                     <span>Paramètres</span>
                 </a>
@@ -203,15 +220,22 @@
         border-radius: 50%;
         cursor: pointer;
         transition: all 0.3s ease;
+        color: #64748b;
+        text-decoration: none;
     }
     
     .notifications-trigger:hover {
         background: #f1f5f9;
+        color: #1e3a6e;
     }
     
     .notifications-trigger i {
         font-size: 1.1rem;
         color: #64748b;
+    }
+    
+    .notifications-trigger:hover i {
+        color: #1e3a6e;
     }
     
     .notifications-badge {
@@ -224,6 +248,15 @@
         font-weight: 600;
         padding: 2px 6px;
         border-radius: 20px;
+        min-width: 18px;
+        text-align: center;
+        animation: pulse 2s infinite;
+    }
+    
+    @keyframes pulse {
+        0% { transform: scale(1); }
+        50% { transform: scale(1.1); }
+        100% { transform: scale(1); }
     }
     
     .notifications-dropdown {
@@ -234,7 +267,7 @@
         background: white;
         border-radius: 16px;
         box-shadow: 0 15px 35px rgba(0,0,0,0.15);
-        width: 320px;
+        width: 340px;
         opacity: 0;
         visibility: hidden;
         transform: translateY(-10px);
@@ -259,12 +292,17 @@
     .dropdown-header span {
         font-weight: 600;
         color: #1e293b;
+        font-size: 0.85rem;
     }
     
     .dropdown-header a {
         font-size: 0.7rem;
         color: #2952a3;
         text-decoration: none;
+    }
+    
+    .dropdown-header a:hover {
+        text-decoration: underline;
     }
     
     .notification-item {
@@ -274,6 +312,10 @@
         align-items: flex-start;
         border-bottom: 1px solid #f1f5f9;
         transition: background 0.3s ease;
+    }
+    
+    .notification-item:last-child {
+        border-bottom: none;
     }
     
     .notification-item:hover {
@@ -290,6 +332,7 @@
         justify-content: center;
         color: #1e3a6e;
         font-size: 0.8rem;
+        flex-shrink: 0;
     }
     
     .notification-item p {
@@ -304,15 +347,35 @@
         color: #94a3b8;
     }
     
+    .notification-item .unread-dot {
+        color: #2952a3;
+        font-weight: bold;
+        margin-left: 4px;
+    }
+    
+    .notification-item.unread {
+        background: #fafcff;
+    }
+    
+    .notification-item.unread:hover {
+        background: #f0f6ff;
+    }
+    
     .dropdown-footer {
         padding: 12px 20px;
         text-align: center;
+        border-top: 1px solid #e2e8f0;
     }
     
     .dropdown-footer a {
         font-size: 0.75rem;
         color: #2952a3;
         text-decoration: none;
+        font-weight: 500;
+    }
+    
+    .dropdown-footer a:hover {
+        text-decoration: underline;
     }
     
     /* Welcome Message */
@@ -493,6 +556,15 @@
         color: #dc2626;
     }
     
+    .dropdown-item.logout:hover {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+    
+    .dropdown-item.logout:hover i {
+        color: #dc2626;
+    }
+    
     /* Responsive */
     @media (max-width: 992px) {
         .topbar {
@@ -519,12 +591,17 @@
         .profile-trigger {
             padding: 5px 10px;
         }
+        
+        .notifications-dropdown {
+            width: 300px;
+        }
     }
     
     @media (max-width: 768px) {
         .topbar {
             flex-direction: column;
             gap: 12px;
+            padding: 12px 16px;
         }
         
         .topbar-left {
@@ -548,17 +625,35 @@
         .profile-menu {
             order: 2;
         }
-    }
-    
-    @media (max-width: 480px) {
+        
         .notifications-dropdown {
-            width: 300px;
+            width: 280px;
             right: -60px;
         }
         
         .dropdown-menu {
             right: -40px;
-            min-width: 240px;
+            min-width: 220px;
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .notifications-dropdown {
+            width: 260px;
+            right: -80px;
+        }
+        
+        .dropdown-menu {
+            right: -60px;
+            min-width: 200px;
+        }
+        
+        .topbar {
+            padding: 10px 12px;
+        }
+        
+        .page-title {
+            font-size: 1rem;
         }
     }
 </style>

@@ -4,14 +4,59 @@ namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
 use App\Models\Avocat;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class AvocatController extends Controller
 {
-    public function index()
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
     {
-        $avocats = Avocat::orderBy('nom', 'asc')->paginate(10);
-        return view('admin.avocats.index', compact('avocats'));
+        $this->notificationService = $notificationService;
+    }
+
+    public function index(Request $request)
+    {
+        $query = Avocat::query();
+
+        // Filtre par recherche
+        if ($request->filled('search')) {
+            $search = $request->search;
+            $query->where(function($q) use ($search) {
+                $q->where('nom', 'like', "%{$search}%")
+                  ->orWhere('prenom', 'like', "%{$search}%")
+                  ->orWhere('email', 'like', "%{$search}%")
+                  ->orWhere('telephone', 'like', "%{$search}%")
+                  ->orWhere('specialite', 'like', "%{$search}%")
+                  ->orWhere('ville', 'like', "%{$search}%");
+            });
+        }
+
+        // Filtre par ville
+        if ($request->filled('ville')) {
+            $query->where('ville', $request->ville);
+        }
+
+        // Filtre par statut
+        if ($request->filled('statut')) {
+            $query->where('statut', $request->statut);
+        }
+
+        // Filtre par spécialité
+        if ($request->filled('specialite')) {
+            $query->where('specialite', $request->specialite);
+        }
+
+        $avocats = $query->orderBy('nom', 'asc')->paginate(10);
+
+        // Récupérer les valeurs uniques pour les filtres
+        $villes = Avocat::distinct()->whereNotNull('ville')->pluck('ville')->toArray();
+        $specialites = Avocat::distinct()->whereNotNull('specialite')->pluck('specialite')->toArray();
+
+        return view('admin.avocats.index', compact('avocats', 'villes', 'specialites'));
     }
 
     public function create()
@@ -35,7 +80,9 @@ class AvocatController extends Controller
             'notes' => 'nullable|string',
         ]);
 
-        Avocat::create($validated);
+        $avocat = Avocat::create($validated);
+
+        $this->notificationService->notifyAvocatCreated($avocat, Auth::user());
 
         if (request()->ajax()) {
             return response()->json(['success' => true]);

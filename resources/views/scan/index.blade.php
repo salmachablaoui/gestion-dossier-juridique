@@ -316,7 +316,7 @@
                         </span>
                     @elseif($nbDocumentsValides > 0)
                         <span class="badge-valide">
-                            ✅ {{ $nbDocumentsValides }} validés
+                             {{ $nbDocumentsValides }} validés
                         </span>
                     @else
                         <span class="badge-brouillon">

@@ -5,11 +5,20 @@ namespace App\Http\Controllers;
 use App\Models\Dossier;
 use App\Models\Avocat;
 use App\Models\Honoraire;
+use App\Models\User;
+use App\Services\NotificationService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class HonoraireController extends Controller
 {
+    protected $notificationService;
+
+    public function __construct(NotificationService $notificationService)
+    {
+        $this->notificationService = $notificationService;
+    }
+
     // ─── Index ───────────────────────────────────────────────────────────────
 
     public function index(Request $request)
@@ -136,7 +145,11 @@ class HonoraireController extends Controller
         // montant_premiere_instance = montant_total (T1=50%, T2=50%)
         $honoraire->calculerMontantsParStade();
 
-        // T1 PI = 50% du devis
+        // ============================================================
+        // NOTIFICATION : Nouvel honoraire créé
+        // ============================================================
+        $this->notificationService->notifyHonoraireCreated($honoraire);
+
         $t1PI = number_format($honoraire->getMontantTranche('premiere_instance'), 2);
 
         return redirect()
@@ -296,6 +309,11 @@ class HonoraireController extends Controller
 
         $honoraire->refresh();
 
+        // ============================================================
+        // NOTIFICATION : Honoraire payé (T1)
+        // ============================================================
+        $this->notificationService->notifyHonorairePaid($honoraire, $montantPaye, Auth::user());
+
         return response()->json([
             'success'       => true,
             'message'       => 'Paiement de ' . number_format($montantPaye, 2) . ' DH enregistré (T1 - ' . $labelsStades[$stade] . ')',
@@ -352,6 +370,11 @@ class HonoraireController extends Controller
         ];
 
         $honoraire->refresh();
+
+        // ============================================================
+        // NOTIFICATION : Honoraire payé (T2)
+        // ============================================================
+        $this->notificationService->notifyHonorairePaid($honoraire, $montantPaye, Auth::user());
 
         return response()->json([
             'success'       => true,

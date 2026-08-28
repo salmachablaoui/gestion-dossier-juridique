@@ -35,4 +35,16 @@ return [
         ],
     ],
 
+    
+     'fastapi' => [
+        'url' => env('FASTAPI_URL', 'http://localhost:8000'),
+        'key' => env('FASTAPI_KEY', 'laravel-internal-key'),
+        'timeout' => env('FASTAPI_TIMEOUT', 60),
+    ],
+
+    // config/services.php — ajouter si absent :
+'rag' => [
+    'url' => env('RAG_API_URL', 'http://localhost:8001'),
+],
+
 ];

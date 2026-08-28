@@ -322,7 +322,7 @@
                     <rect x="2" y="4" width="20" height="16" rx="2" stroke="currentColor" fill="none"/>
                     <path d="m2 7 10 7 10-7" stroke="currentColor" fill="none"/>
                 </svg>
-                <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="prenom.nom@anp.ma" autocomplete="email">
+                <input type="email" name="email" id="email" value="{{ old('email') }}" placeholder="votre@email.com" autocomplete="email">
             </div>
             <div class="field-err" id="eErr"></div>
         </div>
