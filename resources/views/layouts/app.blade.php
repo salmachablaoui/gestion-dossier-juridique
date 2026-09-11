@@ -136,10 +136,10 @@
         </main>
     </div>
     
-    <!-- Chatbot Assistant - Uniquement pour Juriste et Admin -->
-    @if(Auth::check() && Auth::user()->hasAnyRole(['juriste', 'admin']))
-        @include('layouts.partials.chatbot')
-    @endif
+     {{-- Chatbot Assistant - Uniquement pour Juriste --}}
+  @if(Auth::check() && Auth::user()->hasRole('juriste'))
+      @include('layouts.partials.chatbot')
+  @endif
     
     <script>
         // Toggle sidebar on mobile

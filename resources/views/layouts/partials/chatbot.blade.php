@@ -38,10 +38,10 @@
                 <div class="message-avatar"><i class="fas fa-robot"></i></div>
                 <div class="message-content">
                     Bonjour ! Je suis votre assistant juridique ANP Legal.<br><br>
-                    Je peux vous aider à consulter vos dossiers, honoraires, séances et documents.
+                    Je peux vous aider à consulter vos dossiers, honoraires, audiences et documents.
                     <div class="suggestions-grid" id="initialSuggestions">
                         <button class="suggestion-chip" onclick="useSuggestion('Combien de dossiers sont en cours ?')"> Dossiers en cours</button>
-                        <button class="suggestion-chip" onclick="useSuggestion('Séances à venir')"> Séances à venir</button>
+                        <button class="suggestion-chip" onclick="useSuggestion('Audiences à venir')"> Audiences à venir</button>
                         <button class="suggestion-chip" onclick="useSuggestion('Honoraires impayés')"> Honoraires impayés</button>
                         <button class="suggestion-chip" onclick="useSuggestion('Tableau de bord')"> Tableau de bord</button>
                     </div>
@@ -485,6 +485,23 @@ document.addEventListener('DOMContentLoaded', function () {
     const sendBtn  = document.getElementById('sendBtn');
     const statusText = document.getElementById('statusText');
 
+    // ── Remplacements séance → audience (affichage uniquement) ──
+    const REMPLACEMENTS = {
+        'seance': 'audience',
+        'séance': 'audience',
+        'Seance': 'Audience',
+        'Séance': 'Audience',
+    };
+
+    function adapterTexte(texte) {
+        if (!texte) return texte;
+        let resultat = String(texte);
+        Object.keys(REMPLACEMENTS).forEach(cle => {
+            resultat = resultat.split(cle).join(REMPLACEMENTS[cle]);
+        });
+        return resultat;
+    }
+
     // ── Vérifier la santé du service ─────────────────────────
     async function checkHealth() {
         try {
@@ -605,10 +622,13 @@ document.addEventListener('DOMContentLoaded', function () {
         const div = document.createElement('div');
         div.className = 'message bot';
 
+        // ✅ Appliquer le remplacement séance → audience sur la réponse
+        const reponseAdaptee = adapterTexte(data.answer);
+
         let html = `
             <div class="message-avatar"><i class="fas fa-robot"></i></div>
             <div class="message-content">
-                <div>${escHtml(data.answer).replace(/\n/g, '<br>')}</div>`;
+                <div>${escHtml(reponseAdaptee).replace(/\n/g, '<br>')}</div>`;
 
         // Sources documentaires
         const docSources = (data.sources || []).filter(s => s.type === 'document' && s.nom_fichier);
@@ -631,8 +651,9 @@ document.addEventListener('DOMContentLoaded', function () {
         if (suggestions.length > 0) {
             html += `<div class="suggestions-inline">`;
             suggestions.slice(0, 3).forEach(s => {
+                const suggestionAdaptee = adapterTexte(s);
                 html += `<button class="suggestion-inline-chip"
-                    onclick="useSuggestion('${escAttr(s)}')">${escHtml(s)}</button>`;
+                    onclick="useSuggestion('${escAttr(suggestionAdaptee)}')">${escHtml(suggestionAdaptee)}</button>`;
             });
             html += `</div>`;
         }

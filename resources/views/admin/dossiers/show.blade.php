@@ -137,10 +137,10 @@
         </div>
     </div>
     
-    <!-- ==================== STADES ET SÉANCES ==================== -->
+    <!-- ==================== STADES ET AUDIENCES ==================== -->
     <div class="details-card">
         <div class="section-title">
-            <i class="fas fa-timeline"></i> Stades et séances
+            <i class="fas fa-timeline"></i> Stades et audiences
             <span style="float: right; font-size: 0.8rem; font-weight: normal;">
                 <i class="fas fa-chart-simple"></i> Total: {{ $dossier->stades->count() }} stade(s)
             </span>
@@ -204,46 +204,46 @@
                         </div>
                         @endif
                         
-                        <!-- SÉANCES DU STADE -->
+                        <!-- AUDIENCES DU STADE -->
                         @if($stade->seances && $stade->seances->count() > 0)
                             <div style="margin-top: 12px;">
                                 <strong style="font-size: 0.75rem;">
-                                    <i class="fas fa-calendar-week"></i> Séances ({{ $stade->seances->count() }}):
+                                    <i class="fas fa-calendar-week"></i> Audiences ({{ $stade->seances->count() }}):
                                 </strong>
                                 <div style="margin-top: 8px;">
                                     @foreach($stade->seances->sortBy('date_seance') as $seance)
                                         @php
-                                            $seanceIcon = '';
-                                            $seanceClass = '';
+                                            $audienceIcon = '';
+                                            $audienceClass = '';
                                             switch($seance->statut) {
                                                 case 'programmee':
-                                                    $seanceIcon = 'fa-clock';
-                                                    $seanceClass = 'statut-programmee';
+                                                    $audienceIcon = 'fa-clock';
+                                                    $audienceClass = 'statut-programmee';
                                                     break;
                                                 case 'realisee':
-                                                    $seanceIcon = 'fa-check-circle';
-                                                    $seanceClass = 'statut-realisee';
+                                                    $audienceIcon = 'fa-check-circle';
+                                                    $audienceClass = 'statut-realisee';
                                                     break;
                                                 case 'reportee':
-                                                    $seanceIcon = 'fa-calendar-times';
-                                                    $seanceClass = 'statut-reportee';
+                                                    $audienceIcon = 'fa-calendar-times';
+                                                    $audienceClass = 'statut-reportee';
                                                     break;
                                                 default:
-                                                    $seanceIcon = 'fa-calendar-day';
-                                                    $seanceClass = '';
+                                                    $audienceIcon = 'fa-calendar-day';
+                                                    $audienceClass = '';
                                             }
                                         @endphp
                                         
-                                        <div class="seance-item" style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 8px; border-left: 3px solid #2952a3;">
+                                        <div class="audience-item" style="background: white; padding: 10px; margin-bottom: 8px; border-radius: 8px; border-left: 3px solid #2952a3;">
                                             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;">
                                                 <div>
-                                                    <i class="fas {{ $seanceIcon }}"></i>
+                                                    <i class="fas {{ $audienceIcon }}"></i>
                                                     <strong>{{ \Carbon\Carbon::parse($seance->date_seance)->format('d/m/Y') }}</strong>
                                                     @if($seance->heure_seance)
                                                         <span style="color: #64748b;"> à {{ \Carbon\Carbon::parse($seance->heure_seance)->format('H:i') }}</span>
                                                     @endif
                                                 </div>
-                                                <span class="badge {{ $seanceClass }}" style="font-size: 0.65rem;">
+                                                <span class="badge {{ $audienceClass }}" style="font-size: 0.65rem;">
                                                     @if($seance->statut === 'programmee') <i class="fas fa-clock"></i> Programmée
                                                     @elseif($seance->statut === 'realisee') <i class="fas fa-check-circle"></i> Réalisée
                                                     @elseif($seance->statut === 'reportee') <i class="fas fa-calendar-times"></i> Reportée
@@ -287,7 +287,7 @@
                             </div>
                         @else
                             <div style="margin-top: 12px; padding: 10px; background: #f8fafc; border-radius: 8px; text-align: center; font-size: 0.7rem; color: #94a3b8;">
-                                <i class="fas fa-calendar-times"></i> Aucune séance pour ce stade
+                                <i class="fas fa-calendar-times"></i> Aucune audience pour ce stade
                             </div>
                         @endif
                     </div>
@@ -466,15 +466,15 @@
 </div>
 
 <style>
-/* Styles additionnels pour les séances */
+/* Styles additionnels pour les audiences (affichage uniquement) */
 .statut-programmee { background: #FEF3C7; color: #92400E; }
 .statut-realisee { background: #D1FAE5; color: #065F46; }
 .statut-reportee { background: #FEE2E2; color: #991B1B; }
 
-.seance-item {
+.audience-item {
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
-.seance-item:hover {
+.audience-item:hover {
     transform: translateX(4px);
     box-shadow: 0 2px 8px rgba(0,0,0,0.05);
 }

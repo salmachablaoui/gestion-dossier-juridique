@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Modifier la séance - ANP Legal System')
-@section('page-title', 'Modifier la séance')
+@section('title', 'Modifier l\'audience - ANP Legal System')
+@section('page-title', 'Modifier l\'audience')
 
 @section('content')
 @vite('resources/css/dossiers.css')
@@ -17,7 +17,7 @@
     <div class="form-header">
         <h2>
             <i class="fas fa-edit"></i>
-            Modifier la séance
+            Modifier l'audience
             <span style="font-size: 0.8rem; color: #64748b;">
                 ({{ $seance->stade->dossier->numero_dossier ?? '-' }}
                 - {{ $seance->stade->type_label ?? '-' }})
@@ -86,7 +86,7 @@
 
                 <div class="form-group">
                     <label>
-                        <i class="fas fa-calendar-alt"></i> Date de la séance
+                        <i class="fas fa-calendar-alt"></i> Date de l'audience
                         <span class="required">*</span>
                     </label>
                     <input type="date"
@@ -163,14 +163,14 @@
 
                 <div class="form-group">
                     <label>
-                        <i class="fas fa-gavel"></i> Jugement de la séance
+                        <i class="fas fa-gavel"></i> Jugement de l'audience
                         <span class="required">*</span>
                     </label>
                     <textarea name="jugement"
                               rows="5"
                               class="form-control @error('jugement') is-invalid @enderror">{{ old('jugement', $seance->jugement ?? '') }}</textarea>
                     <div class="help-text">
-                        Décision du juge, verdict, ou conclusions de la séance
+                        Décision du juge, verdict, ou conclusions de l'audience
                     </div>
                     @error('jugement')
                         <div class="error-text">{{ $message }}</div>
@@ -233,7 +233,7 @@
                 <div class="row">
                     <div class="form-group">
                         <label>
-                            <i class="fas fa-calendar-alt"></i> Nouvelle date de séance
+                            <i class="fas fa-calendar-alt"></i> Nouvelle date d'audience
                             <span class="required">*</span>
                         </label>
                         <input type="date"

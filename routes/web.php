@@ -225,9 +225,9 @@ Route::middleware(['auth'])->prefix('notifications')->name('notifications.')->gr
 });
 
 // ============================================
-// ROUTES CHATBOT (Juriste & Admin uniquement)
+// ROUTES CHATBOT (Juriste uniquement)
 // ============================================
-Route::middleware(['auth', 'role:juriste,admin'])->prefix('chatbot')->group(function () {
+Route::middleware(['auth', 'role:juriste'])->prefix('chatbot')->group(function () {
     
     // Envoyer un message
     Route::post('/message', [ChatbotController::class, 'chat'])

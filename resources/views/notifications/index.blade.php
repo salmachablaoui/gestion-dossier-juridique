@@ -488,6 +488,19 @@
     <!-- Liste des notifications -->
     <div class="notifications-list">
         @forelse($notifications as $notification)
+        @php
+            // ✅ Remplacement automatique séance → audience (sans toucher au code source)
+            $remplacements = [
+                'seance' => 'audience',
+                'séance' => 'audience',
+                'Seance' => 'Audience',
+                'Séance' => 'Audience',
+            ];
+            
+            $titreAffiche   = str_replace(array_keys($remplacements), array_values($remplacements), $notification->data['title'] ?? 'Notification');
+            $badgeAffiche   = str_replace(array_keys($remplacements), array_values($remplacements), $notification->getTypeLabel());
+            $messageAffiche = str_replace(array_keys($remplacements), array_values($remplacements), $notification->data['message'] ?? 'Nouvelle notification');
+        @endphp
         <div class="notification-item {{ is_null($notification->read_at) ? 'unread' : '' }}" data-id="{{ $notification->id }}">
             @if(is_null($notification->read_at))
                 <div class="unread-indicator"></div>
@@ -513,10 +526,13 @@
             
             <div class="notification-content">
                 <div class="notification-header">
-                    <span class="notification-title">{{ $notification->data['title'] ?? 'Notification' }}</span>
-                    <span class="notification-badge {{ $notification->getBadgeClass() }}">{{ $notification->getTypeLabel() }}</span>
+                    {{-- ✅ Titre avec remplacement séance → audience --}}
+                    <span class="notification-title">{{ $titreAffiche }}</span>
+                    {{-- ✅ Badge avec remplacement séance → audience --}}
+                    <span class="notification-badge {{ $notification->getBadgeClass() }}">{{ $badgeAffiche }}</span>
                 </div>
-                <div class="notification-message">{!! $notification->data['message'] ?? 'Nouvelle notification' !!}</div>
+                {{-- ✅ Message avec remplacement séance → audience --}}
+                <div class="notification-message">{!! $messageAffiche !!}</div>
                 <div class="notification-time">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
                         <circle cx="12" cy="12" r="10"/>

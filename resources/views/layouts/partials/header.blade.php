@@ -36,13 +36,21 @@
                 
                 @php
                     $latestNotifications = Auth::user()->systemNotifications()->limit(5)->get();
+                    // ✅ Remplacements séance → audience (affichage uniquement)
+                    $remplacements = [
+                        'seance' => 'audience',
+                        'séance' => 'audience',
+                        'Seance' => 'Audience',
+                        'Séance' => 'Audience',
+                    ];
                 @endphp
                 
                 @forelse($latestNotifications as $notification)
                 <div class="notification-item {{ is_null($notification->read_at) ? 'unread' : '' }}" data-id="{{ $notification->id }}">
                     <i class="fas {{ $notification->getIcon() }}"></i>
                     <div>
-                        <p>{{ $notification->data['title'] ?? 'Notification' }}</p>
+                        {{-- ✅ Titre avec remplacement séance → audience --}}
+                        <p>{{ str_replace(array_keys($remplacements), array_values($remplacements), $notification->data['title'] ?? 'Notification') }}</p>
                         <small>
                             {{ $notification->created_at->diffForHumans() }}
                             @if(is_null($notification->read_at))

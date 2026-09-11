@@ -133,11 +133,11 @@
                     </div>
                     @if($stade->seances && $stade->seances->count() > 0)
                     <div style="margin-top: 12px;">
-                        <strong style="font-size: 0.7rem;"><i class="fas fa-calendar-week"></i> Séances:</strong>
+                        <strong style="font-size: 0.7rem;"><i class="fas fa-calendar-week"></i> Audiences:</strong>
                         @foreach($stade->seances as $seance)
-                        <div class="seance-item">
+                        <div class="audience-item">
                             <div style="font-size: 0.7rem;">
-                                <div><i class="fas fa-calendar-day"></i> {{ \Carbon\Carbon::parse($seance->date_seance)->format('d/m/Y') }} - {{ $seance->type_seance ?? 'Séance' }}</div>
+                                <div><i class="fas fa-calendar-day"></i> {{ \Carbon\Carbon::parse($seance->date_seance)->format('d/m/Y') }} - {{ $seance->type_seance ?? 'Audience' }}</div>
                                 @if($seance->decision)
                                 <div style="color: #2952a3; margin-top: 4px;">
                                     <i class="fas fa-gavel"></i> Décision: {{ $seance->decision }}

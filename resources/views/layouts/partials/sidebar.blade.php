@@ -160,7 +160,7 @@
             <line x1="3" y1="10" x2="21" y2="10"/>
         </svg>
     </div>
-    <span class="nav-text">Calendrier des séances</span>
+    <span class="nav-text">Calendrier des audiences</span>
     <span class="badge">{{ \App\Models\Seance::count() }}</span>
     @if(request()->routeIs('admin.calendrier.*'))
         <span class="nav-indicator"></span>
@@ -286,7 +286,7 @@
                         <line x1="3" y1="10" x2="21" y2="10"/>
                     </svg>
                 </div>
-                <span class="nav-text">Calendrier des séances</span>
+                <span class="nav-text">Calendrier des audiences</span>
                         <span class="badge">{{ \App\Models\Seance::whereHas('dossier', function($q) { $q->where('created_by', Auth::id()); })->count() }}</span>
                 @if(request()->routeIs('calendrier.*'))
                     <span class="nav-indicator"></span>

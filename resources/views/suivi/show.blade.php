@@ -116,7 +116,7 @@
         @endforeach
     </div>
 
-    {{-- ── Stades avec séances ──────────────────────────────── --}}
+    {{-- ── Stades avec audiences ──────────────────────────────── --}}
     @foreach($stadesOrder as $key => $info)
         @php
             $stade       = $stades[$key] ?? null;
@@ -140,7 +140,7 @@
                     <div class="stade-actions">
                         <a href="{{ route('suivi.seances.create', $stade->id) }}"
                            class="btn-add-seance">
-                            <i class="fas fa-plus"></i> Nouvelle séance
+                            <i class="fas fa-plus"></i> Nouvelle audience
                         </a>
                         <button class="btn-complete-stade"
                                 onclick="completeStade({{ $stade->id }})">
@@ -230,11 +230,11 @@
             @else
                 <div class="empty-seances">
                     <i class="fas fa-calendar-week"></i>
-                    <p>Aucune séance pour ce stade</p>
+                    <p>Aucune audience pour ce stade</p>
                     @if($isActive && $dossier->statut !== 'cloture' && $dossier->statut !== 'suspendu')
                         <a href="{{ route('suivi.seances.create', $stade->id) }}"
                            class="btn-add-seance">
-                            <i class="fas fa-plus"></i> Ajouter une séance
+                            <i class="fas fa-plus"></i> Ajouter une audience
                         </a>
                     @endif
                 </div>
@@ -476,7 +476,7 @@
     .btn-add-seance      { background: linear-gradient(135deg, var(--primary), var(--primary-light)); color: white; }
     .btn-complete-stade  { background: var(--success); color: white; }
 
-    /* Tableau séances — colonne Décision supprimée */
+    /* Tableau audiences — colonne Décision supprimée */
     .seances-table-wrapper { overflow-x: auto; }
     .seances-table         { width: 100%; border-collapse: collapse; }
 

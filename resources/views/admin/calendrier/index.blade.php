@@ -1,7 +1,7 @@
 @extends('layouts.app')
 
-@section('title', 'Calendrier des séances - Admin')
-@section('page-title', 'Calendrier des séances')
+@section('title', 'Calendrier des audiences - Admin')
+@section('page-title', 'Calendrier des audiences')
 
 @section('content')
 @vite('resources/css/calendrier.css')
@@ -48,7 +48,7 @@
             <div class="icon-box">
                 <i class="fas fa-calendar-alt"></i>
             </div>
-            <h2>Calendrier des séances - Administration</h2>
+            <h2>Calendrier des audiences - Administration</h2>
         </div>
         <div class="calendrier-legend">
             <div class="legend-item">
@@ -77,10 +77,10 @@
             <div class="detail-panel-header">
                 <h3>
                     <i class="fas fa-calendar-check"></i>
-                    Détails de la séance
+                    Détails de l'audience
                 </h3>
                 <p class="detail-panel-subtitle">
-                    Cliquez sur une autre séance pour naviguer
+                    Cliquez sur une autre audience pour naviguer
                 </p>
             </div>
 
@@ -88,7 +88,7 @@
                  style="display:flex; flex-direction:column; flex:1; overflow:hidden; min-height:0;">
                 <div class="detail-placeholder">
                     <i class="fas fa-hand-pointer"></i>
-                    <p>Sélectionnez une séance<br>dans le calendrier</p>
+                    <p>Sélectionnez une audience<br>dans le calendrier</p>
                 </div>
             </div>
 
